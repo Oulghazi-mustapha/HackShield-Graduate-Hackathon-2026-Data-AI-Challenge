@@ -30,6 +30,7 @@ python -m pytest                  # tests : 4 cas, arbitre aveugle, citation inv
 python demo.py                    # démonstration en 5 étapes (cas normal, cas suspect, cas dégradés)
 python -m vericlaim dataset       # 4 cas fournis -> results/runs/<claim_id>/{decision,evidence_store,trace,letter}
 python -m vericlaim sample        # dossier de démo data/sample-claim
+python -m vericlaim.audit         # empreinte d'audit SHA-256 de chaque décision -> results/runs/<id>/decision_record.json
 python -m vericlaim dataset --history   # idem avec détection de doublons entre dossiers (SHA-256 des pièces)
 python -m vericlaim.portal        # portail de revue statique -> results/portal/index.html (ouvrir dans un navigateur)
 ```

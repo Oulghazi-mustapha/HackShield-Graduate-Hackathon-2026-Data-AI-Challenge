@@ -1,0 +1,67 @@
+{
+  "claim_id": "CLM-DEMO-001",
+  "decision": {
+    "claim_id": "CLM-DEMO-001",
+    "decision": "covered",
+    "route": "human_review",
+    "fraud_score": 0.05,
+    "fraud_risk": "low",
+    "fraud_signals": [],
+    "eligible_amount_eur": 1550.0,
+    "citations": [
+      "ev-form-incident-date",
+      "ev-form-incident-type",
+      "ev-pdf-estimate-amount",
+      "ev-policy-coverage",
+      "ev-policy-deductible",
+      "ev-image-left-side-damage",
+      "C-01",
+      "C-05"
+    ],
+    "confidence": 0.76,
+    "needs_human_review": true,
+    "explanation": "Collision couverte (C-01). Le montant eligible est le devis de 1850 EUR moins la franchise de 300 EUR, soit 1550 EUR (C-05). Validation humaine requise : police non retrouvee dans le referentiel (police en ligne non verifiee); periode de validite de la police inconnue.",
+    "reasoning_steps": [
+      {
+        "step": "input_sufficiency",
+        "result": "ok"
+      },
+      {
+        "step": "coverage_eligibility",
+        "result": "eligible",
+        "clause": "C-01"
+      },
+      {
+        "step": "evidence_completeness",
+        "result": "complete"
+      },
+      {
+        "step": "fraud_review",
+        "result": "not_triggered",
+        "score": 0.05,
+        "risk": "low"
+      },
+      {
+        "step": "coverage_amount",
+        "estimate_eur": 1850.0,
+        "deductible_eur": 300.0,
+        "eligible_eur": 1550.0,
+        "route": "human_review",
+        "review_reasons": [
+          "police non retrouvee dans le referentiel (police en ligne non verifiee)",
+          "periode de validite de la police inconnue"
+        ]
+      }
+    ],
+    "error_states": [
+      "needs_human_review"
+    ],
+    "decided_by": "rule-arbiter",
+    "disclaimer": "Prototype de recherche sur donnees synthetiques : ceci n'est pas une decision d'assurance reelle. Un signal de fraude n'est pas une preuve de fraude (C-04)."
+  },
+  "evidence_store_sha256": "8c52ad7a49b55c6e7e745c967222e13b2c23d88f23ea74bf14e2ec4f43d29203",
+  "evidence_count": 18,
+  "canonicalization": "json.dumps(contract, sort_keys=True, ensure_ascii=False, separators=(\",\", \":\")), UTF-8",
+  "purpose": "prouver après coup que la décision a été prise sur cet ensemble de preuves exactement",
+  "disclaimer": "Prototype de recherche sur donnees synthetiques : ceci n'est pas une decision d'assurance reelle. Un signal de fraude n'est pas une preuve de fraude (C-04)."
+}

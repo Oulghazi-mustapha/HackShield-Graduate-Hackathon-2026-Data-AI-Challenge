@@ -53,6 +53,8 @@ N_TESTS = _count_tests()
 TECH_ADDITIONS: list[list[str]] = [
     ["intégration", "API FastAPI : POST /claims (contrat et codes d'erreur dans docs/INTEGRATION.md, schéma OpenAPI généré dans "
      "docs/openapi.json) ; un dossier invalide renvoie un état, pas une erreur HTTP", "oui"],
+    ["empreinte d'audit", "SHA-256 du JSON canonique de l'EvidenceStore (clés triées, séparateurs fixes, UTF-8), rangé dans "
+     "le dossier de décision (decision_record.json), hors EvidenceStore ; test de rejouabilité", "oui"],
 ]
 MODIF_ADDITIONS: list[str] = [
     "portail : gravités affichées en français (léger, modéré, important, aucun ; valeurs internes inchangées) ; "
@@ -64,6 +66,10 @@ MODIF_ADDITIONS: list[str] = [
     "docs/INTEGRATION.md et docs/openapi.json : couture d'intégration avec un système de gestion des sinistres (contrat de "
     "POST /claims, codes de réponse vérifiés sur un serveur local, commandes curl et PowerShell prêtes à copier) ; étape "
     "facultative ajoutée au déroulé de démonstration (section 13).",
+    "vericlaim/audit.py : empreinte d'audit de chaque décision (results/runs/<dossier>/decision_record.json), affichée dans le "
+    "portail ; elle permet de prouver après coup qu'une décision a été prise sur cet ensemble de preuves exactement. Un test "
+    "rejoue les dossiers archivés et retrouve la même décision et la même empreinte ; l'EvidenceStore reste conforme au "
+    "schéma amont.",
 ]
 
 

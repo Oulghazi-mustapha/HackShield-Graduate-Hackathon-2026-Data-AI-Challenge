@@ -1,0 +1,50 @@
+{
+  "claim_id": "CLM-SYN-002",
+  "decision": {
+    "claim_id": "CLM-SYN-002",
+    "decision": "undetermined",
+    "route": "human_review",
+    "fraud_score": 0.05,
+    "fraud_risk": "unknown",
+    "fraud_signals": [],
+    "eligible_amount_eur": null,
+    "citations": [
+      "ev-form-missing-repair-estimate",
+      "ev-form-incident-type",
+      "ev-image-front-bumper-clear",
+      "C-03"
+    ],
+    "confidence": 0.9,
+    "needs_human_review": true,
+    "explanation": "Preuves insuffisantes (aucun devis lisible : le montant n'est pas chiffrable). Conformement a C-03, une piece manquante ne prouve pas une fraude mais impose une revue humaine ; le risque de fraude est 'unknown' (non evalue), pas 'low'. Points a verifier par le gestionnaire : Aucune photo exploitable ne montre de dommage alors qu'une collision est declaree.",
+    "reasoning_steps": [
+      {
+        "step": "input_sufficiency",
+        "result": "ok"
+      },
+      {
+        "step": "coverage_eligibility",
+        "result": "eligible",
+        "clause": "C-01"
+      },
+      {
+        "step": "evidence_completeness",
+        "result": "incomplete",
+        "clause": "C-03",
+        "missing": [
+          "repair_estimate"
+        ]
+      }
+    ],
+    "error_states": [
+      "needs_human_review"
+    ],
+    "decided_by": "rule-arbiter",
+    "disclaimer": "Prototype de recherche sur donnees synthetiques : ceci n'est pas une decision d'assurance reelle. Un signal de fraude n'est pas une preuve de fraude (C-04)."
+  },
+  "evidence_store_sha256": "96ea4afffa6f84ac0dae20e524525330e9217b4f070818ba3a4021d744853b99",
+  "evidence_count": 14,
+  "canonicalization": "json.dumps(contract, sort_keys=True, ensure_ascii=False, separators=(\",\", \":\")), UTF-8",
+  "purpose": "prouver après coup que la décision a été prise sur cet ensemble de preuves exactement",
+  "disclaimer": "Prototype de recherche sur donnees synthetiques : ceci n'est pas une decision d'assurance reelle. Un signal de fraude n'est pas une preuve de fraude (C-04)."
+}

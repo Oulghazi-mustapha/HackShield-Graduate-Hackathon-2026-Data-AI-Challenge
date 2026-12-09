@@ -208,7 +208,13 @@ def run_payload(run: RunResult, expected: dict | None = None, group: str = "", c
         "letter": run.letter, "latency_ms": round(run.latency_ms, 2), "error_states": run.error_states,
         "counterfactual": run.counterfactual,
         "photos": photos_payload(claim, st) if claim is not None else [],
+        "audit_sha256": _fingerprint(st),
     }
+
+
+def _fingerprint(store) -> str:
+    from .audit import fingerprint
+    return fingerprint(store)
 
 
 def _read_json(path: Path):

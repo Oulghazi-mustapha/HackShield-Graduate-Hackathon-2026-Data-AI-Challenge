@@ -199,6 +199,8 @@ select,#q{background:var(--s1);border:1px solid var(--line2);border-radius:99px;
 .cmp figcaption{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:8px}
 .cmp img{width:100%;height:auto;display:block;border-radius:6px;background:#fff}
 .cmp .pz{cursor:default}
+.audit{display:flex;flex-direction:column;gap:4px;margin:14px 0 0;padding:10px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--s1)}
+.audit code{font-size:12px;color:var(--lime);overflow-wrap:anywhere}
 .grid>*,.dmg>*,.chips>*,.graph>*,.tiles>*,.cards>*{min-width:0}
 .cite{overflow-wrap:anywhere}.paper,.attrs,.evtext,td{overflow-wrap:anywhere}
 @media (max-width:1100px){.dmg{grid-template-columns:1fr}.graph{grid-template-columns:1fr 1fr}.g-hero,.g2,.detail{grid-template-columns:1fr}
@@ -448,6 +450,9 @@ function viewClaim(){
      <div><div class="l">Devis</div><div class="v">${eur(f.estimate_eur)}</div></div><div><div class="l">Franchise</div><div class="v">${eur(f.deductible_eur)}</div></div>
      <div><div class="l">Confiance</div><div class="v" style="color:${d.confidence<0.7?'var(--orange)':'var(--ink)'}">${fx(d.confidence)}${d.confidence<0.7?' · sous le seuil':''}</div></div></div></div>
    <span class="sp"></span><div class="stamp big" style="color:${ROUTE[d.route][2]};margin-top:30px">${routeLab[0]}<small>${routeLab[1]}</small></div></div>
+  ${r.audit_sha256?`<div class="audit"><span class="kicker">Empreinte d'audit · SHA-256 de l'EvidenceStore canonique</span>
+     <code class="mono" title="${esc(r.audit_sha256)}">${esc(r.audit_sha256)}</code>
+     <span class="muted" style="font-size:12px">Permet de prouver après coup que cette décision a été prise sur cet ensemble de preuves exactement.</span></div>`:''}
   <div class="subtabs"><button class="pill on">Dossier</button><button class="pill" data-go="damage|${S.i}">Dommages</button>${r.expected?`<span class="badge ${r.expected.decision===d.decision&&r.expected.route===d.route?'b-lime':'b-red'}" style="margin-left:8px">attendu : ${esc(r.expected.decision)} / ${esc(r.expected.route)}</span>`:''}</div>
   <div class="card" style="margin-bottom:20px"><h3>Ligne de temps</h3>${timelineHTML(r)}</div>
   <div class="grid g2"><div class="card"><h3>Décision et citations</h3><p style="font-size:14.5px;margin-top:0">${linkify(d.explanation, r)}</p>
