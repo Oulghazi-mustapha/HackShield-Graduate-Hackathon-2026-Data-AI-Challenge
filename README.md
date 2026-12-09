@@ -52,8 +52,9 @@ déterministe que la CLI.
   Tout est local (`results/portal/vendor/`), sans aucun appel réseau ; si WebGL ou le modèle sont indisponibles, la vue
   bascule automatiquement sur le schéma 2D (forçable avec `index.html?no3d`). Modèle « Car Concept », Khronos Group,
   CC BY 4.0, **modifié** (voir `results/portal/vendor/ATTRIBUTION.md` et `tools/car3d/`). L'état de chaque pièce est dérivé de l'EvidenceStore uniquement
-  (`vericlaim/portal.py:damage_parts`) : endommagée sur photo, citée au devis seulement, vue analysée sans dommage,
-  contradiction de l'auditeur, non observée ;
+  (`vericlaim/portal.py:damage_parts`) : endommagée (affirmé par l'agent image), citée au devis seulement, contradiction de
+  l'auditeur, **intacte uniquement si l'agent image l'affirme explicitement**, sinon non observée. L'absence de détection
+  n'est jamais une preuve d'intégrité : c'est la même règle que « unknown n'est pas low » ;
 * **Évaluation** : chiffres lus dans `results/metrics.json`. Il montre
 les 4 cas fournis, le dossier de démo, une panne injectée (citation inventée rejetée) et le split test généré si
 `data/generated` existe.

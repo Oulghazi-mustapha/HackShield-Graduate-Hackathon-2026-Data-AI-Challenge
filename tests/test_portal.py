@@ -33,10 +33,15 @@ def test_damage_parts_are_derived_from_evidence_only():
     assert p1["left_front_door"]["state"] == "endommage" and p1["left_front_door"]["severity"] == "moderate"
     assert set(p1["left_front_door"]["evidence_ids"]) == {"ev-image-left-side-damage", "ev-pdf-estimate-zone"}
     assert p1["left_front_wing"]["state"] == "devis_seul"          # cited by the estimate, not damaged on the photo
-    assert p1["left_rear_door"]["state"] == "intact"               # analysed view, no damage detected
+    # damage detected elsewhere on the same photo affirms NOTHING about this part: unknown, not intact
+    assert p1["left_rear_door"]["state"] == "non_observe" and p1["left_rear_wing"]["state"] == "non_observe"
+    assert not p1["left_front_wing"]["evidence_ids"][1:]          # estimate only, no photo claimed as support
     assert p1["front_bumper"]["state"] == "non_observe"            # no photo of the front in this claim
     p2 = {p["code"]: p for p in damage_parts(runs["CLM-SYN-002"].store)}
-    assert p2["front_bumper"]["state"] == "intact" and not any(p["state"] == "endommage" for p in p2.values())
+    assert p2["front_bumper"]["state"] == "intact"                 # explicit "no damage" affirmation of the front view
+    assert p2["front_bumper"]["evidence_ids"] == ["ev-image-front-bumper-clear"]
+    assert p2["front_hood"]["state"] == "non_observe"              # the agent affirmed the bumper, not the hood
+    assert not any(p["state"] == "endommage" for p in p2.values())
     for run in runs.values():   # every cited id exists in the store
         for p in damage_parts(run.store):
             assert all(run.store.get(e) is not None for e in p["evidence_ids"])
@@ -63,3 +68,20 @@ def test_3d_assets_are_local_attributed_and_within_budget():
     assert "loadScript('vendor/model-viewer-umd.min.js')" in JS and "loadScript('vendor/carconcept-glb.js')" in JS
     assert "CC BY 4.0" in JS and "modifié" in JS                       # attribution visible in the 3D view
     assert "fallback2D" in JS and "webglOK" in JS                      # automatic 2D fallback
+
+
+
+def test_intact_is_never_inferred_from_absence_of_detection():
+    """Every 'intact' part must cite an image evidence whose severity is 'none' and whose zone covers the part."""
+    from vericlaim.intake import load_dataset, load_sample_claim
+    from vericlaim.orchestrator import Orchestrator
+    from vericlaim.portal import _affirms, damage_parts
+    from conftest import DATASET, SAMPLE
+    orch = Orchestrator(backoff_s=0.0)
+    claims = load_dataset(DATASET) + [load_sample_claim(SAMPLE, DATASET / "policies.json")]
+    for c in claims:
+        store = orch.run(c).store
+        for p in damage_parts(store):
+            if p["state"] == "intact":
+                evs = [store.get(e) for e in p["evidence_ids"]]
+                assert evs and all(e.attributes.get("severity") == "none" and _affirms(e, p["code"]) for e in evs), (c.claim_id, p)

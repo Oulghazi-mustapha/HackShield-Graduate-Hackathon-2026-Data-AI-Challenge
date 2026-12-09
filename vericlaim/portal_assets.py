@@ -233,7 +233,7 @@ const eur = v => v==null ? '—' : new Intl.NumberFormat('fr-FR',{maximumFractio
 const fx = (v,d=2) => v==null ? '—' : Number(v).toFixed(d);
 const pct = v => v==null ? '—' : (Math.round(v*1000)/10).toString().replace('.',',')+' %';
 const ROUTE = {automatic:['Automatique','b-lime','var(--lime)'], human_review:['Revue humaine','b-violet','var(--violet)'], fraud_review:['Revue fraude','b-orange','var(--orange)']};
-const STATE = {endommage:'ENDOMMAGÉ', contradiction:'CONTRADICTION', devis_seul:'DEVIS SEUL', intact:'OK SUR PHOTO', non_observe:'NON OBSERVÉ'};
+const STATE = {endommage:'ENDOMMAGÉ', contradiction:'CONTRADICTION', devis_seul:'DEVIS SEUL', intact:'INTACT (AFFIRMÉ)', non_observe:'NON OBSERVÉ'};
 const PERIL = {collision:'Collision', mechanical_failure:'Panne mécanique', theft:'Vol', glass:'Bris de glace', fire:'Incendie', unknown:'Péril inconnu'};
 function stampFor(d){ if(d.decision==='covered' && d.route==='automatic') return ['Couvert','var(--lime)'];
   if(d.decision==='not_covered') return ['Non couvert','var(--ink3)']; if(d.route==='fraud_review') return ['Fraude ?','var(--orange)'];

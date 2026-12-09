@@ -63,25 +63,44 @@ def _view_key(ev) -> str | None:
     return v if v in ("front", "rear") else None
 
 
-def damage_parts(store) -> list[dict]:
-    """State of each vehicle part, derived ONLY from evidences already in the store.
+# View-level "no damage" affirmations of the image agent use a coarse zone; they cover every part of that view.
+COARSE_ZONES = {
+    "left_side": {"left_front_wing", "left_front_door", "left_rear_door", "left_rear_wing"},
+    "right_side": {"right_front_wing", "right_front_door", "right_rear_door", "right_rear_wing"},
+    "rear": {"rear_bumper", "rear_tailgate"},
+    "front": {"front_bumper", "front_hood"},
+}
 
-    endommage    : a usable photo shows damage on this exact part (image agent zone)
-    contradiction: the part is cited by the estimate while the auditor raised a material zone_mismatch
-    devis_seul   : cited by the estimate, no damage detected on this part by the photos
-    intact       : a usable photo of this side/view was analysed and no damage was detected on this part
-    non_observe  : no usable photo of this area and not cited by the estimate
+
+def _affirms(ev, code: str) -> bool:
+    z = ev.attributes.get("zone")
+    return z == code or code in COARSE_ZONES.get(z, ())
+
+
+def damage_parts(store) -> list[dict]:
+    """State of each vehicle part, derived ONLY from what the evidences AFFIRM.
+
+    Same rule as ``unknown != low``: the absence of a detection is never evidence of integrity.
+
+    endommage    : the image agent affirms damage on this exact part
+    contradiction: cited by the estimate while the auditor raised a material zone contradiction
+                   (zone_mismatch, or no_visible_damage when a photo affirms this part is undamaged)
+    devis_seul   : cited by the estimate, no photo affirmation about this part
+    intact       : the image agent explicitly AFFIRMS no damage on this part or on its whole view
+                   ("La vue ... ne montre pas de dommage notable")
+    non_observe  : nothing affirmed about this part (even if a photo of the same side shows damage elsewhere)
     """
     imgs = store.by_kind("image_damage")
     est = store.first("estimate_zone")
     est_zones = set(est.attributes.get("zones") or []) if est else set()
-    mismatch = next((i for i in store.consistency.issue_details if i["code"] == "zone_mismatch"), None)
+    material = {i["code"]: i for i in store.consistency.issue_details if i["severity"] == "material"}
     unusable = [e.evidence_id for e in store.by_kind("image_quality")]
     extra_codes = [z for z in sorted(est_zones) if z not in {p[0] for p in PARTS}]
     out = []
     for code, group, view in PARTS + [(z, "Autre", None) for z in extra_codes]:
         dmg = [e for e in imgs if e.attributes.get("zone") == code and e.attributes.get("severity") not in (None, "none")]
-        covering = [e for e in imgs if view and _view_key(e) == view]
+        clear = [e for e in imgs if e.attributes.get("severity") == "none" and _affirms(e, code)]
+        same_view = [e for e in imgs if view and _view_key(e) == view]
         row = {"code": code, "label": pretty_label(code), "group": group, "view": view,
                "severity": None, "confidence": None, "evidence_ids": [], "note": ""}
         if dmg:
@@ -90,29 +109,39 @@ def damage_parts(store) -> list[dict]:
                        evidence_ids=[e.evidence_id for e in dmg])
             if code in est_zones:
                 row["evidence_ids"].append(est.evidence_id)
-                row["note"] = (f"Dommage {top.attributes['severity']} détecté sur la photo {top.source_ref.split('#')[0]}, "
-                               "à l'endroit indiqué par le devis : les deux sources concordent.")
+                row["note"] = (f"Dommage {top.attributes['severity']} affirmé par l'agent image sur la photo "
+                               f"{top.source_ref.split('#')[0]}, à l'endroit indiqué par le devis : les deux sources concordent.")
             elif est is not None:
-                row["note"] = (f"Dommage {top.attributes['severity']} détecté sur la photo {top.source_ref.split('#')[0]} ; "
+                row["note"] = (f"Dommage {top.attributes['severity']} affirmé sur la photo {top.source_ref.split('#')[0]} ; "
                                "cette pièce ne figure pas au devis.")
             else:
-                row["note"] = f"Dommage {top.attributes['severity']} détecté sur la photo {top.source_ref.split('#')[0]} ; aucun devis lisible."
-        elif code in est_zones and mismatch:
+                row["note"] = (f"Dommage {top.attributes['severity']} affirmé sur la photo {top.source_ref.split('#')[0]} ; "
+                               "aucun devis lisible.")
+        elif code in est_zones and ("zone_mismatch" in material or (clear and "no_visible_damage" in material)):
+            issue = material.get("zone_mismatch") or material["no_visible_damage"]
             row.update(state="contradiction", confidence=est.confidence,
-                       evidence_ids=[est.evidence_id] + [e for e in mismatch["evidence_ids"] if e != est.evidence_id])
-            row["note"] = "Citée au devis, mais les photos montrent un dommage sur une autre zone : contradiction matérielle (C-04)."
+                       evidence_ids=[est.evidence_id] + [e for e in issue["evidence_ids"] if e != est.evidence_id])
+            row["note"] = ("Citée au devis, mais les photos affirment un dommage sur une autre zone : contradiction matérielle (C-04)."
+                           if "zone_mismatch" in material else
+                           "Citée au devis, alors que l'agent image affirme que la vue ne montre pas de dommage : "
+                           "contradiction matérielle (C-04).")
         elif code in est_zones:
-            row.update(state="devis_seul", confidence=est.confidence, evidence_ids=[est.evidence_id] + [e.evidence_id for e in covering])
-            row["note"] = ("Citée au devis ; aucun dommage détecté sur cette pièce dans la photo analysée de cette vue."
-                           if covering else "Citée au devis ; aucune photo exploitable de cette zone.")
-        elif covering:
-            top = max(covering, key=lambda e: e.confidence)
-            row.update(state="intact", severity="none", confidence=top.confidence, evidence_ids=[top.evidence_id])
-            row["note"] = "Aucun dommage détecté sur cette pièce dans la photo analysée de cette vue."
+            row.update(state="devis_seul", confidence=est.confidence, evidence_ids=[est.evidence_id])
+            row["note"] = ("Citée au devis ; l'agent image n'affirme rien sur cette pièce (la photo de cette vue montre un "
+                           "dommage localisé ailleurs, ce qui ne prouve ni dommage ni intégrité ici)." if same_view else
+                           "Citée au devis ; aucune photo exploitable de cette zone.")
+        elif clear:
+            top = max(clear, key=lambda e: e.confidence)
+            row.update(state="intact", severity="none", confidence=top.confidence, evidence_ids=[e.evidence_id for e in clear])
+            row["note"] = "L'agent image affirme explicitement l'absence de dommage notable sur cette vue : intégrité étayée par une preuve."
         else:
             row.update(state="non_observe")
-            row["note"] = ("Aucune photo exploitable de cette zone" + (" (photos inexploitables : " + ", ".join(unusable) + ")."
-                                                                       if unusable else "."))
+            if same_view:
+                row["note"] = ("Non observée : la photo de cette vue montre un dommage sur une autre pièce, et l'agent image "
+                               "n'affirme rien sur celle-ci. L'absence de détection ne prouve pas l'intégrité.")
+            else:
+                row["note"] = ("Aucune photo exploitable de cette zone" + (" (photos inexploitables : " + ", ".join(unusable) + ")."
+                                                                           if unusable else "."))
         out.append(row)
     return out
 
