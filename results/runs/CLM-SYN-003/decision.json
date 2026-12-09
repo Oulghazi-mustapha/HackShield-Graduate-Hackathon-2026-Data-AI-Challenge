@@ -1,0 +1,55 @@
+{
+  "claim_id": "CLM-SYN-003",
+  "decision": "undetermined",
+  "route": "fraud_review",
+  "fraud_score": 0.7649,
+  "fraud_risk": "high",
+  "fraud_signals": [
+    "estimate_predates_incident",
+    "amount_inflation_strong",
+    "amount_implausible_for_damage"
+  ],
+  "eligible_amount_eur": null,
+  "citations": [
+    "ev-pdf-estimate-date",
+    "ev-form-incident-date",
+    "ev-form-declared-amount",
+    "ev-pdf-estimate-amount",
+    "ev-image-left-side-damage",
+    "C-01",
+    "C-04"
+  ],
+  "confidence": 0.9,
+  "needs_human_review": true,
+  "explanation": "Contradictions materielles detectees : Le devis (2026-11-18) est anterieur au sinistre declare (2026-11-25). Le montant declare (9800 EUR) vaut 5.30 fois le devis (1850 EUR). Montant de 9800 EUR implausible pour un dommage moderate observe (bande synthetique <= 3200 EUR). Score de priorite fraude 0.76. Conformement a C-04, ces signaux imposent une revue fraude mais ne constituent pas une preuve de fraude ; aucune decision de couverture n'est prise automatiquement.",
+  "reasoning_steps": [
+    {
+      "step": "input_sufficiency",
+      "result": "ok"
+    },
+    {
+      "step": "coverage_eligibility",
+      "result": "eligible",
+      "clause": "C-01"
+    },
+    {
+      "step": "evidence_completeness",
+      "result": "complete"
+    },
+    {
+      "step": "fraud_review",
+      "result": "triggered",
+      "clause": "C-04",
+      "score": 0.7649,
+      "material_issues": [
+        "estimate_predates_incident",
+        "amount_mismatch"
+      ]
+    }
+  ],
+  "error_states": [
+    "needs_human_review"
+  ],
+  "decided_by": "rule-arbiter",
+  "disclaimer": "Prototype de recherche sur donnees synthetiques : ceci n'est pas une decision d'assurance reelle. Un signal de fraude n'est pas une preuve de fraude (C-04)."
+}

@@ -1,0 +1,201 @@
+[
+  {
+    "step": "intake",
+    "status": "ok",
+    "detail": "valid",
+    "error_state": null,
+    "duration_ms": 0.0,
+    "attempt": 1,
+    "data": {
+      "format": "synthetic-dataset"
+    }
+  },
+  {
+    "step": "form_agent",
+    "status": "ok",
+    "detail": "ok",
+    "error_state": null,
+    "duration_ms": 0.22370000078808516,
+    "attempt": 1,
+    "data": {
+      "status": "ok",
+      "n_evidences": 4
+    }
+  },
+  {
+    "step": "policy_agent",
+    "status": "ok",
+    "detail": "ok",
+    "error_state": null,
+    "duration_ms": 0.02370000038354192,
+    "attempt": 1,
+    "data": {
+      "status": "ok",
+      "n_evidences": 3
+    }
+  },
+  {
+    "step": "document_agent",
+    "status": "warning",
+    "detail": "no repair estimate",
+    "error_state": null,
+    "duration_ms": 0.006600001142942347,
+    "attempt": 1,
+    "data": {
+      "status": "skipped",
+      "n_evidences": 1
+    }
+  },
+  {
+    "step": "image_agent",
+    "status": "ok",
+    "detail": "ok",
+    "error_state": null,
+    "duration_ms": 0.5204000008234289,
+    "attempt": 1,
+    "data": {
+      "status": "ok",
+      "n_evidences": 1
+    }
+  },
+  {
+    "step": "evidence_store",
+    "status": "ok",
+    "detail": "9 evidences",
+    "error_state": null,
+    "duration_ms": 0.0,
+    "attempt": 1,
+    "data": {
+      "ids": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-form-declared-amount",
+        "ev-form-description",
+        "ev-policy-coverage",
+        "ev-policy-deductible",
+        "ev-policy-window",
+        "ev-form-missing-repair-estimate",
+        "ev-image-front-bumper-clear"
+      ]
+    }
+  },
+  {
+    "step": "consistency_audit",
+    "status": "warning",
+    "detail": "inconsistent",
+    "error_state": null,
+    "duration_ms": 0.028700000257231295,
+    "attempt": 1,
+    "data": {
+      "issues": [
+        {
+          "code": "no_visible_damage",
+          "severity": "material",
+          "evidence_ids": [
+            "ev-image-front-bumper-clear"
+          ],
+          "message": "Aucune photo exploitable ne montre de dommage alors qu'une collision est declaree."
+        }
+      ]
+    }
+  },
+  {
+    "step": "contract_rag",
+    "status": "ok",
+    "detail": "retrieved C-01, C-02, C-03, C-04, C-05",
+    "error_state": null,
+    "duration_ms": 0.27489999956742395,
+    "attempt": 1,
+    "data": {
+      "queries": [
+        {
+          "query": "peril",
+          "text": "collision damage coverage policy effective dates",
+          "hits": [
+            [
+              "C-01",
+              3.328
+            ],
+            [
+              "C-02",
+              1.696
+            ]
+          ]
+        },
+        {
+          "query": "evidence",
+          "text": "missing evidence of the damage description human review",
+          "hits": [
+            [
+              "C-03",
+              6.921
+            ]
+          ]
+        },
+        {
+          "query": "fraud",
+          "text": "material contradictions date damage description repair estimate fraud review",
+          "hits": [
+            [
+              "C-04",
+              8.276
+            ]
+          ]
+        },
+        {
+          "query": "amount",
+          "text": "covered claim accepted deductible subtracted eligible repair amount",
+          "hits": [
+            [
+              "C-05",
+              13.146
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "step": "fraud_aggregator",
+    "status": "ok",
+    "detail": "score=0.05 evaluable=False",
+    "error_state": null,
+    "duration_ms": 0.022000000171829015,
+    "attempt": 1,
+    "data": {
+      "signals": []
+    }
+  },
+  {
+    "step": "citation_validator",
+    "status": "ok",
+    "detail": "4 citations valid",
+    "error_state": null,
+    "duration_ms": 0.0,
+    "attempt": 1,
+    "data": {
+      "existing_rate": 1.0,
+      "supporting_rate": 1.0
+    }
+  },
+  {
+    "step": "arbiter",
+    "status": "ok",
+    "detail": "undetermined/human_review",
+    "error_state": null,
+    "duration_ms": 0.07870000081311446,
+    "attempt": 1,
+    "data": {
+      "arbiter": "rule-arbiter"
+    }
+  },
+  {
+    "step": "done",
+    "status": "ok",
+    "detail": "undetermined/human_review",
+    "error_state": null,
+    "duration_ms": 1.8930000005639158,
+    "attempt": 1,
+    "data": {}
+  }
+]

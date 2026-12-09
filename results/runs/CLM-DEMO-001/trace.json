@@ -1,0 +1,187 @@
+[
+  {
+    "step": "intake",
+    "status": "warning",
+    "detail": "policy_id POL-SYN-001 not found in policies.json; falling back to inline policy",
+    "error_state": null,
+    "duration_ms": 0.0,
+    "attempt": 1,
+    "data": {
+      "format": "sample-claim"
+    }
+  },
+  {
+    "step": "form_agent",
+    "status": "ok",
+    "detail": "ok",
+    "error_state": null,
+    "duration_ms": 0.9110999999393243,
+    "attempt": 1,
+    "data": {
+      "status": "ok",
+      "n_evidences": 6
+    }
+  },
+  {
+    "step": "policy_agent",
+    "status": "error",
+    "detail": "policy validity window unknown",
+    "error_state": "extraction_failed",
+    "duration_ms": 0.020400000721565448,
+    "attempt": 1,
+    "data": {
+      "status": "partial",
+      "n_evidences": 2
+    }
+  },
+  {
+    "step": "document_agent",
+    "status": "ok",
+    "detail": "ok",
+    "error_state": null,
+    "duration_ms": 0.8563999999751104,
+    "attempt": 1,
+    "data": {
+      "status": "ok",
+      "n_evidences": 4
+    }
+  },
+  {
+    "step": "image_agent",
+    "status": "ok",
+    "detail": "ok",
+    "error_state": null,
+    "duration_ms": 2.2361000010278076,
+    "attempt": 1,
+    "data": {
+      "status": "ok",
+      "n_evidences": 3
+    }
+  },
+  {
+    "step": "evidence_store",
+    "status": "ok",
+    "detail": "15 evidences",
+    "error_state": null,
+    "duration_ms": 0.0,
+    "attempt": 1,
+    "data": {
+      "ids": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-form-declared-amount",
+        "ev-form-description",
+        "ev-form-declared-at",
+        "ev-form-intake-issue-1",
+        "ev-policy-coverage",
+        "ev-policy-deductible",
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "ev-pdf-estimate-zone",
+        "ev-pdf-estimate-ref",
+        "ev-image-left-side-damage",
+        "ev-image-front-bumper-clear",
+        "ev-image-rear-view-clear"
+      ]
+    }
+  },
+  {
+    "step": "consistency_audit",
+    "status": "warning",
+    "detail": "ambiguous",
+    "error_state": null,
+    "duration_ms": 0.05140000030223746,
+    "attempt": 1,
+    "data": {
+      "issues": [
+        {
+          "code": "intake_issue",
+          "severity": "minor",
+          "evidence_ids": [
+            "ev-form-intake-issue-1"
+          ],
+          "message": "policy_id POL-SYN-001 not found in policies.json; falling back to inline policy"
+        }
+      ]
+    }
+  },
+  {
+    "step": "contract_rag",
+    "status": "ok",
+    "detail": "retrieved C-01, C-02, C-05",
+    "error_state": null,
+    "duration_ms": 0.1922999999806052,
+    "attempt": 1,
+    "data": {
+      "queries": [
+        {
+          "query": "peril",
+          "text": "collision damage coverage policy effective dates",
+          "hits": [
+            [
+              "C-01",
+              3.328
+            ],
+            [
+              "C-02",
+              1.696
+            ]
+          ]
+        },
+        {
+          "query": "amount",
+          "text": "covered claim accepted deductible subtracted eligible repair amount",
+          "hits": [
+            [
+              "C-05",
+              13.146
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "step": "fraud_aggregator",
+    "status": "ok",
+    "detail": "score=0.05 evaluable=True",
+    "error_state": null,
+    "duration_ms": 0.024800001483527012,
+    "attempt": 1,
+    "data": {
+      "signals": []
+    }
+  },
+  {
+    "step": "citation_validator",
+    "status": "ok",
+    "detail": "7 citations valid",
+    "error_state": null,
+    "duration_ms": 0.0,
+    "attempt": 1,
+    "data": {
+      "existing_rate": 1.0,
+      "supporting_rate": 1.0
+    }
+  },
+  {
+    "step": "arbiter",
+    "status": "ok",
+    "detail": "covered/human_review",
+    "error_state": null,
+    "duration_ms": 0.1021999996737577,
+    "attempt": 1,
+    "data": {
+      "arbiter": "rule-arbiter"
+    }
+  },
+  {
+    "step": "done",
+    "status": "ok",
+    "detail": "covered/human_review",
+    "error_state": null,
+    "duration_ms": 4.516599999988102,
+    "attempt": 1,
+    "data": {}
+  }
+]

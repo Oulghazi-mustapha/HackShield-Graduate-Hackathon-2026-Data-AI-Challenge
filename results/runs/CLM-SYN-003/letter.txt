@@ -1,0 +1,12 @@
+PROJET DE LETTRE - genere automatiquement par un prototype sur donnees synthetiques. Ne constitue pas une decision d'assurance reelle.
+
+Objet : votre dossier de sinistre CLM-SYN-003
+
+Madame, Monsieur,
+
+Votre dossier necessite des verifications complementaires avant toute decision. Ces verifications sont une etape normale de controle et ne prejugent pas de la suite donnee a votre demande. [ev-pdf-estimate-date] [ev-form-incident-date] [ev-form-declared-amount] [ev-pdf-estimate-amount] [ev-image-left-side-damage] [C-01] [C-04]
+
+Motif : Contradictions materielles detectees : Le devis (2026-11-18) est anterieur au sinistre declare (2026-11-25). Le montant declare (9800 EUR) vaut 5.30 fois le devis (1850 EUR). Montant de 9800 EUR implausible pour un dommage moderate observe (bande synthetique <= 3200 EUR). Score de priorite fraude 0.76. Conformement a C-04, ces signaux imposent une revue fraude mais ne constituent pas une preuve de fraude ; aucune decision de couverture n'est prise automatiquement.
+
+Nous restons a votre disposition.
+Le service sinistres (prototype VeriClaim)

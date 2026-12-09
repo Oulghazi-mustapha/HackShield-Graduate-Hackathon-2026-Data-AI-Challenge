@@ -1,0 +1,12 @@
+PROJET DE LETTRE - genere automatiquement par un prototype sur donnees synthetiques. Ne constitue pas une decision d'assurance reelle.
+
+Objet : votre dossier de sinistre CLM-DEMO-001
+
+Madame, Monsieur,
+
+Votre sinistre releve a priori de votre garantie. Avant tout reglement, un gestionnaire doit valider certains elements de votre dossier. [ev-form-incident-date] [ev-pdf-estimate-amount] [ev-policy-coverage] [ev-policy-deductible] [ev-image-left-side-damage] [C-01] [C-05]
+
+Motif : Collision couverte (C-01). Le montant eligible est le devis de 1850 EUR moins la franchise de 300 EUR, soit 1550 EUR (C-05). Validation humaine requise : police non retrouvee dans le referentiel (police en ligne non verifiee); periode de validite de la police inconnue.
+
+Nous restons a votre disposition.
+Le service sinistres (prototype VeriClaim)

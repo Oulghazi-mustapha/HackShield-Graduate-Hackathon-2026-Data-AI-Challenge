@@ -1,0 +1,175 @@
+[
+  {
+    "step": "intake",
+    "status": "ok",
+    "detail": "valid",
+    "error_state": null,
+    "duration_ms": 0.0,
+    "attempt": 1,
+    "data": {
+      "format": "synthetic-dataset"
+    }
+  },
+  {
+    "step": "form_agent",
+    "status": "ok",
+    "detail": "ok",
+    "error_state": null,
+    "duration_ms": 0.8472999998048181,
+    "attempt": 1,
+    "data": {
+      "status": "ok",
+      "n_evidences": 4
+    }
+  },
+  {
+    "step": "policy_agent",
+    "status": "ok",
+    "detail": "ok",
+    "error_state": null,
+    "duration_ms": 0.030100000003585592,
+    "attempt": 1,
+    "data": {
+      "status": "ok",
+      "n_evidences": 3
+    }
+  },
+  {
+    "step": "document_agent",
+    "status": "ok",
+    "detail": "ok",
+    "error_state": null,
+    "duration_ms": 1.5143000000534812,
+    "attempt": 1,
+    "data": {
+      "status": "ok",
+      "n_evidences": 4
+    }
+  },
+  {
+    "step": "image_agent",
+    "status": "ok",
+    "detail": "ok",
+    "error_state": null,
+    "duration_ms": 1.0105999990628334,
+    "attempt": 1,
+    "data": {
+      "status": "ok",
+      "n_evidences": 1
+    }
+  },
+  {
+    "step": "evidence_store",
+    "status": "ok",
+    "detail": "12 evidences",
+    "error_state": null,
+    "duration_ms": 0.0,
+    "attempt": 1,
+    "data": {
+      "ids": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-form-declared-amount",
+        "ev-form-description",
+        "ev-policy-coverage",
+        "ev-policy-deductible",
+        "ev-policy-window",
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "ev-pdf-estimate-zone",
+        "ev-pdf-estimate-ref",
+        "ev-image-left-side-damage"
+      ]
+    }
+  },
+  {
+    "step": "consistency_audit",
+    "status": "ok",
+    "detail": "consistent",
+    "error_state": null,
+    "duration_ms": 0.04760000047099311,
+    "attempt": 1,
+    "data": {
+      "issues": []
+    }
+  },
+  {
+    "step": "contract_rag",
+    "status": "ok",
+    "detail": "retrieved C-01, C-02, C-05",
+    "error_state": null,
+    "duration_ms": 0.17769999976735562,
+    "attempt": 1,
+    "data": {
+      "queries": [
+        {
+          "query": "peril",
+          "text": "collision damage coverage policy effective dates",
+          "hits": [
+            [
+              "C-01",
+              3.328
+            ],
+            [
+              "C-02",
+              1.696
+            ]
+          ]
+        },
+        {
+          "query": "amount",
+          "text": "covered claim accepted deductible subtracted eligible repair amount",
+          "hits": [
+            [
+              "C-05",
+              13.146
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "step": "fraud_aggregator",
+    "status": "ok",
+    "detail": "score=0.05 evaluable=True",
+    "error_state": null,
+    "duration_ms": 0.02539999877626542,
+    "attempt": 1,
+    "data": {
+      "signals": []
+    }
+  },
+  {
+    "step": "citation_validator",
+    "status": "ok",
+    "detail": "8 citations valid",
+    "error_state": null,
+    "duration_ms": 0.0,
+    "attempt": 1,
+    "data": {
+      "existing_rate": 1.0,
+      "supporting_rate": 1.0
+    }
+  },
+  {
+    "step": "arbiter",
+    "status": "ok",
+    "detail": "covered/automatic",
+    "error_state": null,
+    "duration_ms": 0.0901000003068475,
+    "attempt": 1,
+    "data": {
+      "arbiter": "rule-arbiter"
+    }
+  },
+  {
+    "step": "done",
+    "status": "ok",
+    "detail": "covered/automatic",
+    "error_state": null,
+    "duration_ms": 3.5683999994944315,
+    "attempt": 1,
+    "data": {}
+  }
+]

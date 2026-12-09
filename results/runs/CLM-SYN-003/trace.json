@@ -1,0 +1,236 @@
+[
+  {
+    "step": "intake",
+    "status": "ok",
+    "detail": "valid",
+    "error_state": null,
+    "duration_ms": 0.0,
+    "attempt": 1,
+    "data": {
+      "format": "synthetic-dataset"
+    }
+  },
+  {
+    "step": "form_agent",
+    "status": "ok",
+    "detail": "ok",
+    "error_state": null,
+    "duration_ms": 0.08799999886832666,
+    "attempt": 1,
+    "data": {
+      "status": "ok",
+      "n_evidences": 4
+    }
+  },
+  {
+    "step": "policy_agent",
+    "status": "ok",
+    "detail": "ok",
+    "error_state": null,
+    "duration_ms": 0.10750000001280569,
+    "attempt": 1,
+    "data": {
+      "status": "ok",
+      "n_evidences": 3
+    }
+  },
+  {
+    "step": "document_agent",
+    "status": "ok",
+    "detail": "ok",
+    "error_state": null,
+    "duration_ms": 0.46920000022510067,
+    "attempt": 1,
+    "data": {
+      "status": "ok",
+      "n_evidences": 4
+    }
+  },
+  {
+    "step": "image_agent",
+    "status": "ok",
+    "detail": "ok",
+    "error_state": null,
+    "duration_ms": 0.6343999993987381,
+    "attempt": 1,
+    "data": {
+      "status": "ok",
+      "n_evidences": 1
+    }
+  },
+  {
+    "step": "evidence_store",
+    "status": "ok",
+    "detail": "12 evidences",
+    "error_state": null,
+    "duration_ms": 0.0,
+    "attempt": 1,
+    "data": {
+      "ids": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-form-declared-amount",
+        "ev-form-description",
+        "ev-policy-coverage",
+        "ev-policy-deductible",
+        "ev-policy-window",
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "ev-pdf-estimate-zone",
+        "ev-pdf-estimate-ref",
+        "ev-image-left-side-damage"
+      ]
+    }
+  },
+  {
+    "step": "consistency_audit",
+    "status": "warning",
+    "detail": "inconsistent",
+    "error_state": null,
+    "duration_ms": 0.04189999890513718,
+    "attempt": 1,
+    "data": {
+      "issues": [
+        {
+          "code": "estimate_predates_incident",
+          "severity": "material",
+          "evidence_ids": [
+            "ev-pdf-estimate-date",
+            "ev-form-incident-date"
+          ],
+          "message": "Le devis (2026-11-18) est anterieur au sinistre declare (2026-11-25).",
+          "days": 7
+        },
+        {
+          "code": "amount_mismatch",
+          "severity": "material",
+          "evidence_ids": [
+            "ev-form-declared-amount",
+            "ev-pdf-estimate-amount"
+          ],
+          "message": "Le montant declare (9800 EUR) vaut 5.30 fois le devis (1850 EUR).",
+          "ratio": 5.297
+        }
+      ]
+    }
+  },
+  {
+    "step": "contract_rag",
+    "status": "ok",
+    "detail": "retrieved C-01, C-02, C-04, C-05",
+    "error_state": null,
+    "duration_ms": 0.21159999960218556,
+    "attempt": 1,
+    "data": {
+      "queries": [
+        {
+          "query": "peril",
+          "text": "collision damage coverage policy effective dates",
+          "hits": [
+            [
+              "C-01",
+              3.328
+            ],
+            [
+              "C-02",
+              1.696
+            ]
+          ]
+        },
+        {
+          "query": "fraud",
+          "text": "material contradictions date damage description repair estimate fraud review",
+          "hits": [
+            [
+              "C-04",
+              8.276
+            ]
+          ]
+        },
+        {
+          "query": "amount",
+          "text": "covered claim accepted deductible subtracted eligible repair amount",
+          "hits": [
+            [
+              "C-05",
+              13.146
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "step": "fraud_aggregator",
+    "status": "ok",
+    "detail": "score=0.7649 evaluable=True",
+    "error_state": null,
+    "duration_ms": 0.025499999537714757,
+    "attempt": 1,
+    "data": {
+      "signals": [
+        {
+          "code": "estimate_predates_incident",
+          "weight": 0.45,
+          "evidence_ids": [
+            "ev-pdf-estimate-date",
+            "ev-form-incident-date"
+          ],
+          "explanation": "Le devis (2026-11-18) est anterieur au sinistre declare (2026-11-25)."
+        },
+        {
+          "code": "amount_inflation_strong",
+          "weight": 0.4,
+          "evidence_ids": [
+            "ev-form-declared-amount",
+            "ev-pdf-estimate-amount"
+          ],
+          "explanation": "Le montant declare (9800 EUR) vaut 5.30 fois le devis (1850 EUR).",
+          "ratio": 5.297
+        },
+        {
+          "code": "amount_implausible_for_damage",
+          "weight": 0.25,
+          "evidence_ids": [
+            "ev-form-declared-amount",
+            "ev-image-left-side-damage"
+          ],
+          "explanation": "Montant de 9800 EUR implausible pour un dommage moderate observe (bande synthetique <= 3200 EUR).",
+          "band_max": 3200.0
+        }
+      ]
+    }
+  },
+  {
+    "step": "citation_validator",
+    "status": "ok",
+    "detail": "7 citations valid",
+    "error_state": null,
+    "duration_ms": 0.0,
+    "attempt": 1,
+    "data": {
+      "existing_rate": 1.0,
+      "supporting_rate": 1.0
+    }
+  },
+  {
+    "step": "arbiter",
+    "status": "ok",
+    "detail": "undetermined/fraud_review",
+    "error_state": null,
+    "duration_ms": 0.07370000093942508,
+    "attempt": 1,
+    "data": {
+      "arbiter": "rule-arbiter"
+    }
+  },
+  {
+    "step": "done",
+    "status": "ok",
+    "detail": "undetermined/fraud_review",
+    "error_state": null,
+    "duration_ms": 1.9166000001860084,
+    "attempt": 1,
+    "data": {}
+  }
+]

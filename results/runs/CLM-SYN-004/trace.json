@@ -1,0 +1,255 @@
+[
+  {
+    "step": "intake",
+    "status": "ok",
+    "detail": "valid",
+    "error_state": null,
+    "duration_ms": 0.0,
+    "attempt": 1,
+    "data": {
+      "format": "synthetic-dataset"
+    }
+  },
+  {
+    "step": "form_agent",
+    "status": "ok",
+    "detail": "ok",
+    "error_state": null,
+    "duration_ms": 0.0703999994584592,
+    "attempt": 1,
+    "data": {
+      "status": "ok",
+      "n_evidences": 4
+    }
+  },
+  {
+    "step": "policy_agent",
+    "status": "ok",
+    "detail": "ok",
+    "error_state": null,
+    "duration_ms": 0.015199999324977398,
+    "attempt": 1,
+    "data": {
+      "status": "ok",
+      "n_evidences": 3
+    }
+  },
+  {
+    "step": "document_agent",
+    "status": "ok",
+    "detail": "ok",
+    "error_state": null,
+    "duration_ms": 0.34699999923759606,
+    "attempt": 1,
+    "data": {
+      "status": "ok",
+      "n_evidences": 4
+    }
+  },
+  {
+    "step": "image_agent",
+    "status": "warning",
+    "detail": "no photos",
+    "error_state": null,
+    "duration_ms": 0.015199999324977398,
+    "attempt": 1,
+    "data": {
+      "status": "skipped",
+      "n_evidences": 1
+    }
+  },
+  {
+    "step": "evidence_store",
+    "status": "ok",
+    "detail": "12 evidences",
+    "error_state": null,
+    "duration_ms": 0.0,
+    "attempt": 1,
+    "data": {
+      "ids": [
+        "ev-form-incident-date",
+        "ev-form-incident-type",
+        "ev-form-declared-amount",
+        "ev-form-description",
+        "ev-policy-coverage",
+        "ev-policy-deductible",
+        "ev-policy-window",
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "ev-pdf-estimate-zone",
+        "ev-pdf-estimate-ref",
+        "ev-form-missing-photos"
+      ]
+    }
+  },
+  {
+    "step": "consistency_audit",
+    "status": "warning",
+    "detail": "inconsistent",
+    "error_state": null,
+    "duration_ms": 0.033999998777289875,
+    "attempt": 1,
+    "data": {
+      "issues": [
+        {
+          "code": "estimate_predates_incident",
+          "severity": "material",
+          "evidence_ids": [
+            "ev-pdf-estimate-date",
+            "ev-form-incident-date"
+          ],
+          "message": "Le devis (2026-11-18) est anterieur au sinistre declare (2026-11-28).",
+          "days": 10
+        },
+        {
+          "code": "amount_mismatch",
+          "severity": "minor",
+          "evidence_ids": [
+            "ev-form-declared-amount",
+            "ev-pdf-estimate-amount"
+          ],
+          "message": "Ecart entre montant declare et devis (ratio 1.68).",
+          "ratio": 1.676
+        },
+        {
+          "code": "estimate_unrelated_to_peril",
+          "severity": "minor",
+          "evidence_ids": [
+            "ev-pdf-estimate-zone",
+            "ev-form-incident-type"
+          ],
+          "message": "Le devis porte sur la carrosserie alors que le sinistre declare est une panne mecanique."
+        }
+      ]
+    }
+  },
+  {
+    "step": "contract_rag",
+    "status": "ok",
+    "detail": "retrieved C-01, C-02, C-03, C-04, C-05",
+    "error_state": null,
+    "duration_ms": 0.3088000012212433,
+    "attempt": 1,
+    "data": {
+      "queries": [
+        {
+          "query": "peril",
+          "text": "mechanical failure damage coverage policy effective dates",
+          "hits": [
+            [
+              "C-02",
+              4.825
+            ],
+            [
+              "C-01",
+              2.855
+            ]
+          ]
+        },
+        {
+          "query": "exclusion",
+          "text": "mechanical failure without collision excluded",
+          "hits": [
+            [
+              "C-02",
+              9.782
+            ]
+          ]
+        },
+        {
+          "query": "evidence",
+          "text": "missing evidence of the damage description human review",
+          "hits": [
+            [
+              "C-03",
+              6.921
+            ]
+          ]
+        },
+        {
+          "query": "fraud",
+          "text": "material contradictions date damage description repair estimate fraud review",
+          "hits": [
+            [
+              "C-04",
+              8.276
+            ]
+          ]
+        },
+        {
+          "query": "amount",
+          "text": "covered claim accepted deductible subtracted eligible repair amount",
+          "hits": [
+            [
+              "C-05",
+              13.146
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "step": "fraud_aggregator",
+    "status": "ok",
+    "detail": "score=0.582 evaluable=True",
+    "error_state": null,
+    "duration_ms": 0.02519999907235615,
+    "attempt": 1,
+    "data": {
+      "signals": [
+        {
+          "code": "estimate_predates_incident",
+          "weight": 0.45,
+          "evidence_ids": [
+            "ev-pdf-estimate-date",
+            "ev-form-incident-date"
+          ],
+          "explanation": "Le devis (2026-11-18) est anterieur au sinistre declare (2026-11-28)."
+        },
+        {
+          "code": "amount_inflation_moderate",
+          "weight": 0.2,
+          "evidence_ids": [
+            "ev-form-declared-amount",
+            "ev-pdf-estimate-amount"
+          ],
+          "explanation": "Ecart entre montant declare et devis (ratio 1.68).",
+          "ratio": 1.676
+        }
+      ]
+    }
+  },
+  {
+    "step": "citation_validator",
+    "status": "ok",
+    "detail": "3 citations valid",
+    "error_state": null,
+    "duration_ms": 0.0,
+    "attempt": 1,
+    "data": {
+      "existing_rate": 1.0,
+      "supporting_rate": 1.0
+    }
+  },
+  {
+    "step": "arbiter",
+    "status": "ok",
+    "detail": "not_covered/automatic",
+    "error_state": null,
+    "duration_ms": 0.05359999886422884,
+    "attempt": 1,
+    "data": {
+      "arbiter": "rule-arbiter"
+    }
+  },
+  {
+    "step": "done",
+    "status": "ok",
+    "detail": "not_covered/automatic",
+    "error_state": null,
+    "duration_ms": 1.3359000004129484,
+    "attempt": 1,
+    "data": {}
+  }
+]

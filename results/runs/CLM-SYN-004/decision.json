@@ -1,0 +1,34 @@
+{
+  "claim_id": "CLM-SYN-004",
+  "decision": "not_covered",
+  "route": "automatic",
+  "fraud_score": 0.582,
+  "fraud_risk": "low",
+  "fraud_signals": [
+    "estimate_predates_incident",
+    "amount_inflation_moderate"
+  ],
+  "eligible_amount_eur": null,
+  "citations": [
+    "ev-form-incident-type",
+    "ev-policy-coverage",
+    "C-02"
+  ],
+  "confidence": 0.98,
+  "needs_human_review": false,
+  "explanation": "Panne mecanique sans collision assuree : exclue de la garantie collision (C-02). Aucune indemnisation n'etant en jeu, aucune revue fraude n'est ouverte (risque 'low' = aucune exposition financiere) ; le score brut 0.58 et ses signaux (estimate_predates_incident, amount_inflation_moderate) restent consignes dans l'EvidenceStore.",
+  "reasoning_steps": [
+    {
+      "step": "input_sufficiency",
+      "result": "ok"
+    },
+    {
+      "step": "coverage_eligibility",
+      "result": "excluded",
+      "clause": "C-02"
+    }
+  ],
+  "error_states": [],
+  "decided_by": "rule-arbiter",
+  "disclaimer": "Prototype de recherche sur donnees synthetiques : ceci n'est pas une decision d'assurance reelle. Un signal de fraude n'est pas une preuve de fraude (C-04)."
+}

@@ -1,0 +1,257 @@
+{
+  "claim_id": "CLM-SYN-004",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-004/incident/date",
+      "claim": "La date du sinistre declaree est le 2026-11-28.",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "incident_date",
+        "incident_date": "2026-11-28"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-004/incident/type",
+      "claim": "Le sinistre est classe comme 'mechanical_failure' (methode : declared_code).",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "incident_type",
+        "peril": "mechanical_failure",
+        "confidence": 1.0,
+        "method": "declared_code",
+        "matched": [
+          "engine failure",
+          "without a collision"
+        ],
+        "description_agrees": true,
+        "description_peril": "mechanical_failure"
+      }
+    },
+    {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-004/estimated_amount_eur",
+      "claim": "Le montant declare par l'assure est de 3100 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "declared_amount",
+        "amount_eur": 3100.0
+      }
+    },
+    {
+      "evidence_id": "ev-form-description",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-004/incident/description",
+      "claim": "Description declaree : \"Engine failure without a collision.\"",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "description",
+        "text": "Engine failure without a collision.",
+        "zones": []
+      }
+    },
+    {
+      "evidence_id": "ev-policy-coverage",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-004/coverage",
+      "claim": "La police POL-SYN-AUTO-004 (auto-basic) couvre : third_party_liability.",
+      "confidence": 0.99,
+      "attributes": {
+        "kind": "policy_coverage",
+        "coverage": [
+          "third_party_liability"
+        ],
+        "policy_id": "POL-SYN-AUTO-004",
+        "product": "auto-basic",
+        "source": "policies.json",
+        "verified_in_register": true
+      }
+    },
+    {
+      "evidence_id": "ev-policy-deductible",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-004/deductible_eur",
+      "claim": "La franchise de la police est de 0 EUR.",
+      "confidence": 0.99,
+      "attributes": {
+        "kind": "policy_deductible",
+        "deductible_eur": 0.0
+      }
+    },
+    {
+      "evidence_id": "ev-policy-window",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-004/effective_dates",
+      "claim": "La police est valide du 2026-01-01 au 2026-12-31.",
+      "confidence": 0.99,
+      "attributes": {
+        "kind": "policy_window",
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Montant total TTC",
+      "claim": "Le devis de reparation indique un montant de 1850 EUR TTC.",
+      "confidence": 0.99,
+      "attributes": {
+        "kind": "estimate_amount",
+        "amount_eur": 1850.0
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Date du devis",
+      "claim": "Le devis est date du 2026-11-18.",
+      "confidence": 0.98,
+      "attributes": {
+        "kind": "estimate_date",
+        "estimate_date": "2026-11-18"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-zone",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Zone",
+      "claim": "Le devis porte sur : aile avant gauche et portiere avant gauche.",
+      "confidence": 0.95,
+      "attributes": {
+        "kind": "estimate_zone",
+        "text": "aile avant gauche et portiere avant gauche",
+        "zones": [
+          "left_front_wing",
+          "left_front_door"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-ref",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Reference",
+      "claim": "Reference du devis : DEV-001.",
+      "confidence": 0.99,
+      "attributes": {
+        "kind": "estimate_reference",
+        "reference": "DEV-001"
+      }
+    },
+    {
+      "evidence_id": "ev-form-missing-photos",
+      "source_type": "form",
+      "source_ref": "claims.json#CLM-SYN-004#/attachments",
+      "claim": "Aucune photo du dommage n'est jointe au dossier.",
+      "confidence": 1.0,
+      "attributes": {
+        "kind": "missing_evidence",
+        "missing": "photos"
+      }
+    },
+    {
+      "evidence_id": "ev-clause-c-01",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-01",
+      "claim": "C-01 (Collision damage) : Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "confidence": 0.886,
+      "attributes": {
+        "kind": "clause",
+        "clause_id": "C-01",
+        "polarity": "covers",
+        "title": "Collision damage",
+        "retrieval_score": 2.8553,
+        "query": "peril",
+        "conditions": [
+          "the incident occurs between the policy effective dates and the reported damage is consistent with the declared event"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-clause-c-02",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-02",
+      "claim": "C-02 (Mechanical failure) : Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+      "confidence": 0.99,
+      "attributes": {
+        "kind": "clause",
+        "clause_id": "C-02",
+        "polarity": "excludes",
+        "title": "Mechanical failure",
+        "retrieval_score": 9.7821,
+        "query": "exclusion",
+        "conditions": []
+      }
+    },
+    {
+      "evidence_id": "ev-clause-c-03",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-03",
+      "claim": "C-03 (Evidence requirement) : The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+      "confidence": 0.99,
+      "attributes": {
+        "kind": "clause",
+        "clause_id": "C-03",
+        "polarity": "requires_review",
+        "title": "Evidence requirement",
+        "retrieval_score": 6.9214,
+        "query": "evidence",
+        "conditions": []
+      }
+    },
+    {
+      "evidence_id": "ev-clause-c-04",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-04",
+      "claim": "C-04 (Fraud review) : Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+      "confidence": 0.99,
+      "attributes": {
+        "kind": "clause",
+        "clause_id": "C-04",
+        "polarity": "requires_review",
+        "title": "Fraud review",
+        "retrieval_score": 8.2765,
+        "query": "fraud",
+        "conditions": []
+      }
+    },
+    {
+      "evidence_id": "ev-clause-c-05",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-05",
+      "claim": "C-05 (Deductible) : When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "confidence": 0.99,
+      "attributes": {
+        "kind": "clause",
+        "clause_id": "C-05",
+        "polarity": "amount_rule",
+        "title": "Deductible",
+        "retrieval_score": 13.146,
+        "query": "amount",
+        "conditions": [
+          "a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount"
+        ]
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.582,
+    "signals": [
+      "estimate_predates_incident (+0.45) : Le devis (2026-11-18) est anterieur au sinistre declare (2026-11-28).",
+      "amount_inflation_moderate (+0.20) : Ecart entre montant declare et devis (ratio 1.68)."
+    ]
+  },
+  "consistency": {
+    "status": "inconsistent",
+    "issues": [
+      "Le devis (2026-11-18) est anterieur au sinistre declare (2026-11-28).",
+      "Ecart entre montant declare et devis (ratio 1.68).",
+      "Le devis porte sur la carrosserie alors que le sinistre declare est une panne mecanique."
+    ]
+  }
+}

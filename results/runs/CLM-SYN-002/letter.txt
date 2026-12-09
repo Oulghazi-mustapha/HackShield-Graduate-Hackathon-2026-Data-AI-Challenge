@@ -1,0 +1,13 @@
+PROJET DE LETTRE - genere automatiquement par un prototype sur donnees synthetiques. Ne constitue pas une decision d'assurance reelle.
+
+Objet : votre dossier de sinistre CLM-SYN-002
+
+Madame, Monsieur,
+
+Votre dossier est incomplet ou necessite l'examen d'un gestionnaire. Nous reviendrons vers vous rapidement, le cas echeant pour vous demander des pieces complementaires. [ev-form-missing-repair-estimate] [ev-form-incident-type] [ev-image-front-bumper-clear] [C-03]
+Piece demandee : un devis de reparation detaille.
+
+Motif : Preuves insuffisantes (aucun devis lisible : le montant n'est pas chiffrable). Conformement a C-03, une piece manquante ne prouve pas une fraude mais impose une revue humaine ; le risque de fraude est 'unknown' (non evalue), pas 'low'. Points a verifier par le gestionnaire : Aucune photo exploitable ne montre de dommage alors qu'une collision est declaree.
+
+Nous restons a votre disposition.
+Le service sinistres (prototype VeriClaim)
