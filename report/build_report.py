@@ -59,6 +59,22 @@ def _car_mb() -> str:
 
 
 CAR_MB = _car_mb()
+
+
+def _roadmap() -> list[list[str]]:
+    """Rows of the table between the roadmap markers of docs/ROADMAP.md (single source)."""
+    import re as _re
+    text = (ROOT / "docs" / "ROADMAP.md").read_text(encoding="utf-8")
+    block = text.split("<!-- roadmap-table")[1].split("<!-- /roadmap-table -->")[0]
+    rows = []
+    for line in block.splitlines():
+        if line.startswith("|") and not line.startswith("|---") and "Élément" not in line:
+            cells = [c.strip().replace("`", "") for c in line.strip().strip("|").split("|")]
+            rows.append([_re.sub(r"&", "&amp;", c) for c in cells])
+    return rows
+
+
+ROADMAP = _roadmap()
 _sp = ROOT / "data" / "generated" / "dev" / "splits.json"
 SPLITS = {}
 if _sp.exists():
@@ -547,14 +563,21 @@ def build():
                   "vérifiées mais non citées.",
                   "Seuil de revue : un premier réglage sur la prévalence brute des jeux générés envoyait la moitié des dossiers "
                   "en revue fraude. La repondération et la contrainte de capacité ont été ajoutées."])
-    s.append(p("Améliorations futures", H2))
-    s += bullets(["Entraîner et brancher le backend vision sur un jeu de photos sous licence compatible, derrière la même frontière.",
-                  "Lire de vrais PDF scannés (OCR) et ajouter une modalité audio (transcription de la déclaration).",
-                  "Portail de revue pour les gestionnaires, avec la file des dossiers, les preuves citées et la saisie de la décision "
-                  "humaine pour réentraîner les seuils.",
-                  "Calibrer les hypothèses de coût avec des données métier, et apprendre les bandes de coût sur des devis réels.",
+    s.append(p("Améliorations futures et perspectives produit", H2))
+    s.append(p("Un cahier des charges produit, rédigé pendant le hackathon, décrit une application plus large que les 8 exigences "
+               "de l'email AXA : import et persistance des dossiers, actions de revue journalisées, API étendue, front applicatif. "
+               "Nous ne les avons délibérément pas réalisées : elles ne figurent dans aucune exigence et auraient mis en risque une "
+               "livraison stable. Elles forment notre feuille de route (source : docs/ROADMAP.md, reprise ici telle quelle). "
+               "Tailles indicatives : S = quelques heures, M = quelques jours, L = plusieurs semaines (estimations qualitatives, "
+               "pas des mesures)."))
+    rows = [["élément", "ce qu'il apporterait", "ce qu'il coûterait", "taille"]] + ROADMAP
+    s.append(table(rows, [3.6 * cm, 5.4 * cm, 6.2 * cm, 1.2 * cm], font=7))
+    s += bullets(["Calibrer les hypothèses de coût avec des données métier, et apprendre les bandes de coût sur des devis réels.",
                   "Arbitre LLM local (modèle ouvert) comparé à l'arbitre à règles sur le même banc, avec le même validateur.",
                   "Détection de fraude organisée (liens entre dossiers, garages, devis réutilisés)."])
+    s.append(p("Ce qui ne changera pas : le code décide des étapes, l'arbitre ne voit que des preuves typées, chaque affirmation "
+               "est citée et validée, un signal de fraude n'est jamais une preuve, et l'absence d'information n'est jamais présentée "
+               "comme une vérification (risque unknown, pièce non observée).", SM))
 
     doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=1.8 * cm, rightMargin=1.8 * cm, topMargin=1.6 * cm,
                             bottomMargin=1.6 * cm, title="VeriClaim - Rapport Softmax", author=TEAM["team"])

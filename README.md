@@ -91,6 +91,7 @@ Dossier (claim.json | claims.json)
 
 Détails, justification des choix et tableau des pannes : [docs/ARCHITECTURE_VERICLAIM.md](docs/ARCHITECTURE_VERICLAIM.md).
 Réponses aux questions de soutenance : [docs/SOUTENANCE.md](docs/SOUTENANCE.md).
+Perspectives (ce qui n'est délibérément pas réalisé, avec apport et coût) : [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ### Ordre de décision de l'arbitre (explicite, identique pour tous les dossiers)
 
