@@ -37,7 +37,10 @@ def _count_tests() -> str:
     try:
         out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q"], cwd=ROOT, capture_output=True,
                              text=True, timeout=300).stdout
-        return str(sum(1 for ln in out.splitlines() if "::" in ln))
+        import re
+        per_file = [int(m.group(1)) for m in re.finditer(r"^\S+\.py: (\d+)\s*$", out, re.M)]  # "-qq" format
+        n = sum(per_file) if per_file else sum(1 for ln in out.splitlines() if "::" in ln)  # "-q" format
+        return str(n) if n else "?"
     except Exception:
         return "?"
 
