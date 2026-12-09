@@ -1,0 +1,493 @@
+"""HTML / CSS / JS of the static review portal (see vericlaim/portal.py for the data).
+
+Self-contained: no CDN, no font file. The type families are named first in the font stacks and fall
+back to system fonts when they are not installed. All shapes are 2D SVG drawn here.
+"""
+from __future__ import annotations
+
+CSS = r"""
+:root{--bg:#08090C;--s1:#0E1015;--s2:#14161C;--s3:#1C1F27;--line:#1F232C;--line2:#2A2F3A;--line3:#3A3F4B;
+--ink:#EDEAE3;--ink2:#D6D2CA;--ink3:#B9B6AE;--muted:#8C8F9A;--faint:#6E717B;
+--lime:#C6F432;--on-lime:#0A0C05;--orange:#FF6A2B;--violet:#B9A6FF;--red:#FF3B3B;--paper:#EDEAE3;
+--display:"Unbounded","Segoe UI Black","Arial Black",system-ui,sans-serif;
+--body:"Inter","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+--mono:"JetBrains Mono","Cascadia Mono",Consolas,ui-monospace,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--body)}
+body{background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:22px 22px}
+a{color:inherit}button{font:inherit;color:inherit}
+.mono{font-family:var(--mono)}.lime{color:var(--lime)}.orange{color:var(--orange)}.violet{color:var(--violet)}.muted{color:var(--muted)}
+.kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+/* top bar */
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:20px;padding:14px 28px;
+background:rgba(8,9,12,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand b{font-family:var(--display);font-weight:800;letter-spacing:.02em;font-size:16px}
+.brand span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.nav{margin:0 auto;display:flex;gap:4px;background:var(--s1);border:1px solid var(--line);border-radius:99px;padding:5px}
+.nav button{border:0;background:transparent;padding:8px 16px;border-radius:99px;cursor:pointer;font-size:13px;font-weight:500;color:var(--ink2)}
+.nav button.on{background:var(--lime);color:var(--on-lime);font-weight:700}
+.nav button .cnt{color:var(--orange);font-weight:700;margin-left:4px}.nav button.on .cnt{color:var(--on-lime)}
+.live{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--lime);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.live:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 8px var(--lime)}
+main{max-width:1320px;margin:0 auto;padding:34px 28px 80px}
+/* type */
+.h-hero{font-family:var(--display);font-weight:800;font-size:clamp(38px,5.6vw,72px);line-height:1.02;letter-spacing:-.02em;margin:10px 0 18px}
+.h-xl{font-family:var(--display);font-weight:800;font-size:clamp(32px,4.4vw,58px);letter-spacing:-.01em;margin:6px 0 14px;line-height:1.05}
+.h-sec{font-family:var(--display);font-weight:700;font-size:22px;margin:0}
+.lead{color:var(--ink3);font-size:16px;max-width:560px}
+/* cards, pills, badges */
+.card{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:22px}
+.card.tight{padding:16px}.card h3{font-family:var(--display);font-weight:700;font-size:18px;margin:0 0 14px}
+.corner{position:relative}.corner:before,.corner:after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--lime)}
+.corner:before{left:-8px;top:-8px;border-right:0;border-bottom:0}.corner:after{right:-8px;bottom:-8px;border-left:0;border-top:0}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:12px 20px;font-weight:600;cursor:pointer;border:1px solid var(--line3);background:transparent}
+.btn.primary{background:var(--lime);color:var(--on-lime);border-color:var(--lime)}
+.pill{border:1px solid var(--line3);background:transparent;border-radius:99px;padding:6px 14px;font-size:13px;cursor:pointer;color:var(--ink2)}
+.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+padding:3px 9px;border-radius:99px;border:1px solid var(--line3);color:var(--ink3);white-space:nowrap}
+.b-lime{color:var(--lime);border-color:rgba(198,244,50,.45);background:rgba(198,244,50,.07)}
+.b-orange{color:var(--orange);border-color:rgba(255,106,43,.5);background:rgba(255,106,43,.08)}
+.b-violet{color:var(--violet);border-color:rgba(185,166,255,.5);background:rgba(185,166,255,.08)}
+.b-red{color:var(--red);border-color:rgba(255,59,59,.55);background:rgba(255,59,59,.08)}
+.stamp{display:inline-block;font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:13px;
+padding:6px 12px;border:2px solid currentColor;transform:rotate(-4deg)}
+.stamp.big{font-size:26px;padding:10px 20px;border-width:3px}
+.stamp small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;font-weight:500;margin-top:2px}
+.cite{font-family:var(--mono);font-size:11.5px;border:1px solid rgba(198,244,50,.45);color:var(--lime);background:rgba(198,244,50,.06);
+border-radius:6px;padding:1px 7px;margin:2px 2px;cursor:pointer}
+.cite:hover,.cite.on{background:var(--lime);color:var(--on-lime)}
+.cite.bad{border-color:var(--red);color:var(--red);background:transparent}
+.grid{display:grid;gap:20px}.g2{grid-template-columns:1fr 1fr}.g-hero{grid-template-columns:1.25fr .9fr;align-items:center}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+.hl{outline:2px solid var(--lime)!important;outline-offset:2px;background:rgba(198,244,50,.07)!important}
+.notice{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+/* home */
+.donut-legend div{display:flex;align-items:center;gap:10px;margin:6px 0}.donut-legend i{width:10px;height:10px;display:inline-block}
+.stat2{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:14px;margin-top:18px}
+.stat2>div{padding:12px 16px}.stat2>div+div{border-left:1px solid var(--line)}
+.stat2 b{font-family:var(--display);font-size:22px;display:block}
+.ticker{font-family:var(--mono);font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+padding:12px 0;margin:30px 0;display:flex;flex-wrap:wrap;gap:8px 30px}
+.ticker b{font-weight:500}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.ccard{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;display:flex;flex-direction:column;gap:8px;min-height:190px}
+.ccard:hover{border-color:var(--line3)}.ccard.fraud{border-color:rgba(255,106,43,.6);background:linear-gradient(180deg,rgba(255,106,43,.08),var(--s1) 60%)}
+.ccard .amt{font-family:var(--display);font-weight:800;font-size:28px}
+.ccard .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.chain{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;position:relative;margin-top:22px}
+.chain:before{content:"";position:absolute;left:6%;right:6%;top:24px;border-top:1px solid rgba(198,244,50,.5)}
+.chain>div{text-align:center;position:relative}
+.chain .dot{width:48px;height:48px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;
+font-family:var(--mono);font-size:12px;background:var(--bg);border:1.5px solid var(--lime);color:var(--lime)}
+.chain .dot.es{background:var(--lime);color:var(--on-lime);font-weight:700}
+.chain .dot.o{border-color:var(--orange);color:var(--orange)}.chain .dot.v{border-color:var(--violet);color:var(--violet)}
+.chain b{display:block;font-size:13px}.chain span{font-size:11.5px;color:var(--muted)}
+/* claim */
+.crumb{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.crumb a{cursor:pointer;text-decoration:none}.crumb a:hover{color:var(--lime)}
+.facts{display:inline-grid;grid-auto-flow:column;border:1px solid var(--line);border-radius:4px}
+.facts>div{padding:10px 16px}.facts>div+div{border-left:1px solid var(--line)}
+.facts .l{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.facts .v{font-weight:600;font-size:15px}
+.subtabs{display:flex;gap:6px;margin:22px 0}
+.graph{position:relative;display:grid;grid-template-columns:1.15fr 1fr 1fr .8fr;gap:28px;align-items:start}
+.graph svg.edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.gcol h4{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--muted);font-weight:500;margin:0 0 10px;text-transform:uppercase}
+.gnode{border:1px solid var(--line2);background:var(--s2);border-radius:4px;padding:8px 10px;margin-bottom:10px;position:relative;z-index:1;cursor:pointer}
+.gnode .id{font-family:var(--mono);font-size:11px;color:var(--lime)}.gnode .t{font-size:12.5px;color:var(--ink2)}
+.gnode.issue{border-color:rgba(255,106,43,.6);background:rgba(255,106,43,.06)}.gnode.issue .id{color:var(--orange)}
+.gnode.clause .id{font-family:var(--display);font-size:15px;color:var(--ink);font-weight:700}
+.gnode.clause.dim{opacity:.45}.gnode.dec{border-color:var(--lime);background:rgba(198,244,50,.08)}
+.gnode.dec.fraud{border-color:var(--orange);background:var(--orange);color:#120700}.gnode.dec.fraud .t{color:#200b02}
+.gnode.dec.human{border-color:var(--violet);background:rgba(185,166,255,.12)}
+.gnode.dec b{font-family:var(--display);font-size:18px;display:block}
+.gauge text{font-family:var(--display)}
+.sig{display:grid;grid-template-columns:1fr 150px 54px;gap:10px;align-items:center;padding:6px 0;cursor:pointer}
+.sig .bar{height:8px;background:var(--s3);border-radius:2px;overflow:hidden}.sig .bar i{display:block;height:100%;background:var(--orange)}
+.sig .v{font-family:var(--mono);font-size:12px;text-align:right}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--muted);font-weight:500;text-transform:uppercase}
+td.mono{font-size:12px}.attrs{font-family:var(--mono);font-size:11px;color:var(--faint);word-break:break-word}
+.clause{border:1px solid var(--line2);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.steps .s{border:1px solid var(--line2);border-radius:99px;padding:5px 12px;font-size:12.5px}
+.cf li{margin:4px 0}
+details summary{cursor:pointer;color:var(--lime);font-size:13px}
+pre{white-space:pre-wrap;font-family:var(--mono);font-size:12px;margin:10px 0 0;color:var(--ink2)}
+.letter{background:var(--s2);border-radius:12px;padding:16px;font-size:13.5px;color:var(--ink2)}
+/* damage */
+.dmg{display:grid;grid-template-columns:270px 1fr 300px;gap:20px;align-items:start}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 20px}
+.chip{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.chip b{font-family:var(--display);font-weight:800;font-size:24px;display:block}.chip span{font-size:12.5px;color:var(--muted)}
+.chip.lime{background:var(--lime);color:var(--on-lime);border-color:var(--lime)}.chip.lime span{color:#2d3a00}
+.chip.orange b{color:var(--orange)}
+.parts .grp{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--muted);margin:12px 0 6px;text-transform:uppercase}
+.part{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px}
+.part:hover{background:var(--s2)}.part.sel{background:var(--s3);box-shadow:inset 3px 0 0 var(--lime)}
+.part .dot{width:9px;height:9px;border-radius:50%;flex:none}.part .st{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.06em}
+.st-endommage{color:var(--orange)}.st-contradiction{color:var(--red)}.st-devis_seul{color:var(--violet)}.st-intact{color:var(--lime)}.st-non_observe{color:var(--faint)}
+.d-endommage{background:var(--orange)}.d-contradiction{background:var(--red)}.d-devis_seul{background:var(--violet)}.d-intact{background:var(--lime)}.d-non_observe{background:var(--line3)}
+.schema{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:16px}
+.schema svg{width:100%;height:auto;display:block}
+.pz{cursor:pointer;transition:fill .15s,stroke-width .15s;stroke-width:1.5}
+.pz:hover{stroke-width:3}.pz.sel{stroke:#fff!important;stroke-width:3.5}
+.pz.endommage{fill:rgba(255,106,43,.55);stroke:var(--orange)}.pz.endommage.sev-minor{fill:rgba(255,106,43,.32)}.pz.endommage.sev-severe{fill:rgba(255,106,43,.85)}
+.pz.contradiction{fill:rgba(255,59,59,.22);stroke:var(--red);stroke-dasharray:6 4}
+.pz.devis_seul{fill:rgba(185,166,255,.16);stroke:var(--violet);stroke-dasharray:6 4}
+.pz.intact{fill:rgba(198,244,50,.07);stroke:rgba(198,244,50,.65)}
+.pz.non_observe{fill:#14161C;stroke:#3A3F4B}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.detail{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;margin-top:20px}
+.detail h2{font-family:var(--display);font-weight:800;font-size:26px;margin:4px 0 10px}
+.mbox{border:1px solid var(--line2);border-radius:10px;padding:10px 12px}
+.mbox .l{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.mbox .v{font-family:var(--display);font-weight:700;font-size:20px}
+.cbar{height:5px;background:var(--s3);border-radius:3px;margin-top:6px;overflow:hidden}.cbar i{display:block;height:100%;background:var(--orange)}
+.evtext{font-size:12.5px;color:var(--ink3);border-left:2px solid var(--lime);padding:4px 10px;margin:6px 0}
+.photo{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--line2);border-radius:10px;margin-bottom:8px;cursor:pointer}
+.photo:hover{border-color:var(--line3)}.photo .th{width:54px;height:36px;border-radius:6px;background:var(--s3);flex:none}
+.paper{background:var(--paper);color:#1a1a1a;border-radius:4px;padding:14px 16px;font-family:var(--mono);font-size:12.5px;line-height:1.7;
+box-shadow:0 6px 24px rgba(0,0,0,.4);transform:rotate(-.6deg)}
+.paper mark{background:var(--orange);color:#120700;padding:0 4px}
+/* eval */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.tile{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:16px}
+.tile .l{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.tile .v{font-family:var(--display);font-weight:800;font-size:30px;margin:6px 0 2px}.tile .s{font-size:12px;color:var(--muted)}
+.pass{color:var(--lime);font-family:var(--mono)}.fail{color:var(--red);font-family:var(--mono)}
+.grid>*,.dmg>*,.chips>*,.graph>*,.tiles>*,.cards>*{min-width:0}
+.cite{overflow-wrap:anywhere}.paper,.attrs,.evtext,td{overflow-wrap:anywhere}
+@media (max-width:1100px){.dmg{grid-template-columns:1fr}.graph{grid-template-columns:1fr 1fr}.g-hero,.g2,.detail{grid-template-columns:1fr}
+.chain{grid-template-columns:repeat(4,1fr)}.chain:before{display:none}.chips{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:700px){.chips{grid-template-columns:1fr 1fr}.chip b{font-size:20px}.part{flex-wrap:wrap}.h-hero{font-size:36px}
+.top{flex-wrap:wrap;padding:12px 16px}.nav{order:3;width:100%;overflow:auto}.live{display:none}
+main{padding:22px 16px 60px}.graph{grid-template-columns:1fr}.graph svg.edges{display:none}.facts{grid-auto-flow:row}.facts>div+div{border-left:0;border-top:1px solid var(--line)}}
+"""
+
+# 2D schematics. Side view: LEFT flank, vehicle front on the left (same convention as the image agent).
+SIDE_SVG = """
+<svg viewBox="0 0 640 210" role="group" aria-label="Schema vue de cote">
+  <g id="side-g">
+    <path d="M28,152 L36,120 Q44,102 78,98 L170,94 L214,56 Q226,46 248,45 L398,45 Q424,46 444,60 L494,94 L574,100 Q604,104 611,124 L614,152 Z" fill="#0E1015" stroke="#3A3F4B" stroke-width="1.5"/>
+    <path d="M222,60 Q230,52 248,52 L318,52 L318,92 L178,92 Z" fill="#1C1F27" stroke="#2A2F3A"/>
+    <path d="M326,52 L396,52 Q418,53 436,64 L476,92 L326,92 Z" fill="#1C1F27" stroke="#2A2F3A"/>
+    <path data-part="front_bumper" class="pz" d="M28,152 L36,120 Q42,106 58,102 L62,152 Z"/>
+    <path data-part="{F}_front_wing" class="pz" d="M62,152 L58,102 Q66,99 80,98 L170,95 L180,95 L180,152 L160,152 A36,36 0 0 0 90,152 Z"/>
+    <path data-part="{F}_front_door" class="pz" d="M180,95 L322,95 L322,152 L180,152 Z"/>
+    <path data-part="{F}_rear_door" class="pz" d="M322,95 L480,95 L478,152 L322,152 Z"/>
+    <path data-part="{F}_rear_wing" class="pz" d="M480,95 L494,96 L574,101 Q596,104 600,118 L600,152 L548,152 A36,36 0 0 0 478,152 Z"/>
+    <path data-part="rear_bumper" class="pz" d="M600,118 Q608,124 611,130 L614,152 L600,152 Z"/>
+    <circle cx="125" cy="156" r="30" fill="#08090C" stroke="#3A3F4B" stroke-width="2"/><circle cx="125" cy="156" r="12" fill="#1C1F27"/>
+    <circle cx="513" cy="156" r="30" fill="#08090C" stroke="#3A3F4B" stroke-width="2"/><circle cx="513" cy="156" r="12" fill="#1C1F27"/>
+  </g>
+</svg>"""
+
+TOP_SVG = """
+<svg viewBox="0 0 640 260" role="group" aria-label="Schema vue de dessus">
+  <rect x="20" y="30" width="598" height="200" rx="46" fill="#0E1015" stroke="#3A3F4B" stroke-width="1.5"/>
+  <path data-part="front_bumper" class="pz" d="M66,32 Q24,36 22,130 Q24,224 66,228 L52,228 L52,32 Z M52,32 L66,32 L66,228 L52,228 Z"/>
+  <rect data-part="front_hood" class="pz" x="68" y="76" width="134" height="108" rx="10"/>
+  <rect data-part="right_front_wing" class="pz" x="68" y="32" width="134" height="42"/>
+  <rect data-part="left_front_wing" class="pz" x="68" y="186" width="134" height="42"/>
+  <rect data-part="right_front_door" class="pz" x="204" y="32" width="128" height="38"/>
+  <rect data-part="left_front_door" class="pz" x="204" y="190" width="128" height="38"/>
+  <rect data-part="right_rear_door" class="pz" x="334" y="32" width="128" height="38"/>
+  <rect data-part="left_rear_door" class="pz" x="334" y="190" width="128" height="38"/>
+  <rect data-part="right_rear_wing" class="pz" x="464" y="32" width="112" height="42"/>
+  <rect data-part="left_rear_wing" class="pz" x="464" y="186" width="112" height="42"/>
+  <rect x="204" y="72" width="258" height="116" rx="14" fill="#1C1F27" stroke="#2A2F3A"/>
+  <rect data-part="rear_tailgate" class="pz" x="464" y="76" width="112" height="108" rx="10"/>
+  <path data-part="rear_bumper" class="pz" d="M578,32 Q614,40 616,130 Q614,220 578,228 Z"/>
+  <text x="333" y="135" text-anchor="middle" font-size="12" fill="#6E717B" font-family="monospace">habitacle</text>
+  <text x="8" y="134" font-size="11" fill="#8C8F9A" font-family="monospace" transform="rotate(-90 8 134)" text-anchor="middle">AVANT</text>
+  <text x="634" y="134" font-size="11" fill="#8C8F9A" font-family="monospace" transform="rotate(90 634 134)" text-anchor="middle">ARRIERE</text>
+  <text x="333" y="20" text-anchor="middle" font-size="11" fill="#8C8F9A" font-family="monospace">FLANC DROIT</text>
+  <text x="333" y="252" text-anchor="middle" font-size="11" fill="#8C8F9A" font-family="monospace">FLANC GAUCHE</text>
+</svg>"""
+
+JS = r"""
+window.onerror = (m, src, line) => { document.body.setAttribute('data-err', m + ' @' + line); };
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const RUNS = DATA.runs, TH = DATA.meta.thresholds, MET = DATA.meta.metrics;
+const S = {view:'home', i:0, route:'all', group:'all', q:'', part:null, flank:'left'};
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const eur = v => v==null ? '—' : new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(v)+' €';
+const fx = (v,d=2) => v==null ? '—' : Number(v).toFixed(d);
+const pct = v => v==null ? '—' : (Math.round(v*1000)/10).toString().replace('.',',')+' %';
+const ROUTE = {automatic:['Automatique','b-lime','var(--lime)'], human_review:['Revue humaine','b-violet','var(--violet)'], fraud_review:['Revue fraude','b-orange','var(--orange)']};
+const STATE = {endommage:'ENDOMMAGÉ', contradiction:'CONTRADICTION', devis_seul:'DEVIS SEUL', intact:'OK SUR PHOTO', non_observe:'NON OBSERVÉ'};
+const PERIL = {collision:'Collision', mechanical_failure:'Panne mécanique', theft:'Vol', glass:'Bris de glace', fire:'Incendie', unknown:'Péril inconnu'};
+function stampFor(d){ if(d.decision==='covered' && d.route==='automatic') return ['Couvert','var(--lime)'];
+  if(d.decision==='not_covered') return ['Non couvert','var(--ink3)']; if(d.route==='fraud_review') return ['Fraude ?','var(--orange)'];
+  if(d.decision==='covered') return ['Couvert · à valider','var(--violet)']; return ['Humain','var(--violet)']; }
+function evIdFor(c){ return /^C-\d\d$/.test(c) ? 'ev-clause-'+c.toLowerCase() : c; }
+function cur(){ return RUNS[S.i]; }
+function citeBtn(c, run){ const ok = run.evidences.some(e=>e.id===evIdFor(c));
+  return `<button class="cite ${ok?'':'bad'}" data-ids="${esc(c)}" title="${ok?'surligner la preuve':'absente de l\'EvidenceStore'}">${esc(c)}</button>`; }
+function linkify(t, run){ return esc(t).replace(/\b(C-\d\d|ev-[a-z0-9-]+)\b/g, m=>citeBtn(m, run)); }
+function highlight(ids, btn){
+  document.querySelectorAll('.hl').forEach(n=>n.classList.remove('hl'));
+  document.querySelectorAll('.cite.on').forEach(n=>n.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  let first=null;
+  ids.forEach(id=>{ const k=evIdFor(id);
+    document.querySelectorAll(`[data-ev="${CSS.escape(k)}"]`).forEach(n=>{ n.classList.add('hl'); if(!first && n.tagName==='TR') first=n; }); });
+  if(first) first.scrollIntoView({behavior:'smooth', block:'center'});
+}
+function bind(root){
+  root.querySelectorAll('.cite').forEach(b=>b.onclick=e=>{ e.stopPropagation(); highlight(b.dataset.ids.split(' '), b); });
+  root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(...b.dataset.go.split('|')));
+}
+function go(view, i){ S.view=view; if(i!==undefined && i!=='') S.i=+i; if(view==='damage') S.part=null; render();
+  const r=cur(); try{ history.replaceState(null,'', '#'+view+(view==='claim'||view==='damage' ? '/'+encodeURIComponent(r.claim_id):'')); }catch(e){}
+  window.scrollTo(0,0); }
+/* ---------- small SVG helpers ---------- */
+function ring(score, evaluable, color, size=40){
+  const r=size/2-4, c=2*Math.PI*r;
+  if(!evaluable) return `<svg width="${size}" height="${size}" aria-label="non évaluable"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#3A3F4B" stroke-width="3" stroke-dasharray="3 4"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" fill="#8C8F9A" font-size="11" font-family="monospace">?</text></svg>`;
+  return `<svg width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#1F232C" stroke-width="3"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="3" stroke-dasharray="${c*score} ${c}" transform="rotate(-90 ${size/2} ${size/2})" stroke-linecap="round"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" fill="#EDEAE3" font-size="10" font-family="monospace">${score.toFixed(2).replace(/^0/,'')}</text></svg>`;
+}
+function donut(parts){ const tot=parts.reduce((a,p)=>a+p.n,0)||1, R=62, C=2*Math.PI*R; let off=0, s='';
+  parts.forEach(p=>{ const len=C*p.n/tot; s+=`<circle cx="80" cy="80" r="${R}" fill="none" stroke="${p.c}" stroke-width="18" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"/>`; off+=len; });
+  return `<svg width="160" height="160" viewBox="0 0 160 160">${s}</svg>`; }
+function gauge(score, evaluable){
+  const cx=120, cy=118, r=92, a=v=>Math.PI*(1-v), P=v=>[cx+r*Math.cos(a(v)), cy-r*Math.sin(a(v))];
+  const arc=(v0,v1,col,w,dash='')=>{ const [x0,y0]=P(v0),[x1,y1]=P(v1); return `<path d="M${x0},${y0} A${r},${r} 0 0 1 ${x1},${y1}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="butt" ${dash}/>`; };
+  const tick=(v,col,lab)=>{ const [x0,y0]=[cx+(r-16)*Math.cos(a(v)), cy-(r-16)*Math.sin(a(v))],[x1,y1]=[cx+(r+14)*Math.cos(a(v)), cy-(r+14)*Math.sin(a(v))];
+    return `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${col}" stroke-width="2.5"><title>${lab}</title></line>`; };
+  const col = !evaluable ? '#8C8F9A' : score>=TH.t_review ? 'var(--orange)' : score>=TH.t_low ? 'var(--violet)' : 'var(--lime)';
+  const lab = !evaluable ? 'NON ÉVALUABLE' : score>=TH.t_review ? 'RISQUE ÉLEVÉ' : score>=TH.t_low ? 'RISQUE MOYEN' : 'RISQUE FAIBLE';
+  return `<svg class="gauge" viewBox="-10 -6 260 156" width="100%" style="max-width:320px">${arc(0,1,'#1C1F27',16)}
+    ${evaluable? arc(0,Math.max(score,0.005),col,16) : arc(0,1,'#3A3F4B',16,'stroke-dasharray="4 5"')}
+    ${tick(TH.t_low,'#B9A6FF','t_low '+TH.t_low)}${tick(TH.t_review,'#FF6A2B','t_review '+TH.t_review)}
+    <text x="120" y="112" text-anchor="middle" font-size="40" font-weight="800" fill="#EDEAE3">${evaluable? score.toFixed(2) : '?'}</text>
+    <text x="120" y="138" text-anchor="middle" font-size="10" fill="${col}" font-family="monospace" letter-spacing="1.5">${lab}</text></svg>
+    <div class="legend" style="justify-content:center;margin-top:0"><span><i style="background:#B9A6FF;border-radius:0;width:12px;height:3px"></i>t_low ${TH.t_low} : revue humaine</span><span><i style="background:#FF6A2B;border-radius:0;width:12px;height:3px"></i>t_review ${TH.t_review} : revue fraude</span></div>`;
+}
+/* ---------- views ---------- */
+function filtered(){ return RUNS.map((r,i)=>[r,i]).filter(([r])=> (S.route==='all'||r.decision.route===S.route) && (S.group==='all'||r.group===S.group)
+  && (!S.q || (r.claim_id+' '+(r.expected?.scenario||'')).toLowerCase().includes(S.q))); }
+function viewHome(){
+  const n=RUNS.length, bad=RUNS.filter(r=>r.citations_valid===false).length;
+  const cnt=k=>RUNS.filter(r=>r.decision.route===k).length;
+  const lat=RUNS.map(r=>r.latency_ms).sort((a,b)=>a-b), p95=lat[Math.min(lat.length-1, Math.ceil(0.95*lat.length)-1)];
+  const valid=RUNS.filter(r=>r.citations_valid===true).length;
+  const groups=[...new Set(RUNS.map(r=>r.group))];
+  const off=RUNS.filter(r=>r.group==='Cas fournis');
+  return `<section class="grid g-hero">
+   <div><div class="kicker">Sinistres automobiles · données synthétiques · hors ligne</div>
+    <div class="h-hero">${n} dossiers.<br><span class="lime">${bad}</span> décision sans preuve valide.</div>
+    <p class="lead">Chaque verdict remonte à une preuve extraite et à une clause du contrat. Les cas douteux partent chez un humain, jamais dans une accusation automatique.</p>
+    <div class="row" style="margin-top:22px"><button class="btn primary" data-go="claim|${RUNS.findIndex(r=>r.decision.route==='fraud_review')}">Ouvrir un dossier en revue fraude →</button>
+      <button class="btn" data-go="eval">Voir l'évaluation</button></div></div>
+   <div class="card corner"><div class="kicker">Routage des décisions · dossiers de cette page</div>
+    <div class="row" style="gap:26px;margin-top:12px">${donut([{n:cnt('automatic'),c:'#C6F432'},{n:cnt('human_review'),c:'#B9A6FF'},{n:cnt('fraud_review'),c:'#FF6A2B'}])}
+     <div class="donut-legend"><div><i style="background:var(--lime)"></i>Automatique <b>${cnt('automatic')}</b></div>
+      <div><i style="background:var(--violet)"></i>Revue humaine <b>${cnt('human_review')}</b></div>
+      <div><i style="background:var(--orange)"></i>Revue fraude <b>${cnt('fraud_review')}</b></div></div></div>
+    <div class="stat2"><div><b>${pct(valid/n)}</b><span class="muted">citations valides (validateur)</span></div>
+      <div><b>${fx(p95,1)} ms</b><span class="muted">latence p95, ces ${n} dossiers</span></div></div></div>
+  </section>
+  <div class="ticker">${off.map(r=>`<span>› <b class="mono">${esc(r.claim_id)}</b> · ${esc(r.decision.decision)} · <span style="color:${ROUTE[r.decision.route][2]}">${esc(r.decision.route)}</span>${r.decision.eligible_amount_eur!=null?' · '+eur(r.decision.eligible_amount_eur)+' éligibles':''}</span>`).join('')}</div>
+  <div class="row"><h2 class="h-sec">Dossiers</h2><span class="sp"></span>
+    ${[['all','Tous'],['automatic','Automatique'],['human_review','Revue humaine'],['fraud_review','Revue fraude']].map(([k,l])=>`<button class="pill ${S.route===k?'on':''}" data-route="${k}">${l}</button>`).join('')}</div>
+  <div class="row" style="margin:12px 0 18px">${['all',...groups].map(g=>`<button class="pill ${S.group===g?'on':''}" data-group="${esc(g)}">${g==='all'?'Toutes origines':esc(g)}</button>`).join('')}
+    <span class="sp"></span><input id="q" value="${esc(S.q)}" placeholder="filtrer : id ou scénario" style="background:var(--s1);border:1px solid var(--line2);border-radius:99px;padding:8px 14px;color:var(--ink);min-width:220px"></div>
+  <div class="cards">${filtered().map(([r,i])=>{ const d=r.decision, f=r.facts, [st,col]=stampFor(d);
+     const sub = d.route==='automatic' && d.decision==='covered' ? `<span class="lime">${eur(d.eligible_amount_eur)} éligibles</span>`
+       : d.decision==='not_covered' ? 'Non couvert · '+esc((d.citations.filter(c=>/^C-/.test(c))).join(' '))
+       : d.reasoning_steps.some(s=>s.result==='incomplete') ? '<span class="violet">pièce manquante ou inexploitable</span>'
+       : r.consistency.issues.filter(x=>x.severity==='material').length ? `<span class="orange">${r.consistency.issues.filter(x=>x.severity==='material').length} contradiction(s)</span>`
+       : '<span class="violet">à valider par un gestionnaire</span>';
+     return `<div class="ccard ${d.route==='fraud_review'?'fraud':''}" data-go="claim|${i}">
+      <div class="row"><span class="mono muted" style="font-size:12px">${esc(r.claim_id)}</span><span class="sp"></span>${ring(r.fraud.score, r.fraud.evaluable, d.route==='fraud_review'?'#FF6A2B':'#C6F432')}</div>
+      <div class="amt">${eur(f.declared_eur)}</div>
+      <div class="muted" style="font-size:12.5px">${esc(PERIL[f.peril]||f.peril||'—')} · ${esc(f.incident_date||'date ?')} · ${f.n_photos} photo(s)${f.estimate_eur!=null?' + devis':''}</div>
+      ${r.expected? `<div style="font-size:12px">${(r.expected.decision===d.decision&&r.expected.route===d.route)?'<span class="lime mono">conforme à l\'attendu</span>':'<span class="mono" style="color:var(--red)">écart à l\'attendu</span>'}${r.expected.scenario?' <span class="muted">· '+esc(r.expected.scenario)+'</span>':''}</div>`:''}
+      <div class="foot"><span style="font-size:12.5px">${sub}</span><span class="stamp" style="color:${col}">${st}</span></div></div>`; }).join('') || '<p class="muted">Aucun dossier.</p>'}</div>
+  <h2 class="h-sec" style="margin-top:44px">La chaîne</h2>
+  <div class="chain">${[['01','Validation','deux formats, Pydantic',''],['02','Spécialistes','formulaire, police, devis, photos',''],['ES','EvidenceStore','preuves typées','es'],
+     ['04','Cohérence','contradictions citées',''],['05','Clauses','RAG par clause',''],['06','Fraude','score expliqué','o'],['07','Arbitre aveugle','ou revue humaine','v']]
+     .map(([k,t,s,c])=>`<div><div class="dot ${c}">${k}</div><b>${t}</b><span>${s}</span></div>`).join('')}</div>`;
+}
+function graphHTML(r){
+  const d=r.decision, cited=new Set(d.citations.map(evIdFor));
+  const issues=r.consistency.issues;
+  const evIds=[...new Set([...d.citations.filter(c=>c.startsWith('ev-')), ...issues.flatMap(x=>x.evidence_ids)])].slice(0,12);
+  const evs=evIds.map(id=>r.evidences.find(e=>e.id===id)).filter(Boolean);
+  const clauses=r.evidences.filter(e=>e.kind==='clause');
+  const edges=[];
+  issues.forEach((x,k)=>x.evidence_ids.forEach(id=>evIds.includes(id) && edges.push(['ev:'+id,'is:'+k,'#FF6A2B'])));
+  const c04=d.citations.includes('C-04');
+  issues.forEach((x,k)=>edges.push(['is:'+k, (c04&&x.severity==='material')?'cl:C-04':'dec', x.severity==='material'?'#FF6A2B':'#8C8F9A']));
+  evs.forEach(e=>{ if(cited.has(e.id) && !issues.some(x=>x.evidence_ids.includes(e.id))) edges.push(['ev:'+e.id,'dec','rgba(198,244,50,.55)']); });
+  clauses.forEach(c=>{ const cid=c.attributes.clause_id; if(d.citations.includes(cid)) edges.push(['cl:'+cid,'dec', cid==='C-04'?'#FF6A2B':'rgba(198,244,50,.7)']); });
+  const decCls = d.route==='fraud_review'?'fraud': d.route==='human_review'?'human':'';
+  return {edges, html:`<div class="graph" id="graph"><svg class="edges"></svg>
+   <div class="gcol"><h4>EvidenceStore · ${evs.length}</h4>${evs.map(e=>`<div class="gnode" data-node="ev:${esc(e.id)}" data-ev="${esc(e.id)}" data-ids="${esc(e.id)}"><div class="id">${esc(e.id)} · ${fx(e.confidence)}</div><div class="t">${esc(e.claim.slice(0,90))}</div></div>`).join('')}</div>
+   <div class="gcol"><h4>Cohérence</h4>${issues.length? issues.map((x,k)=>`<div class="gnode ${x.severity==='material'?'issue':''}" data-node="is:${k}"><div class="id">${x.severity==='material'?'contradiction':'remarque'} · ${esc(x.code)}</div><div class="t">${esc(x.message.slice(0,110))}</div></div>`).join('') : '<div class="muted" style="font-size:12.5px">Aucune incohérence.</div>'}</div>
+   <div class="gcol"><h4>Contrat (RAG)</h4>${clauses.map(c=>{ const cid=c.attributes.clause_id; return `<div class="gnode clause ${d.citations.includes(cid)?'':'dim'}" data-node="cl:${esc(cid)}" data-ev="${esc(c.id)}"><div class="id">${esc(cid)}</div><div class="t">${esc(c.attributes.title)} · <span class="mono" style="font-size:11px">${esc(c.attributes.polarity)}</span>${d.citations.includes(cid)?'':' · non citée'}</div></div>`; }).join('')}</div>
+   <div class="gcol"><h4>Arbitre</h4><div class="gnode dec ${decCls}" data-node="dec"><div class="mono" style="font-size:10.5px;letter-spacing:.1em">DÉCISION</div><b>${esc(d.decision)}</b><div class="t">${esc(d.route)}${d.eligible_amount_eur!=null?' · '+eur(d.eligible_amount_eur):''}</div></div></div>
+  </div>`};
+}
+function drawEdges(edges){
+  const g=document.getElementById('graph'); if(!g) return; const svg=g.querySelector('svg.edges'); const R=g.getBoundingClientRect();
+  const pos=k=>{ const n=g.querySelector(`[data-node="${CSS.escape(k)}"]`); if(!n) return null; const b=n.getBoundingClientRect();
+    return {l:b.left-R.left, r:b.right-R.left, y:b.top-R.top+b.height/2}; };
+  svg.innerHTML=edges.map(([a,b,col])=>{ const A=pos(a), B=pos(b); if(!A||!B) return ''; const x0=A.r, x1=B.l, mx=(x0+x1)/2;
+    return `<path d="M${x0},${A.y} C${mx},${A.y} ${mx},${B.y} ${x1},${B.y}" fill="none" stroke="${col}" stroke-width="1.6" opacity=".9"/>`; }).join('');
+}
+function viewClaim(){
+  const r=cur(), d=r.decision, f=r.facts, cf=r.counterfactual, [st,col]=stampFor(d), G=graphHTML(r);
+  const routeLab = d.route==='fraud_review' ? ['Revue fraude','signal ≠ accusation · clause C-04'] : d.route==='human_review' ? ['Revue humaine','un gestionnaire tranche'] : [d.decision==='covered'?'Couvert':'Non couvert','décision automatique citée'];
+  const sigs=r.fraud.waterfall.filter(s=>s.kind==='signal'); const maxInc=Math.max(0.01,...sigs.map(s=>s.end-s.start));
+  const evRows=r.evidences.filter(e=>e.kind!=='clause');
+  setTimeout(()=>drawEdges(G.edges), 0); window.onresize=()=>drawEdges(G.edges);
+  return `<div class="crumb"><a data-go="home">← Dossiers</a> / ${esc(PERIL[f.peril]||f.peril||'—')} / ${esc(f.policy_id||'police ?')}</div>
+  <div class="row" style="align-items:flex-start"><div><div class="h-xl">${esc(r.claim_id)}</div>
+    <div class="facts"><div><div class="l">Sinistre</div><div class="v">${esc(f.incident_date||'—')}</div></div><div><div class="l">Déclaré</div><div class="v">${eur(f.declared_eur)}</div></div>
+     <div><div class="l">Devis</div><div class="v">${eur(f.estimate_eur)}</div></div><div><div class="l">Franchise</div><div class="v">${eur(f.deductible_eur)}</div></div>
+     <div><div class="l">Confiance</div><div class="v" style="color:${d.confidence<0.7?'var(--orange)':'var(--ink)'}">${fx(d.confidence)}${d.confidence<0.7?' · sous le seuil':''}</div></div></div></div>
+   <span class="sp"></span><div class="stamp big" style="color:${ROUTE[d.route][2]};margin-top:30px">${routeLab[0]}<small>${routeLab[1]}</small></div></div>
+  <div class="subtabs"><button class="pill on">Dossier</button><button class="pill" data-go="damage|${S.i}">Dommages</button>${r.expected?`<span class="badge ${r.expected.decision===d.decision&&r.expected.route===d.route?'b-lime':'b-red'}" style="margin-left:8px">attendu : ${esc(r.expected.decision)} / ${esc(r.expected.route)}</span>`:''}</div>
+  <div class="grid g2"><div class="card"><h3>Décision et citations</h3><p style="font-size:14.5px;margin-top:0">${linkify(d.explanation, r)}</p>
+     <div>${d.citations.map(c=>citeBtn(c,r)).join(' ')}</div><p class="notice">Cliquer une citation surligne la preuve, la clause et le nœud du graphe. ${esc(d.disclaimer)}</p></div>
+   <div class="card"><h3>Ce qui changerait la décision</h3>${cf? `<ul class="cf" style="margin:0;padding-left:18px">${cf.what_would_change_the_decision.length? cf.what_would_change_the_decision.map(s=>`<li>${linkify(s,r)}</li>`).join('') : '<li class="muted">Aucune preuve ne change seule l\'issue.</li>'}</ul>
+     <p class="notice">Ablation leave-one-out sur l'EvidenceStore : citations effectives <b style="color:var(--ink)">${cf.n_cited_effective}/${cf.n_cited}</b>${cf.redundant_citations.length?' · redondantes : '+cf.redundant_citations.map(c=>citeBtn(c,r)).join(' '):''}</p>` : '<p class="muted">Non calculé.</p>'}</div></div>
+  <div class="card corner" style="margin-top:20px"><div class="row" style="margin-bottom:14px"><h3 style="margin:0">Graphe des preuves</h3><span class="sp"></span><span class="mono muted" style="font-size:11.5px">preuve → contradiction → clause → décision · l'arbitre ne lit que l'EvidenceStore</span></div>${G.html}</div>
+  <div class="grid g2" style="margin-top:20px"><div class="card"><h3>Risque de fraude</h3><div style="text-align:center">${gauge(r.fraud.score, r.fraud.evaluable)}</div>
+     <div class="kicker" style="margin:10px 0 6px">Ce qui fait monter le score (cliquer : preuves)</div>
+     ${sigs.length? sigs.map(s=>`<div class="sig" data-ids="${esc(s.ids.join(' '))}" title="${esc(s.explanation)}"><span style="font-size:13px">${esc(s.label)}</span><span class="bar"><i style="width:${100*(s.end-s.start)/maxInc}%"></i></span><span class="v">+${fx(s.end-s.start)}</span></div>`).join('') : '<p class="muted" style="font-size:13px">Aucun signal déclenché (risque résiduel seulement).</p>'}
+     <p class="notice">Agrégation noisy-OR, prior ${fx(r.fraud.waterfall[0].end)} ; méthode : ${esc(r.fraud.method)}. Un score oriente le dossier, il ne prouve rien (C-04).</p></div>
+   <div class="card"><h3>Étapes de l'arbitre</h3><div class="steps">${d.reasoning_steps.map(s=>`<span class="s"><b>${esc(s.step)}</b> · ${esc(s.result ?? s.route ?? '')}${s.clause?' '+citeBtn(s.clause,r):''}</span>`).join('<span class="muted">→</span>')}</div>
+     <h3 style="margin-top:22px">Cohérence : ${esc(r.consistency.status)}</h3>${r.consistency.issues.length? r.consistency.issues.map(x=>`<div style="padding:6px 0;border-bottom:1px dashed var(--line2);font-size:13px"><span class="badge ${x.severity==='material'?'b-orange':'b-violet'}">${esc(x.severity)}</span> ${esc(x.message)}<br>${x.evidence_ids.map(e=>citeBtn(e,r)).join(' ')}</div>`).join('') : '<p class="muted">Aucune incohérence détectée.</p>'}
+     <div class="row" style="margin-top:14px">${r.error_states.map(s=>`<span class="badge">${esc(s)}</span>`).join('')}</div></div></div>
+  <div class="card" style="margin-top:20px"><h3>EvidenceStore · ${evRows.length} preuves</h3><div style="overflow:auto"><table><thead><tr><th>evidence_id</th><th>source</th><th>affirmation</th><th>conf.</th></tr></thead><tbody>
+   ${evRows.map(e=>`<tr data-ev="${esc(e.id)}"><td class="mono"><span class="lime">${esc(e.id)}</span><br><span class="muted">${esc(e.by)}</span></td><td><span class="badge">${esc(e.source_type)}</span><div class="attrs">${esc(e.source_ref)}</div></td><td>${esc(e.claim)}<div class="attrs">${esc(JSON.stringify(e.attributes))}</div></td><td class="mono">${fx(e.confidence)}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="grid g2" style="margin-top:20px"><div class="card"><h3>Clauses retrouvées</h3>${r.evidences.filter(e=>e.kind==='clause').map(c=>`<div class="clause" data-ev="${esc(c.id)}"><b class="mono">${esc(c.attributes.clause_id)}</b> <span class="badge">${esc(c.attributes.polarity)}</span> <span class="muted mono" style="font-size:11px">score ${esc(c.attributes.retrieval_score)}</span><div style="font-size:13px;color:var(--ink2);margin-top:4px">${esc(c.claim)}</div></div>`).join('')}</div>
+   <div class="card"><h3>Lettre générée</h3><div class="letter">${linkify(r.letter, r).replace(/\n/g,'<br>')}</div>
+     <details style="margin-top:14px"><summary>Trace d'exécution · ${r.trace.length} événements</summary><table><tbody>${r.trace.map(t=>`<tr><td class="mono">${esc(t.step)}</td><td>${esc(t.status)}${t.attempt>1?' #'+t.attempt:''}</td><td>${t.state?'<span class="badge b-orange">'+esc(t.state)+'</span>':''}</td><td style="font-size:12px">${esc(t.detail)}</td></tr>`).join('')}</tbody></table></details></div></div>`;
+}
+function viewDamage(){
+  const r=cur(), d=r.decision, f=r.facts, P=r.parts;
+  if(!S.part){ const pick=P.find(p=>p.state==='endommage')||P.find(p=>p.state==='contradiction')||P.find(p=>p.state==='devis_seul')||P[0]; S.part=pick.code;
+    S.flank = (pick.code.startsWith('right')) ? 'right' : 'left'; }
+  const sel=P.find(p=>p.code===S.part)||P[0];
+  const groups=[...new Set(P.map(p=>p.group))];
+  const nd=P.filter(p=>p.state==='endommage').length;
+  const imgs=r.evidences.filter(e=>e.kind==='image_damage'||e.kind==='image_quality');
+  const est=r.evidences.find(e=>e.kind==='estimate_amount'), estDate=r.evidences.find(e=>e.kind==='estimate_date'), estZone=r.evidences.find(e=>e.kind==='estimate_zone');
+  const missing=r.evidences.find(e=>e.kind==='missing_evidence' && e.attributes.missing==='repair_estimate');
+  const issueIds=new Set(r.consistency.issues.flatMap(x=>x.evidence_ids));
+  const side = SIDE.replace(/\{F\}/g, S.flank);
+  const sideSvg = S.flank==='right' ? side.replace('<g id="side-g">','<g id="side-g" transform="translate(640,0) scale(-1,1)">') : side;
+  return `<div class="crumb"><a data-go="home">← Dossiers</a> / <a data-go="claim|${S.i}">${esc(r.claim_id)}</a> / dommages</div>
+  <div class="row"><div class="h-xl" style="font-size:clamp(28px,3.6vw,46px)">Évaluation des dommages</div><span class="sp"></span>
+   <div class="subtabs" style="margin:0"><button class="pill" data-go="claim|${S.i}">Dossier</button><button class="pill on">Dommages</button></div></div>
+  <div class="chips"><div class="chip lime"><b>${eur(f.estimate_eur)}</b><span>${f.estimate_ref?'devis '+esc(f.estimate_ref):'aucun devis lisible'}</span></div>
+   <div class="chip orange"><b>${nd} pièce${nd>1?'s':''}</b><span>endommagée${nd>1?'s':''} selon les photos</span></div>
+   <div class="chip"><b>${f.n_photos} photo${f.n_photos>1?'s':''}</b><span>analysée${f.n_photos>1?'s':''} par l'agent image</span></div>
+   <div class="chip"><b>${eur(f.deductible_eur)}</b><span>franchise (C-05)</span></div></div>
+  <div class="dmg">
+   <div class="card tight parts"><div class="kicker">Pièces · ${P.length}</div>${groups.map(g=>`<div class="grp">${esc(g)}</div>${P.filter(p=>p.group===g).map(p=>`<div class="part ${p.code===sel.code?'sel':''}" data-part="${esc(p.code)}" tabindex="0" role="button"><span class="dot d-${p.state}"></span>${esc(p.label)}<span class="st st-${p.state}">${STATE[p.state]}</span></div>`).join('')}`).join('')}</div>
+   <div><div class="schema"><div class="row" style="margin-bottom:8px"><span class="kicker">Vue de côté</span><span class="sp"></span>
+       <button class="pill ${S.flank==='left'?'on':''}" data-flank="left">Flanc gauche</button><button class="pill ${S.flank==='right'?'on':''}" data-flank="right">Flanc droit</button></div>
+       ${sideSvg}<div class="kicker" style="margin:14px 0 6px">Vue de dessus</div>${TOP}
+       <div class="legend">${Object.entries(STATE).map(([k,v])=>`<span><i class="d-${k}"></i>${v.toLowerCase()}</span>`).join('')}</div>
+       <p class="notice">Schéma 2D. L'état de chaque pièce est dérivé de l'EvidenceStore : zone détectée par l'agent image, zones citées au devis, contradictions de l'auditeur. Cliquer une pièce.</p></div>
+     <div class="card detail"><div><div class="kicker">Pièce sélectionnée · ${esc(sel.group)}</div><h2>${esc(sel.label)}</h2>
+        <span class="stamp" style="color:${{endommage:'var(--orange)',contradiction:'var(--red)',devis_seul:'var(--violet)',intact:'var(--lime)',non_observe:'var(--faint)'}[sel.state]}">${STATE[sel.state]}</span>
+        <p style="color:var(--ink2);font-size:14px;margin-top:16px">${esc(sel.note)}</p></div>
+       <div><div class="grid" style="grid-template-columns:1fr 1fr;gap:10px"><div class="mbox"><div class="l">Gravité</div><div class="v" style="color:${sel.state==='endommage'?'var(--orange)':'var(--ink)'}">${esc(sel.severity==null?'—':sel.severity==='none'?'aucune':sel.severity)}</div></div>
+          <div class="mbox"><div class="l">Confiance</div><div class="v">${fx(sel.confidence)}</div><div class="cbar"><i style="width:${(sel.confidence||0)*100}%"></i></div></div></div>
+         <div class="mbox" style="margin-top:10px"><div class="l">Preuves citées</div>${sel.evidence_ids.length? sel.evidence_ids.map(id=>{ const e=r.evidences.find(x=>x.id===id); return `<div style="margin-top:6px">${citeBtn(id,r)}${e?`<div class="evtext" data-ev="${esc(id)}">${esc(e.claim)}</div>`:''}</div>`; }).join('') : '<div class="muted" style="font-size:12.5px;margin-top:6px">Aucune preuve ne porte sur cette pièce.</div>'}</div></div></div></div>
+   <div><div class="card tight" style="margin-bottom:16px"><div class="kicker" style="margin-bottom:10px">Décision de l'arbitre</div>
+      <div class="row"><span class="stamp" style="color:${stampFor(d)[1]}">${stampFor(d)[0]}</span></div>
+      <p style="font-size:13px;color:var(--ink2)">${d.eligible_amount_eur!=null? eur(f.estimate_eur)+' de devis − '+eur(f.deductible_eur)+' de franchise = <b class="lime">'+eur(d.eligible_amount_eur)+'</b> éligibles' : esc(d.route.replace('_',' '))}</p>
+      <div>${d.citations.filter(c=>/^C-/.test(c)).map(c=>citeBtn(c,r)).join(' ')} <span class="mono muted" style="font-size:11.5px">confiance ${fx(d.confidence)}</span></div></div>
+    <div class="card tight" style="margin-bottom:16px"><div class="kicker" style="margin-bottom:10px">Photos (${imgs.length})</div>
+      ${imgs.length? imgs.map(e=>{ const q=e.kind==='image_quality'; const z=e.attributes.zone; const sev=e.attributes.severity;
+        return `<div class="photo" data-ev="${esc(e.id)}" ${z?`data-part="${esc(z)}"`:''}><span class="th" style="background:${q?'repeating-linear-gradient(45deg,#1C1F27,#1C1F27 4px,#2A2F3A 4px,#2A2F3A 8px)':sev&&sev!=='none'?'rgba(255,106,43,.35)':'#1C1F27'}"></span>
+          <div style="min-width:0"><div class="mono" style="font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.source_ref.split('#')[0])}</div>
+          <div style="font-size:12px" class="muted">${q? '<span class="badge b-red">'+esc(e.attributes.quality)+'</span>' : esc(e.attributes.view||'')+' · '+(sev==='none'?'aucun dommage':'<span class="orange">'+esc(sev)+'</span>')}</div></div></div>`; }).join('')
+        : '<p class="muted" style="font-size:12.5px">Aucune photo jointe.</p>'}</div>
+    <div class="card tight"><div class="kicker" style="margin-bottom:10px">Devis</div>
+      ${est? `<div class="paper">DEVIS ${esc(f.estimate_ref||'')}${estDate?' · '+esc(f.estimate_date):''}<br>Zone : ${esc(f.estimate_zone||'—')}<br>Total TTC : ${issueIds.has(est.id)?'<mark>'+eur(f.estimate_eur)+'</mark>':eur(f.estimate_eur)}<br>Date : ${estDate&&issueIds.has(estDate.id)?'<mark>'+esc(f.estimate_date)+'</mark>':esc(f.estimate_date||'—')}</div>
+        <div style="margin-top:12px">${[est,estDate,estZone].filter(Boolean).map(e=>citeBtn(e.id,r)).join(' ')}</div>
+        <p class="notice">Surligné : valeur impliquée dans une contradiction de l'auditeur.</p>`
+        : `<p style="font-size:13px" class="violet">Aucun devis lisible : montant non chiffrable (C-03).</p>${missing?citeBtn(missing.id,r):''}`}</div></div>
+  </div>`;
+}
+function viewEval(){
+  if(!MET) return `<div class="kicker">Évaluation</div><div class="h-xl">Pas de résultats</div><p class="lead">Lancer <span class="mono">python eval/run_eval.py</span> puis régénérer le portail.</p>`;
+  const ok=MET.official4.filter(c=>c.decision===c.exp_decision&&c.route===c.exp_route&&c.fraud_risk===c.exp_fraud_risk).length;
+  const T=MET.test, C=MET.control, O=MET.ops, PT=MET.perturbations;
+  return `<div class="kicker">Évaluation · source : ${esc(MET.source)}</div>
+  <div class="row" style="align-items:flex-end"><div class="h-hero" style="font-size:clamp(40px,6vw,84px)">${ok}/${MET.official4.length}</div>
+    <div class="lead" style="margin-bottom:24px">cas fournis : décision, routage et risque conformes à <span class="mono">expected-results.json</span></div></div>
+  <div class="tiles" style="margin-top:10px">
+   <div class="tile"><div class="l">Sans citation valide</div><div class="v lime">${pct(T.decisions_without_valid_citation_rate)}</div><div class="s">test · contrôle : ${pct(C.decisions_without_valid_citation_rate)}</div></div>
+   <div class="tile"><div class="l">Citations existantes</div><div class="v">${pct(O.citation_existing_rate)}</div><div class="s">dans l'EvidenceStore, ${O.n_runs} exécutions</div></div>
+   <div class="tile"><div class="l">Exactitude décision + route</div><div class="v">${fx(T.joint_accuracy,3)}</div><div class="s">test (n=${T.n}) · contrôle décalé ${fx(C.joint_accuracy,3)} (n=${C.n})</div></div>
+   <div class="tile"><div class="l">Fraude F1 (règles)</div><div class="v">${fx(MET.fraud_test.f1,3)}</div><div class="s">test · contrôle ${fx(MET.fraud_control.f1,3)}</div></div>
+   <div class="tile"><div class="l">Latence moy · p95</div><div class="v">${fx(O.latency_ms_mean,1)} ms</div><div class="s">p95 ${fx(O.latency_ms_p95,1)} ms</div></div>
+   <div class="tile"><div class="l">Coût API / dossier</div><div class="v">${eur(O.api_cost)}</div><div class="s">chemin par défaut hors ligne</div></div>
+   <div class="tile"><div class="l">Perturbations conformes</div><div class="v">${Math.round(PT.pass_rate*PT.n_runs)}/${PT.n_runs}</div><div class="s">${PT.table.length} types de pannes</div></div>
+   <div class="tile"><div class="l">Revue (humaine + fraude)</div><div class="v">${pct(T.human_or_fraud_review_rate)}</div><div class="s">test · contrôle ${pct(C.human_or_fraud_review_rate)}</div></div></div>
+  <div class="card" style="margin-top:22px"><h3>Attendu vs obtenu · cas fournis</h3><table><thead><tr><th>cas</th><th>attendu</th><th>obtenu</th><th>citations</th><th>verdict</th></tr></thead><tbody>
+   ${MET.official4.map(c=>{ const pass=c.decision===c.exp_decision&&c.route===c.exp_route&&c.fraud_risk===c.exp_fraud_risk; const i=RUNS.findIndex(r=>r.claim_id===c.claim_id);
+     return `<tr><td class="mono">${i>=0?`<a data-go="claim|${i}" style="cursor:pointer;text-decoration:underline">${esc(c.claim_id)}</a>`:esc(c.claim_id)}</td><td>${esc(c.exp_decision)} · ${esc(c.exp_route)} · ${esc(c.exp_fraud_risk)}</td>
+     <td>${esc(c.decision)} · ${esc(c.route)} · ${esc(c.fraud_risk)}${c.eligible!=null?' · '+eur(c.eligible):''}</td><td class="mono" style="font-size:11.5px">${c.citations.filter(x=>/^C-/.test(x)).join(' ')}</td><td class="${pass?'pass':'fail'}">${pass?'PASS':'ÉCART'}</td></tr>`; }).join('')}</tbody></table></div>
+  <div class="card" style="margin-top:20px"><h3>Cas dégradés et perturbations</h3><table><thead><tr><th>perturbation</th><th>famille</th><th>conformes</th><th>issue typique</th><th>états</th></tr></thead><tbody>
+   ${PT.table.map(t=>`<tr><td class="mono">${esc(t.perturbation)}</td><td>${esc(t.family)}</td><td class="${t.pass===t.n?'pass':'fail'}">${t.pass}/${t.n}</td><td>${esc(t.typical_outcome)}</td><td>${t.states.map(s=>`<span class="badge">${esc(s)}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table>
+   <p class="notice">Données synthétiques : les scénarios générés connaissent le contrat, une partie des scores mesure la cohérence interne. Détails et limites : results/metrics.md, docs/CONFORMITE.md.</p></div>`;
+}
+const SIDE = document.getElementById('side-tpl').innerHTML, TOP = document.getElementById('top-tpl').innerHTML;
+function paintParts(){
+  const r=cur(); const by=Object.fromEntries(r.parts.map(p=>[p.code,p]));
+  document.querySelectorAll('svg .pz').forEach(n=>{ const p=by[n.dataset.part]; const st=p?p.state:'non_observe';
+    n.setAttribute('class', `pz ${st}${p&&p.severity?' sev-'+p.severity:''}${S.part===n.dataset.part?' sel':''}`);
+    n.setAttribute('tabindex','0'); n.setAttribute('role','button'); n.setAttribute('aria-label', (p?p.label:n.dataset.part)+' : '+STATE[st]);
+    const t=document.createElementNS('http://www.w3.org/2000/svg','title'); t.textContent=(p?p.label:n.dataset.part)+' · '+STATE[st]; n.appendChild(t); });
+}
+function render(){
+  const m=document.getElementById('view');
+  m.innerHTML = S.view==='home'? viewHome() : S.view==='claim'? viewClaim() : S.view==='damage'? viewDamage() : viewEval();
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on', b.dataset.view===S.view));
+  bind(m);
+  m.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>{S.route=b.dataset.route; render();});
+  m.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{S.group=b.dataset.group; render();});
+  const q=m.querySelector('#q'); if(q){ q.oninput=e=>{ S.q=e.target.value.toLowerCase(); const pos=e.target.selectionStart; render(); const n=document.getElementById('q'); n.focus(); n.setSelectionRange(pos,pos); }; }
+  m.querySelectorAll('.gnode[data-ids], .sig[data-ids]').forEach(n=>n.onclick=()=>highlight(n.dataset.ids.split(' ').filter(Boolean)));
+  if(S.view==='damage'){ paintParts();
+    m.querySelectorAll('[data-part]').forEach(n=>{ const pick=()=>{ S.part=n.dataset.part; if(S.part.startsWith('right')) S.flank='right'; else if(S.part.startsWith('left')) S.flank='left'; render(); };
+      n.addEventListener('click', pick); n.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(); } }); });
+    m.querySelectorAll('[data-flank]').forEach(b=>b.onclick=()=>{ S.flank=b.dataset.flank; render(); }); }
+}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.view));
+document.querySelector('.brand').onclick=e=>{ e.preventDefault(); go('home'); };
+(function init(){ const [v,id]=decodeURIComponent(location.hash.slice(1)).split('/'); const i=RUNS.findIndex(r=>r.claim_id===id);
+  if(i>=0) S.i=i; S.view=['home','claim','damage','eval'].includes(v)? v : 'home';
+  document.getElementById('nrev').textContent = RUNS.filter(r=>r.decision.route!=='automatic').length; render(); })();
+"""
+
+LOGO = """<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="7" fill="#C6F432"/>
+<path d="M7 12.5 L11.2 17 L19 8.5" fill="none" stroke="#0A0C05" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>"""
+
+
+def page(data_json: str) -> str:
+    return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VeriClaim - portail de revue</title><style>{CSS}</style></head><body>
+<header class="top"><a class="brand" data-view="home" href="#home">{LOGO}<b>VERICLAIM</b><span>/ softmax</span></a>
+<nav class="nav" aria-label="vues"><button data-view="home">Centre de commande</button><button data-view="claim">Dossier</button>
+<button data-view="damage">Dommages</button><button data-view="eval">Évaluation</button></nav>
+<span class="live">HORS LIGNE · DÉTERMINISTE · <span id="nrev"></span>&nbsp;EN REVUE</span></header>
+<main id="view"></main>
+<template id="side-tpl">{SIDE_SVG}</template><template id="top-tpl">{TOP_SVG}</template>
+<script id="data" type="application/json">{data_json}</script><script>{JS}</script></body></html>"""

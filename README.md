@@ -41,10 +41,16 @@ déterministe que la CLI.
 
 **Déroulé de soutenance** : [docs/DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md) (7 minutes chronométrées, commandes, plan B).
 
-**Portail de revue** (`results/portal/index.html`, un seul fichier, hors ligne) : file des dossiers filtrable par
-route ; pour chaque dossier, décision et explication avec **citations cliquables** qui surlignent la preuve ou la
-clause citée ; **cascade du score de fraude** (prior, puis chaque signal avec son incrément noisy-OR, et les seuils
-t_low/t_review), où chaque barre surligne ses preuves ; incohérences, étapes de l'arbitre, trace et lettre. Il montre
+**Portail de revue** (`results/portal/index.html`, un seul fichier, hors ligne, aucune police ni ressource téléchargée) :
+* **Centre de commande** : file des dossiers filtrable, routage des décisions, chaîne de traitement ;
+* **Dossier** : décision avec **citations cliquables** qui surlignent la preuve, la clause et le nœud du **graphe des
+  preuves** (preuve → contradiction → clause → décision) ; jauge et contributions du score de fraude ; contrefactuels ;
+  EvidenceStore, clauses, lettre, trace ;
+* **Dommages** : liste des pièces avec leur état, **schéma 2D cliquable** (vue de côté et de dessus, SVG), carte de détail
+  (gravité, confiance, preuves citées). L'état de chaque pièce est dérivé de l'EvidenceStore uniquement
+  (`vericlaim/portal.py:damage_parts`) : endommagée sur photo, citée au devis seulement, vue analysée sans dommage,
+  contradiction de l'auditeur, non observée ;
+* **Évaluation** : chiffres lus dans `results/metrics.json`. Il montre
 les 4 cas fournis, le dossier de démo, une panne injectée (citation inventée rejetée) et le split test généré si
 `data/generated` existe.
 
