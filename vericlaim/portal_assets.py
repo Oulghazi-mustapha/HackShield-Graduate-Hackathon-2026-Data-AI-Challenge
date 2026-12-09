@@ -161,6 +161,18 @@ box-shadow:0 6px 24px rgba(0,0,0,.4);transform:rotate(-.6deg)}
 .tile .l{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
 .tile .v{font-family:var(--display);font-weight:800;font-size:30px;margin:6px 0 2px}.tile .s{font-size:12px;color:var(--muted)}
 .pass{color:var(--lime);font-family:var(--mono)}.fail{color:var(--red);font-family:var(--mono)}
+.stage{position:relative;height:460px;border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#151820 0%,#08090C 72%)}
+.stage:before{content:"";position:absolute;left:14%;right:14%;bottom:40px;height:96px;border-radius:50%;border:2px solid rgba(198,244,50,.5);
+background:radial-gradient(closest-side,rgba(198,244,50,.12),rgba(198,244,50,0));pointer-events:none}
+#mv-slot{position:absolute;inset:0}
+model-viewer{width:100%;height:100%;background:transparent;--poster-color:transparent;--progress-bar-color:#C6F432}
+.mv-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-family:var(--mono);font-size:12px}
+.hs{width:20px;height:20px;border-radius:50%;border:3px solid #08090C;padding:0;cursor:pointer;box-shadow:0 0 0 2px rgba(237,234,227,.7),0 2px 8px rgba(0,0,0,.6);transition:transform .15s}
+.hs:hover{transform:scale(1.25)}.hs.sel{width:26px;height:26px;box-shadow:0 0 0 4px #fff,0 0 18px rgba(255,255,255,.6)}
+.hs.st3-non_observe{opacity:.7}
+.hs:not([data-visible]){opacity:.28}
+.st3-endommage{background:#FF6A2B}.st3-contradiction{background:#FF3B3B}.st3-devis_seul{background:#B9A6FF}.st3-intact{background:#C6F432}.st3-non_observe{background:#6E717B}
+.presets .pill{padding:5px 11px;font-size:12px}
 .grid>*,.dmg>*,.chips>*,.graph>*,.tiles>*,.cards>*{min-width:0}
 .cite{overflow-wrap:anywhere}.paper,.attrs,.evtext,td{overflow-wrap:anywhere}
 @media (max-width:1100px){.dmg{grid-template-columns:1fr}.graph{grid-template-columns:1fr 1fr}.g-hero,.g2,.detail{grid-template-columns:1fr}
@@ -244,7 +256,7 @@ function bind(root){
   root.querySelectorAll('.cite').forEach(b=>b.onclick=e=>{ e.stopPropagation(); highlight(b.dataset.ids.split(' '), b); });
   root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(...b.dataset.go.split('|')));
 }
-function go(view, i){ S.view=view; if(i!==undefined && i!=='') S.i=+i; if(view==='damage') S.part=null; render();
+function go(view, i){ S.view=view; if(i!==undefined && i!=='' && +i!==S.i){ S.i=+i; S.part=null; } render();
   const r=cur(); try{ history.replaceState(null,'', '#'+view+(view==='claim'||view==='damage' ? '/'+encodeURIComponent(r.claim_id):'')); }catch(e){}
   window.scrollTo(0,0); }
 /* ---------- small SVG helpers ---------- */
@@ -374,9 +386,105 @@ function viewClaim(){
    <div class="card"><h3>Lettre générée</h3><div class="letter">${linkify(r.letter, r).replace(/\n/g,'<br>')}</div>
      <details style="margin-top:14px"><summary>Trace d'exécution · ${r.trace.length} événements</summary><table><tbody>${r.trace.map(t=>`<tr><td class="mono">${esc(t.step)}</td><td>${esc(t.status)}${t.attempt>1?' #'+t.attempt:''}</td><td>${t.state?'<span class="badge b-orange">'+esc(t.state)+'</span>':''}</td><td style="font-size:12px">${esc(t.detail)}</td></tr>`).join('')}</tbody></table></details></div></div>`;
 }
+/* ---------- damage view: 3D (model-viewer, local) with automatic 2D fallback ---------- */
+const HOT = { front_bumper:[0,0.38,2.40,0,0,1], front_hood:[0,0.86,1.75,0,1,0],
+  left_front_wing:[1.13,0.74,1.45,1,0,0], left_front_door:[1.17,0.60,0.45,1,0,0], left_rear_door:[1.17,0.60,-0.40,1,0,0], left_rear_wing:[1.12,0.76,-1.30,1,0,0],
+  right_front_wing:[-1.13,0.74,1.45,-1,0,0], right_front_door:[-1.17,0.60,0.45,-1,0,0], right_rear_door:[-1.17,0.60,-0.40,-1,0,0], right_rear_wing:[-1.12,0.76,-1.30,-1,0,0],
+  rear_tailgate:[0,0.99,-1.45,0,1,0], rear_bumper:[0,0.40,-1.90,0,0,-1], engine:[0,0.80,1.90,0,1,0] };
+const PRESETS=[['3/4 avant','35deg 72deg'],['Gauche','90deg 78deg'],['Avant','0deg 80deg'],['Droite','-90deg 78deg'],['Arrière','180deg 80deg'],['3/4 arrière','145deg 72deg']];
+const STCOL={endommage:'var(--orange)',contradiction:'var(--red)',devis_seul:'var(--violet)',intact:'var(--lime)',non_observe:'var(--faint)'};
+const R3={status:'idle', reason:'', url:null, p:null};
+if(S.mode===undefined){ S.mode='3d'; S.auto=true; S.fallback=''; }
+function webglOK(){ try{ const c=document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2')||c.getContext('webgl'))); }catch(e){ return false; } }
+function loadScript(src){ return new Promise((ok,ko)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>ko(new Error('fichier local introuvable : '+src)); document.head.appendChild(s); }); }
+function ensure3D(){
+  if(R3.p) return R3.p;
+  R3.p=(async()=>{
+    if(new URLSearchParams(location.search).has('no3d')) throw new Error('3D désactivée (paramètre ?no3d)');
+    if(!webglOK()) throw new Error('WebGL indisponible sur ce poste');
+    await loadScript('vendor/model-viewer-umd.min.js');
+    const MV=customElements.get('model-viewer'); if(!MV) throw new Error('model-viewer non chargé');
+    // Our model uses no Draco / KTX2 / meshopt compression, so no decoder is ever requested. The Draco and
+    // KTX2 decoders are loaded lazily, only for models that need them: point them to local paths anyway so that
+    // a future model could never trigger a CDN call. (Setting a meshopt location would load it eagerly: not set.)
+    MV.dracoDecoderLocation='vendor/none/'; MV.ktx2TranscoderLocation='vendor/none/';
+    await loadScript('vendor/carconcept-glb.js');
+    const b64=window.VERICLAIM_CAR_GLB_B64; if(!b64) throw new Error('modèle 3D absent');
+    const raw=atob(b64), bin=new Uint8Array(raw.length); for(let k=0;k<raw.length;k++) bin[k]=raw.charCodeAt(k);
+    R3.url=URL.createObjectURL(new Blob([bin],{type:'model/gltf-binary'})); R3.status='ready';
+  })().catch(e=>{ R3.status='failed'; R3.reason=e.message; throw e; });
+  return R3.p;
+}
+function fallback2D(reason){ S.mode='2d'; S.fallback=reason; document.body.setAttribute('data-3d','fallback'); applyMode(); }
+function mount3D(){
+  const slot=document.getElementById('mv-slot'); if(!slot || slot.dataset.mounted) return;
+  slot.dataset.mounted='1'; slot.innerHTML='<div class="mv-msg">Chargement du modèle 3D local…</div>';
+  ensure3D().then(()=>{
+    if(!document.getElementById('mv-slot')) return;
+    const r=cur();
+    const hs=r.parts.filter(p=>HOT[p.code]).map(p=>{ const h=HOT[p.code];
+      return `<button class="hs st3-${p.state}${p.code===S.part?' sel':''}" slot="hotspot-${esc(p.code)}" data-hs="${esc(p.code)}" data-position="${h[0]}m ${h[1]}m ${h[2]}m" data-normal="${h[3]}m ${h[4]}m ${h[5]}m" title="${esc(p.label)} · ${STATE[p.state]}" aria-label="${esc(p.label)} : ${STATE[p.state]}"></button>`; }).join('');
+    slot.innerHTML=`<model-viewer id="mv" src="${R3.url}" alt="Véhicule 3D ; pastilles colorées selon l'EvidenceStore" camera-controls ${S.auto?'auto-rotate':''}
+      auto-rotate-delay="0" rotation-per-second="18deg" interaction-prompt="none" shadow-intensity="1" shadow-softness="0.9" exposure="1.05"
+      camera-orbit="35deg 72deg 105%" min-camera-orbit="auto 20deg auto" max-camera-orbit="auto 88deg auto">${hs}</model-viewer>`;
+    const mv=document.getElementById('mv');
+    // watchdog on REAL time and on loading progress (a slow machine still loading is not a failure)
+    let last=performance.now(); const t0=Date.now();
+    mv.addEventListener('progress',()=>{ last=performance.now(); });
+    const timer=setInterval(()=>{ if(mv.loaded){ clearInterval(timer); return; }
+      if(performance.now()-last>20000 && Date.now()-t0>20000){ clearInterval(timer); fallback2D("le modèle 3D ne s'est pas chargé"); } }, 1000);
+    mv.addEventListener('load',()=>{ clearInterval(timer); document.body.setAttribute('data-3d','loaded'); });
+    mv.addEventListener('error',ev=>{ clearInterval(timer); const se=ev.detail&&ev.detail.sourceError;
+      const tgt=se&&se.target; document.body.setAttribute('data-3d-error', [ev.detail&&ev.detail.type, se&&se.type, se&&se.message,
+        tgt&&(tgt.src||tgt.currentSrc||tgt.constructor&&tgt.constructor.name)].filter(Boolean).join(' | ').slice(0,300));
+      fallback2D('erreur de chargement du modèle 3D'); });
+    slot.querySelectorAll('[data-hs]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); selectPart(b.dataset.hs,false); }));
+  }).catch(e=>fallback2D(e.message));
+}
+function applyMode(){
+  const p3=document.getElementById('p3d'), p2=document.getElementById('p2d'); if(!p3||!p2) return;
+  p3.style.display = S.mode==='3d' ? '' : 'none'; p2.style.display = S.mode==='2d' ? '' : 'none';
+  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on', b.dataset.mode===S.mode));
+  const fb=document.getElementById('fb-note'); if(fb){ fb.style.display = S.fallback ? '' : 'none'; fb.textContent = S.fallback ? 'Vue 3D indisponible ('+S.fallback+') : schéma 2D affiché.' : ''; }
+  if(S.mode==='3d') mount3D();
+}
+function orientTo(code){
+  const h=HOT[code], mv=document.getElementById('mv'); if(!h||!mv||S.mode!=='3d') return;
+  setAuto(false);
+  const th=Math.atan2(h[0],h[2])*180/Math.PI, ph = h[4]>0.5 ? 42 : 72;
+  mv.cameraTarget=`${(h[0]*0.45).toFixed(2)}m ${Math.min(h[1],0.75).toFixed(2)}m ${(h[2]*0.45).toFixed(2)}m`;
+  mv.cameraOrbit=`${th.toFixed(1)}deg ${ph}deg 4.8m`;
+}
+function setAuto(on){ S.auto=on; const mv=document.getElementById('mv'); if(mv) mv.autoRotate=on;
+  const b=document.getElementById('auto-btn'); if(b){ b.classList.toggle('on',on); b.textContent = on ? '● Rotation auto' : '○ Rotation auto'; } }
+function preset(orbit){ const mv=document.getElementById('mv'); if(!mv) return; mv.cameraTarget='auto'; mv.cameraOrbit=orbit+' auto'; }
+function sideSvg(){ const side=SIDE.replace(/\{F\}/g, S.flank);
+  return S.flank==='right' ? side.replace('<g id="side-g">','<g id="side-g" transform="translate(640,0) scale(-1,1)">') : side; }
+function detailHTML(r, sel){
+  return `<div><div class="kicker">Pièce sélectionnée · ${esc(sel.group)}</div><h2>${esc(sel.label)}</h2>
+     <span class="stamp" style="color:${STCOL[sel.state]}">${STATE[sel.state]}</span>
+     <p style="color:var(--ink2);font-size:14px;margin-top:16px">${esc(sel.note)}</p></div>
+    <div><div class="grid" style="grid-template-columns:1fr 1fr;gap:10px"><div class="mbox"><div class="l">Gravité</div><div class="v" style="color:${sel.state==='endommage'?'var(--orange)':'var(--ink)'}">${esc(sel.severity==null?'—':sel.severity==='none'?'aucune':sel.severity)}</div></div>
+      <div class="mbox"><div class="l">Confiance</div><div class="v">${fx(sel.confidence)}</div><div class="cbar"><i style="width:${(sel.confidence||0)*100}%"></i></div></div></div>
+     <div class="mbox" style="margin-top:10px"><div class="l">Preuves citées</div>${sel.evidence_ids.length? sel.evidence_ids.map(id=>{ const e=r.evidences.find(x=>x.id===id); return `<div style="margin-top:6px">${citeBtn(id,r)}${e?`<div class="evtext" data-ev="${esc(id)}">${esc(e.claim)}</div>`:''}</div>`; }).join('') : '<div class="muted" style="font-size:12.5px;margin-top:6px">Aucune preuve ne porte sur cette pièce.</div>'}</div></div>`;
+}
+function selectPart(code, orient){
+  const r=cur(), sel=r.parts.find(p=>p.code===code); if(!sel) return;
+  S.part=code;
+  const fl = code.startsWith('right') ? 'right' : code.startsWith('left') ? 'left' : S.flank;
+  if(fl!==S.flank){ S.flank=fl; const w=document.getElementById('side-wrap'); if(w){ w.innerHTML=sideSvg(); wireSvg(w); }
+    document.querySelectorAll('[data-flank]').forEach(b=>b.classList.toggle('on', b.dataset.flank===S.flank)); }
+  document.querySelectorAll('.part').forEach(n=>n.classList.toggle('sel', n.dataset.part===code));
+  document.querySelectorAll('[data-hs]').forEach(n=>n.classList.toggle('sel', n.dataset.hs===code));
+  paintParts();
+  const det=document.getElementById('detail'); if(det){ det.innerHTML=detailHTML(r, sel); bind(det); }
+  if(orient) orientTo(code);
+}
+function wireSvg(root){ root.querySelectorAll('svg [data-part]').forEach(n=>{ const go_=()=>selectPart(n.dataset.part,false);
+  n.addEventListener('click', go_); n.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go_(); } }); }); }
 function viewDamage(){
   const r=cur(), d=r.decision, f=r.facts, P=r.parts;
-  if(!S.part){ const pick=P.find(p=>p.state==='endommage')||P.find(p=>p.state==='contradiction')||P.find(p=>p.state==='devis_seul')||P[0]; S.part=pick.code;
+  if(!S.part || !P.some(p=>p.code===S.part)){ const pick=P.find(p=>p.state==='endommage')||P.find(p=>p.state==='contradiction')||P.find(p=>p.state==='devis_seul')||P[0]; S.part=pick.code;
     S.flank = (pick.code.startsWith('right')) ? 'right' : 'left'; }
   const sel=P.find(p=>p.code===S.part)||P[0];
   const groups=[...new Set(P.map(p=>p.group))];
@@ -385,9 +493,8 @@ function viewDamage(){
   const est=r.evidences.find(e=>e.kind==='estimate_amount'), estDate=r.evidences.find(e=>e.kind==='estimate_date'), estZone=r.evidences.find(e=>e.kind==='estimate_zone');
   const missing=r.evidences.find(e=>e.kind==='missing_evidence' && e.attributes.missing==='repair_estimate');
   const issueIds=new Set(r.consistency.issues.flatMap(x=>x.evidence_ids));
-  const side = SIDE.replace(/\{F\}/g, S.flank);
-  const sideSvg = S.flank==='right' ? side.replace('<g id="side-g">','<g id="side-g" transform="translate(640,0) scale(-1,1)">') : side;
-  return `<div class="crumb"><a data-go="home">← Dossiers</a> / <a data-go="claim|${S.i}">${esc(r.claim_id)}</a> / dommages</div>
+  const legend=`<div class="legend">${Object.entries(STATE).map(([k,v])=>`<span><i class="d-${k}"></i>${v.toLowerCase()}</span>`).join('')}</div>`;
+  return `<div id="dmg-view"><div class="crumb"><a data-go="home">← Dossiers</a> / <a data-go="claim|${S.i}">${esc(r.claim_id)}</a> / dommages</div>
   <div class="row"><div class="h-xl" style="font-size:clamp(28px,3.6vw,46px)">Évaluation des dommages</div><span class="sp"></span>
    <div class="subtabs" style="margin:0"><button class="pill" data-go="claim|${S.i}">Dossier</button><button class="pill on">Dommages</button></div></div>
   <div class="chips"><div class="chip lime"><b>${eur(f.estimate_eur)}</b><span>${f.estimate_ref?'devis '+esc(f.estimate_ref):'aucun devis lisible'}</span></div>
@@ -396,24 +503,26 @@ function viewDamage(){
    <div class="chip"><b>${eur(f.deductible_eur)}</b><span>franchise (C-05)</span></div></div>
   <div class="dmg">
    <div class="card tight parts"><div class="kicker">Pièces · ${P.length}</div>${groups.map(g=>`<div class="grp">${esc(g)}</div>${P.filter(p=>p.group===g).map(p=>`<div class="part ${p.code===sel.code?'sel':''}" data-part="${esc(p.code)}" tabindex="0" role="button"><span class="dot d-${p.state}"></span>${esc(p.label)}<span class="st st-${p.state}">${STATE[p.state]}</span></div>`).join('')}`).join('')}</div>
-   <div><div class="schema"><div class="row" style="margin-bottom:8px"><span class="kicker">Vue de côté</span><span class="sp"></span>
-       <button class="pill ${S.flank==='left'?'on':''}" data-flank="left">Flanc gauche</button><button class="pill ${S.flank==='right'?'on':''}" data-flank="right">Flanc droit</button></div>
-       ${sideSvg}<div class="kicker" style="margin:14px 0 6px">Vue de dessus</div>${TOP}
-       <div class="legend">${Object.entries(STATE).map(([k,v])=>`<span><i class="d-${k}"></i>${v.toLowerCase()}</span>`).join('')}</div>
-       <p class="notice">Schéma 2D. L'état de chaque pièce est dérivé de l'EvidenceStore : zone détectée par l'agent image, zones citées au devis, contradictions de l'auditeur. Cliquer une pièce.</p></div>
-     <div class="card detail"><div><div class="kicker">Pièce sélectionnée · ${esc(sel.group)}</div><h2>${esc(sel.label)}</h2>
-        <span class="stamp" style="color:${{endommage:'var(--orange)',contradiction:'var(--red)',devis_seul:'var(--violet)',intact:'var(--lime)',non_observe:'var(--faint)'}[sel.state]}">${STATE[sel.state]}</span>
-        <p style="color:var(--ink2);font-size:14px;margin-top:16px">${esc(sel.note)}</p></div>
-       <div><div class="grid" style="grid-template-columns:1fr 1fr;gap:10px"><div class="mbox"><div class="l">Gravité</div><div class="v" style="color:${sel.state==='endommage'?'var(--orange)':'var(--ink)'}">${esc(sel.severity==null?'—':sel.severity==='none'?'aucune':sel.severity)}</div></div>
-          <div class="mbox"><div class="l">Confiance</div><div class="v">${fx(sel.confidence)}</div><div class="cbar"><i style="width:${(sel.confidence||0)*100}%"></i></div></div></div>
-         <div class="mbox" style="margin-top:10px"><div class="l">Preuves citées</div>${sel.evidence_ids.length? sel.evidence_ids.map(id=>{ const e=r.evidences.find(x=>x.id===id); return `<div style="margin-top:6px">${citeBtn(id,r)}${e?`<div class="evtext" data-ev="${esc(id)}">${esc(e.claim)}</div>`:''}</div>`; }).join('') : '<div class="muted" style="font-size:12.5px;margin-top:6px">Aucune preuve ne porte sur cette pièce.</div>'}</div></div></div></div>
+   <div><div class="schema">
+      <div class="row" style="margin-bottom:10px"><button class="pill" data-mode="3d">Vue 3D</button><button class="pill" data-mode="2d">Schéma 2D</button><span class="sp"></span>
+        <span id="fb-note" class="badge b-violet" style="display:none"></span></div>
+      <div id="p3d"><div class="row presets" style="margin-bottom:10px">${PRESETS.map(([l,o])=>`<button class="pill" data-preset="${o}">${l}</button>`).join('')}<span class="sp"></span>
+          <button class="pill ${S.auto?'on':''}" id="auto-btn">${S.auto?'● Rotation auto':'○ Rotation auto'}</button></div>
+        <div class="stage"><div id="mv-slot"></div></div>${legend}
+        <p class="notice">Pastilles ancrées sur le modèle, colorées selon l'état dérivé de l'EvidenceStore ; cliquer une pastille sélectionne la pièce, cliquer une pièce de la liste oriente la caméra. Le modèle illustre un véhicule générique : il ne représente pas le véhicule du dossier.</p>
+        <p class="notice" style="margin-top:4px">Modèle 3D : « Car Concept », Khronos Group, glTF-Sample-Assets, licence CC BY 4.0 — <b>modifié</b> (logo Khronos retiré, géométrie simplifiée et quantifiée, textures réduites). Rendu : model-viewer (Google, Apache-2.0). Fichiers locaux, aucun appel réseau.</p></div>
+      <div id="p2d" style="display:none"><div class="row" style="margin-bottom:8px"><span class="kicker">Vue de côté</span><span class="sp"></span>
+          <button class="pill ${S.flank==='left'?'on':''}" data-flank="left">Flanc gauche</button><button class="pill ${S.flank==='right'?'on':''}" data-flank="right">Flanc droit</button></div>
+        <div id="side-wrap">${sideSvg()}</div><div class="kicker" style="margin:14px 0 6px">Vue de dessus</div>${TOP}${legend}
+        <p class="notice">Schéma 2D. L'état de chaque pièce est dérivé de l'EvidenceStore : zone détectée par l'agent image, zones citées au devis, contradictions de l'auditeur. Cliquer une pièce.</p></div></div>
+     <div class="card detail" id="detail">${detailHTML(r, sel)}</div></div>
    <div><div class="card tight" style="margin-bottom:16px"><div class="kicker" style="margin-bottom:10px">Décision de l'arbitre</div>
       <div class="row"><span class="stamp" style="color:${stampFor(d)[1]}">${stampFor(d)[0]}</span></div>
       <p style="font-size:13px;color:var(--ink2)">${d.eligible_amount_eur!=null? eur(f.estimate_eur)+' de devis − '+eur(f.deductible_eur)+' de franchise = <b class="lime">'+eur(d.eligible_amount_eur)+'</b> éligibles' : esc(d.route.replace('_',' '))}</p>
       <div>${d.citations.filter(c=>/^C-/.test(c)).map(c=>citeBtn(c,r)).join(' ')} <span class="mono muted" style="font-size:11.5px">confiance ${fx(d.confidence)}</span></div></div>
     <div class="card tight" style="margin-bottom:16px"><div class="kicker" style="margin-bottom:10px">Photos (${imgs.length})</div>
       ${imgs.length? imgs.map(e=>{ const q=e.kind==='image_quality'; const z=e.attributes.zone; const sev=e.attributes.severity;
-        return `<div class="photo" data-ev="${esc(e.id)}" ${z?`data-part="${esc(z)}"`:''}><span class="th" style="background:${q?'repeating-linear-gradient(45deg,#1C1F27,#1C1F27 4px,#2A2F3A 4px,#2A2F3A 8px)':sev&&sev!=='none'?'rgba(255,106,43,.35)':'#1C1F27'}"></span>
+        return `<div class="photo" data-ev="${esc(e.id)}" ${z?`data-photo="${esc(z)}"`:''}><span class="th" style="background:${q?'repeating-linear-gradient(45deg,#1C1F27,#1C1F27 4px,#2A2F3A 4px,#2A2F3A 8px)':sev&&sev!=='none'?'rgba(255,106,43,.35)':'#1C1F27'}"></span>
           <div style="min-width:0"><div class="mono" style="font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.source_ref.split('#')[0])}</div>
           <div style="font-size:12px" class="muted">${q? '<span class="badge b-red">'+esc(e.attributes.quality)+'</span>' : esc(e.attributes.view||'')+' · '+(sev==='none'?'aucun dommage':'<span class="orange">'+esc(sev)+'</span>')}</div></div></div>`; }).join('')
         : '<p class="muted" style="font-size:12.5px">Aucune photo jointe.</p>'}</div>
@@ -422,7 +531,20 @@ function viewDamage(){
         <div style="margin-top:12px">${[est,estDate,estZone].filter(Boolean).map(e=>citeBtn(e.id,r)).join(' ')}</div>
         <p class="notice">Surligné : valeur impliquée dans une contradiction de l'auditeur.</p>`
         : `<p style="font-size:13px" class="violet">Aucun devis lisible : montant non chiffrable (C-03).</p>${missing?citeBtn(missing.id,r):''}`}</div></div>
-  </div>`;
+  </div></div>`;
+}
+function wireDamage(m){
+  paintParts(); wireSvg(m);
+  m.querySelectorAll('.part[data-part]').forEach(n=>{ const go_=()=>selectPart(n.dataset.part,true);
+    n.addEventListener('click', go_); n.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go_(); } }); });
+  m.querySelectorAll('[data-photo]').forEach(n=>n.addEventListener('click',()=>selectPart(n.dataset.photo,true)));
+  m.querySelectorAll('[data-flank]').forEach(b=>b.onclick=()=>{ S.flank=b.dataset.flank; const w=document.getElementById('side-wrap'); w.innerHTML=sideSvg(); wireSvg(w); paintParts();
+    m.querySelectorAll('[data-flank]').forEach(x=>x.classList.toggle('on', x.dataset.flank===S.flank)); });
+  m.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{ if(b.dataset.mode==='3d' && R3.status==='failed') return; S.mode=b.dataset.mode; applyMode(); });
+  m.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>preset(b.dataset.preset));
+  const ab=document.getElementById('auto-btn'); if(ab) ab.onclick=()=>setAuto(!S.auto);
+  if(R3.status==='failed'){ S.mode='2d'; S.fallback=R3.reason; }
+  applyMode();
 }
 function viewEval(){
   if(!MET) return `<div class="kicker">Évaluation</div><div class="h-xl">Pas de résultats</div><p class="lead">Lancer <span class="mono">python eval/run_eval.py</span> puis régénérer le portail.</p>`;
@@ -454,7 +576,7 @@ function paintParts(){
   document.querySelectorAll('svg .pz').forEach(n=>{ const p=by[n.dataset.part]; const st=p?p.state:'non_observe';
     n.setAttribute('class', `pz ${st}${p&&p.severity?' sev-'+p.severity:''}${S.part===n.dataset.part?' sel':''}`);
     n.setAttribute('tabindex','0'); n.setAttribute('role','button'); n.setAttribute('aria-label', (p?p.label:n.dataset.part)+' : '+STATE[st]);
-    const t=document.createElementNS('http://www.w3.org/2000/svg','title'); t.textContent=(p?p.label:n.dataset.part)+' · '+STATE[st]; n.appendChild(t); });
+    if(!n.querySelector('title')){ const t=document.createElementNS('http://www.w3.org/2000/svg','title'); t.textContent=(p?p.label:n.dataset.part)+' · '+STATE[st]; n.appendChild(t); } });
 }
 function render(){
   const m=document.getElementById('view');
@@ -465,10 +587,7 @@ function render(){
   m.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{S.group=b.dataset.group; render();});
   const q=m.querySelector('#q'); if(q){ q.oninput=e=>{ S.q=e.target.value.toLowerCase(); const pos=e.target.selectionStart; render(); const n=document.getElementById('q'); n.focus(); n.setSelectionRange(pos,pos); }; }
   m.querySelectorAll('.gnode[data-ids], .sig[data-ids]').forEach(n=>n.onclick=()=>highlight(n.dataset.ids.split(' ').filter(Boolean)));
-  if(S.view==='damage'){ paintParts();
-    m.querySelectorAll('[data-part]').forEach(n=>{ const pick=()=>{ S.part=n.dataset.part; if(S.part.startsWith('right')) S.flank='right'; else if(S.part.startsWith('left')) S.flank='left'; render(); };
-      n.addEventListener('click', pick); n.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(); } }); });
-    m.querySelectorAll('[data-flank]').forEach(b=>b.onclick=()=>{ S.flank=b.dataset.flank; render(); }); }
+  if(S.view==='damage') wireDamage(m);
 }
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.view));
 document.querySelector('.brand').onclick=e=>{ e.preventDefault(); go('home'); };

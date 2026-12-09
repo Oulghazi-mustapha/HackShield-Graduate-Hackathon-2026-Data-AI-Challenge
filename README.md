@@ -46,8 +46,12 @@ déterministe que la CLI.
 * **Dossier** : décision avec **citations cliquables** qui surlignent la preuve, la clause et le nœud du **graphe des
   preuves** (preuve → contradiction → clause → décision) ; jauge et contributions du score de fraude ; contrefactuels ;
   EvidenceStore, clauses, lettre, trace ;
-* **Dommages** : liste des pièces avec leur état, **schéma 2D cliquable** (vue de côté et de dessus, SVG), carte de détail
-  (gravité, confiance, preuves citées). L'état de chaque pièce est dérivé de l'EvidenceStore uniquement
+* **Dommages** : liste des pièces avec leur état, **véhicule 3D** en rotation automatique (model-viewer, presets d'angle,
+  pastilles ancrées sur le modèle et colorées selon l'état ; cliquer une pièce oriente la caméra), bascule vers un
+  **schéma 2D cliquable** (SVG, vue de côté et de dessus), carte de détail (gravité, confiance, preuves citées).
+  Tout est local (`results/portal/vendor/`), sans aucun appel réseau ; si WebGL ou le modèle sont indisponibles, la vue
+  bascule automatiquement sur le schéma 2D (forçable avec `index.html?no3d`). Modèle « Car Concept », Khronos Group,
+  CC BY 4.0, **modifié** (voir `results/portal/vendor/ATTRIBUTION.md` et `tools/car3d/`). L'état de chaque pièce est dérivé de l'EvidenceStore uniquement
   (`vericlaim/portal.py:damage_parts`) : endommagée sur photo, citée au devis seulement, vue analysée sans dommage,
   contradiction de l'auditeur, non observée ;
 * **Évaluation** : chiffres lus dans `results/metrics.json`. Il montre

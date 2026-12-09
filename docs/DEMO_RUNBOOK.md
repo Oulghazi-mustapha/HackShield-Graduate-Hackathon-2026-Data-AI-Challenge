@@ -85,7 +85,7 @@ correspondant dans `docs/demo_backup/` (sorties texte réelles, produites par ce
 | `python demo.py --moment duplicates` | `docs/demo_backup/05_moment_doublons.txt` |
 | `python demo.py` (démo complète, 5 étapes) | `docs/demo_backup/06_demo_complete.txt` |
 | `python -m pytest` | `docs/demo_backup/07_pytest.txt` |
-| portail (navigateur) | `docs/demo_backup/portail_home.png`, `portail_CLM-SYN-001.png`, `portail_CLM-SYN-003.png`, `portail_CLM-SYN-002.png`, `portail_dommages_CLM-SYN-001.png` |
+| portail (navigateur) | `docs/demo_backup/portail_home.png`, `portail_CLM-SYN-001.png`, `portail_CLM-SYN-003.png`, `portail_CLM-SYN-002.png`, `portail_dommages_CLM-SYN-001.png` (3D), `portail_dommages_repli2D_CLM-SYN-001.png` (repli 2D sans WebGL) |
 
 Pannes probables et parade :
 * **`python` introuvable ou mauvais environnement** : `.venv\Scripts\python demo.py ...` ; sinon plan B.

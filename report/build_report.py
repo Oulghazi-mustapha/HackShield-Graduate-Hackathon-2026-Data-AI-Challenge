@@ -46,6 +46,19 @@ def _count_tests() -> str:
 
 
 N_TESTS = _count_tests()
+
+
+def _car_mb() -> str:
+    import base64
+    import re as _re
+    f = ROOT / "results" / "portal" / "vendor" / "carconcept-glb.js"
+    if not f.exists():
+        return "?"
+    b64 = _re.search(r'VERICLAIM_CAR_GLB_B64="([^"]+)"', f.read_text(encoding="ascii")).group(1)
+    return f"{len(base64.b64decode(b64)) / 1e6:.1f}".replace(".", ",")
+
+
+CAR_MB = _car_mb()
 _sp = ROOT / "data" / "generated" / "dev" / "splits.json"
 SPLITS = {}
 if _sp.exists():
@@ -193,8 +206,14 @@ def build():
                     ["data/synthetic-dataset", "kit du hackathon", "4 cas, 4 polices, contrat C-01..C-05", "tests d'acceptation (labels dev)", "synthétique, fourni"],
                     ["data/generated/dev", "notre générateur (graine 2026)", f"600 dossiers, split 60/20/20 stratifié", "train / val (réglage) / test", "synthétique, dérivé du kit"],
                     ["data/generated/control", "notre générateur (graine 7)", "200 dossiers, distribution décalée", "contrôle, jamais utilisé pour régler", "synthétique"],
-                    ["data/generated/images", "variantes des 3 SVG du kit (graine 99)", f"{IM['n_variants']} images + vérité terrain", "mesure de l'agent image", "synthétique"]],
+                    ["data/generated/images", "variantes des 3 SVG du kit (graine 99)", f"{IM['n_variants']} images + vérité terrain", "mesure de l'agent image", "synthétique"],
+                    ["results/portal/vendor/carconcept-glb.js", "« Car Concept », Khronos Group, dépôt KhronosGroup/glTF-Sample-Assets (dérivé d'un modèle du domaine public de Unity Fan)",
+                     f"modèle 3D glTF, {CAR_MB} Mo après optimisation", "illustration de la vue Dommages du portail uniquement (aucune donnée d'évaluation)",
+                     "CC BY 4.0, <b>modifié</b> : logo Khronos retiré (marques exclues de la licence), géométrie simplifiée et quantifiée, textures réduites"]],
                    [3.2 * cm, 3.2 * cm, 3.8 * cm, 3.6 * cm, 3.2 * cm]))
+    s.append(p("Attribution : « Car Concept » © The Khronos Group, sous licence Creative Commons Attribution 4.0 International "
+               "(https://creativecommons.org/licenses/by/4.0/), modifié par l'équipe Softmax (voir results/portal/vendor/ATTRIBUTION.md "
+               "et tools/car3d/). Le modèle illustre un véhicule générique et ne représente le véhicule d'aucun dossier.", SM))
     s.append(p("Aucun dataset externe n'est utilisé ni téléchargé, comme DATASETS.md l'autorise explicitement. VehiDE et CarDD "
                "ne sont pas utilisés. Il n'y a aucune donnée personnelle. Le générateur (vericlaim/synth/) tire d'abord un "
                "scénario labellisé parmi 15 (couvert propre, honnête bruité, pièce manquante, photos inexploitables, panne "
@@ -218,6 +237,8 @@ def build():
                     ["doublons", "empreintes SHA-256 des pièces, historique des dossiers", "oui"],
                     ["explication", "ablation leave-one-out sur l'EvidenceStore (contrefactuels)", "oui"],
                     ["arbitre", "règles ordonnées ; option LLM via LiteLLM, soumise au même validateur", "oui (option : non)"],
+                    ["portail de revue", "HTML autonome ; vue Dommages en 3D avec model-viewer 4.3.1 (Google, Apache-2.0, three.js) vendorisé, "
+                     "modèle embarqué, aucun appel réseau ; repli automatique sur un schéma 2D SVG si WebGL ou le modèle est indisponible", "oui (affichage)"],
                     ["exécution", "Python 3.11, ThreadPoolExecutor, pytest, matplotlib, reportlab", "-"]],
                    [3.3 * cm, 11 * cm, 2.7 * cm]))
 

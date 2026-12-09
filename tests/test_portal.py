@@ -40,3 +40,26 @@ def test_damage_parts_are_derived_from_evidence_only():
     for run in runs.values():   # every cited id exists in the store
         for p in damage_parts(run.store):
             assert all(run.store.get(e) is not None for e in p["evidence_ids"])
+
+
+def test_3d_assets_are_local_attributed_and_within_budget():
+    import base64
+    import hashlib
+    import re
+    from conftest import ROOT
+    vendor = ROOT / "results" / "portal" / "vendor"
+    js = (vendor / "carconcept-glb.js").read_text(encoding="ascii")
+    glb = base64.b64decode(re.search(r'VERICLAIM_CAR_GLB_B64="([^"]+)"', js).group(1))
+    assert glb[:4] == b"glTF" and len(glb) < 8 * 1024 * 1024
+    assert hashlib.sha256(glb).hexdigest() in js                      # header documents the exact bytes
+    assert b"KHR_draco_mesh_compression" not in glb and b"EXT_meshopt_compression" not in glb \
+        and b"KHR_texture_basisu" not in glb                           # nothing that needs a downloaded decoder
+    assert (vendor / "model-viewer-umd.min.js").stat().st_size > 0 and (vendor / "LICENSE-model-viewer.txt").exists()
+    att = (vendor / "ATTRIBUTION.md").read_text(encoding="utf-8")
+    assert "CC BY 4.0" in att and "Modified" in att
+    from vericlaim.portal_assets import JS, page
+    html = page("{}")
+    assert not re.search(r'(?:src|href)\s*=\s*["\']https?://', html)  # no remote script, style, font or image
+    assert "loadScript('vendor/model-viewer-umd.min.js')" in JS and "loadScript('vendor/carconcept-glb.js')" in JS
+    assert "CC BY 4.0" in JS and "modifié" in JS                       # attribution visible in the 3D view
+    assert "fallback2D" in JS and "webglOK" in JS                      # automatic 2D fallback

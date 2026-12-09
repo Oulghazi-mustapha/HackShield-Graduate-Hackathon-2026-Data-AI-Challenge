@@ -3,3 +3,4 @@
 *.jpg binary
 *.svg text eol=lf
 models/*.txt -text
+results/portal/vendor/** -text
