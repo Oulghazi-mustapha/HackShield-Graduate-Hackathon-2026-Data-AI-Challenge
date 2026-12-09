@@ -48,8 +48,9 @@ def normalize_coverage(values: Any) -> tuple[list[str], list[str]]:
     """Return (codes, unknown_labels)."""
     if values is None:
         return [], []
-    if isinstance(values, str):
-        values = [values]
+    if isinstance(values, str):  # free text may list several guarantees: "dommages collision + vol"
+        import re as _re
+        values = [v for v in _re.split(r"\s*(?:\+|,|;|/|et|and)\s*", values) if v.strip()]
     codes, unknown = [], []
     for raw in values:
         label = _strip_accents(str(raw)).replace("-", "_")

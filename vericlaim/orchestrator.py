@@ -100,13 +100,19 @@ class RunResult:
 class Orchestrator:
     def __init__(self, contract_path: Path | str = DEFAULT_CONTRACT, image_backend=None, arbiter=None,
                  thresholds: dict | None = None, max_retries: int = 2, max_regenerations: int = 2,
-                 backoff_s: float = 0.05, parallel: bool = True):
+                 backoff_s: float = 0.05, parallel: bool = True, fraud_backend: str | None = None):
+        import os
         self.index = ContractIndex(contract_path)
         self.clause_index = self.index.as_index()
         self.image_backend = image_backend
         self.arbiter = arbiter or RuleArbiter()
         self.fallback_arbiter = RuleArbiter()
-        self.thresholds = thresholds or fraud.load_thresholds()
+        self.fraud_backend = fraud_backend or os.getenv("VERICLAIM_FRAUD_MODEL", "rules")
+        self.gbm = None
+        if self.fraud_backend == "gbm":
+            from .fraud_model import GbmFraudScorer
+            self.gbm = GbmFraudScorer()
+        self.thresholds = thresholds or fraud.load_thresholds(method=self.fraud_backend)
         self.max_retries = max_retries
         self.max_regenerations = max_regenerations
         self.backoff_s = backoff_s
@@ -214,6 +220,8 @@ class Orchestrator:
         t0 = time.perf_counter()
         try:
             store.fraud = fraud.aggregate(store)
+            if self.gbm is not None:
+                self.gbm.apply(store)
             trace.append(TraceEvent(step="fraud_aggregator", status="ok", duration_ms=(time.perf_counter() - t0) * 1000,
                                     detail=f"score={store.fraud.score} evaluable={store.fraud.evaluable}",
                                     data={"signals": store.fraud.signal_details}))

@@ -284,8 +284,8 @@ class GeometricSvgBackend:
             rx = (cx - body[0]) / max(body[2] - body[0], 1e-6)
             ry = (cy - body[1]) / max(body[3] - body[1], 1e-6)
             if view == "side":
-                if mirrored:  # drawn mirrored: the vehicle front is on the right of the canvas
-                    rx = 1 - rx
+                # Raw coordinates are in the un-mirrored (left-view) frame, where the vehicle front is
+                # on the left; a mirror transform only changes which flank is shown, not the panel.
                 part = ("front_wing" if rx < 0.25 else "front_door" if rx < 0.5 else
                         "rear_door" if rx < 0.75 else "rear_wing")
                 zone = f"{side}_{part}"

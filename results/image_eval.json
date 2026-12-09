@@ -1,0 +1,93 @@
+{
+  "n_variants": 400,
+  "n_usable_evaluated": 355,
+  "n_damaged": 281,
+  "view_accuracy": 1.0,
+  "zone_accuracy": 0.9718,
+  "zone_accuracy_damaged_only": 0.9644,
+  "severity_accuracy": 0.8789,
+  "severity_within_one_class": 1.0,
+  "severity_confusion_rows_truth_cols_pred": {
+    "none": {
+      "none": 74,
+      "minor": 0,
+      "moderate": 0,
+      "severe": 0
+    },
+    "minor": {
+      "none": 0,
+      "minor": 53,
+      "moderate": 15,
+      "severe": 0
+    },
+    "moderate": {
+      "none": 0,
+      "minor": 5,
+      "moderate": 115,
+      "severe": 20
+    },
+    "severe": {
+      "none": 0,
+      "minor": 0,
+      "moderate": 3,
+      "severe": 70
+    }
+  },
+  "low_quality_detection": {
+    "tp": 45,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "n_degraded_truth": 45
+  },
+  "quality_accuracy_by_degradation": {
+    "blur:10": "6/6",
+    "blur:2": "9/9",
+    "blur:4": "11/11",
+    "blur:7": "6/6",
+    "empty": "9/9",
+    "noise:20": "15/15",
+    "noise:90": "8/8",
+    "none": "304/304",
+    "opacity:0.25": "9/9",
+    "opacity:0.6": "16/16",
+    "truncated": "7/7"
+  },
+  "unreadable_files_reported_as_extraction_failed": 7,
+  "n_unreadable": 7,
+  "zone_error_examples": [
+    {
+      "file": "var-0023.svg",
+      "truth": "left_front_door",
+      "pred": "left_rear_door"
+    },
+    {
+      "file": "var-0027.svg",
+      "truth": "left_front_door",
+      "pred": "left_front_wing"
+    },
+    {
+      "file": "var-0042.svg",
+      "truth": "left_rear_wing",
+      "pred": "left_rear_door"
+    },
+    {
+      "file": "var-0045.svg",
+      "truth": "left_front_door",
+      "pred": "left_rear_door"
+    },
+    {
+      "file": "var-0056.svg",
+      "truth": "left_front_wing",
+      "pred": "left_front_door"
+    }
+  ],
+  "severity_error_pairs": {
+    "moderate->severe": 20,
+    "minor->moderate": 15,
+    "moderate->minor": 5,
+    "severe->moderate": 3
+  },
+  "caveat": "Ground truth and quality cut-offs come from the same generator grammar the agent was designed for: these numbers measure implementation correctness on synthetic scenes, not real-photo performance."
+}

@@ -1,0 +1,14 @@
+{
+  "rules": {
+    "t_low": 0.075,
+    "t_review": 0.15,
+    "val_expected_cost": 126.75,
+    "source": "expected-cost minimisation on generated VAL split"
+  },
+  "gbm": {
+    "t_low": 0.125,
+    "t_review": 0.125,
+    "val_expected_cost": 79.125,
+    "source": "expected-cost minimisation on generated VAL split"
+  }
+}

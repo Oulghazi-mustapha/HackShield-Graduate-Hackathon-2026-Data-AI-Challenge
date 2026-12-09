@@ -18,3 +18,4 @@ venv/
 data/vehide/*
 !data/vehide/README.md
 eval/out/tmp/
+data/generated/

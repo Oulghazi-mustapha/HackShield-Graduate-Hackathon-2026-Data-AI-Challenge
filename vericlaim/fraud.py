@@ -38,13 +38,15 @@ IMPLAUSIBLE_FACTOR = 1.25
 DEFAULT_THRESHOLDS = {"t_low": 0.25, "t_review": 0.50, "source": "default (not tuned)"}
 
 
-def load_thresholds(path: str | Path | None = None) -> dict:
+def load_thresholds(path: str | Path | None = None, method: str = "rules") -> dict:
+    """Thresholds tuned on the VALIDATION split by eval/train_fraud.py (expected-cost curve).
+
+    Falls back to documented defaults when the file is absent."""
     path = Path(path or os.getenv("VERICLAIM_THRESHOLDS", Path(__file__).resolve().parents[1] / "models" / "thresholds.json"))
     if path.exists():
         try:
             th = json.loads(path.read_text(encoding="utf-8"))
-            if "rules" in th:
-                th = th["rules"]
+            th = th.get(method, th if "t_review" in th else {})
             return {**DEFAULT_THRESHOLDS, **th}
         except (json.JSONDecodeError, OSError):
             pass
