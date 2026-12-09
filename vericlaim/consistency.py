@@ -92,6 +92,9 @@ def audit(store: EvidenceStore) -> ConsistencyBlock:
         add("type_description_disagree", "minor", [peril_ev.evidence_id],
             f"Le type declare ({peril}) differe du type suggere par la description "
             f"({peril_ev.attributes.get('description_peril')}).")
+    for e in store.by_kind("duplicate_attachment"):
+        add("duplicate_attachment", "material", [e.evidence_id], e.claim,
+            previously_seen_in=e.attributes.get("previously_seen_in"), attachment_kind=e.attributes.get("attachment_kind"))
     for e in store.by_kind("estimate_amount_conflict"):
         add("estimate_amount_conflict", "material", [e.evidence_id], e.claim)
     for e in store.by_kind("intake_issue"):

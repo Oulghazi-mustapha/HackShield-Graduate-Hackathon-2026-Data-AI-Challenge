@@ -30,6 +30,8 @@ SIGNAL_WEIGHTS = {
     "zone_mismatch": 0.30,
     "declared_before_incident": 0.30,
     "late_declaration": 0.10,
+    "document_reused_across_claims": 0.40,  # same estimate bytes in another claim
+    "photo_reused_across_claims": 0.30,     # same photo bytes in another claim
     "early_policy_claim": 0.10,
 }
 EARLY_POLICY_DAYS = 30
@@ -129,6 +131,11 @@ def aggregate(store: EvidenceStore) -> FraudBlock:
     if "late_declaration" in details:
         i = details["late_declaration"]
         fire("late_declaration", i["evidence_ids"], i["message"])
+
+    for e in store.by_kind("duplicate_attachment"):
+        code = "document_reused_across_claims" if e.attributes.get("attachment_kind") == "pdf" else "photo_reused_across_claims"
+        if not any(s["code"] == code for s in sig):
+            fire(code, [e.evidence_id], e.claim, previously_seen_in=e.attributes.get("previously_seen_in"))
 
     imgs = store.by_kind("image_damage")
     amounts = [e for e in (store.first("declared_amount"), store.first("estimate_amount")) if e]

@@ -100,8 +100,13 @@ class RunResult:
 class Orchestrator:
     def __init__(self, contract_path: Path | str = DEFAULT_CONTRACT, image_backend=None, arbiter=None,
                  thresholds: dict | None = None, max_retries: int = 2, max_regenerations: int = 2,
-                 backoff_s: float = 0.05, parallel: bool = True, fraud_backend: str | None = None):
+                 backoff_s: float = 0.05, parallel: bool = True, fraud_backend: str | None = None,
+                 history=None):
         import os
+        if history is None and os.getenv("VERICLAIM_HISTORY"):
+            from .history import ClaimHistory
+            history = ClaimHistory(os.getenv("VERICLAIM_HISTORY"))
+        self.history = history
         self.index = ContractIndex(contract_path)
         self.clause_index = self.index.as_index()
         self.image_backend = image_backend
@@ -120,7 +125,11 @@ class Orchestrator:
 
     # ------------------------------------------------------------------------------
     def _specialists(self):
-        return [FormAgent(), PolicyAgent(), DocumentAgent(), ImageAgent(self.image_backend)]
+        agents = [FormAgent(), PolicyAgent(), DocumentAgent(), ImageAgent(self.image_backend)]
+        if self.history is not None:
+            from .history import HistoryAgent
+            agents.append(HistoryAgent(self.history))
+        return agents
 
     def _run_agent(self, agent, claim: NormalizedClaim) -> tuple[AgentResult, list[TraceEvent]]:
         events: list[TraceEvent] = []
@@ -236,6 +245,11 @@ class Orchestrator:
                                     error_state=ErrorState.EXTRACTION_FAILED))
 
         decision, attempts, regen, schema_err, cit_rej = self._arbitrate(store, trace)
+        hist_agent = next((a for a in agents if a.name == "history_agent"), None)
+        if hist_agent is not None:  # register AFTER deciding: a claim never matches itself
+            self.history.register(claim.claim_id, hist_agent.last_fingerprints)
+            trace.append(TraceEvent(step="history_register", status="ok",
+                                    detail=f"{len(hist_agent.last_fingerprints)} fingerprints registered"))
         try:
             letter = draft_letter(decision, store)
         except Exception as exc:  # pragma: no cover
