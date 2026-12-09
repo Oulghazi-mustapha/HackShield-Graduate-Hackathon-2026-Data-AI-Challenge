@@ -10,8 +10,8 @@ reportlab>=4.0
 pytest>=8.0
 fastapi>=0.110   # optional HTTP API (vericlaim/api.py); installed so that its 3 tests run
 httpx>=0.27      # test client for the API tests
+pypdf>=4.0       # one-page decision PDF export and its test (also enables reading real .pdf estimates)
 # Optional backends (NOT needed for tests/demo; enabled via env vars, see README)
-# pypdf          -> real PDF estimates
 # transformers   -> VERICLAIM_USE_ZEROSHOT=1 (facebook/bart-large-mnli)
 # sentence-transformers -> VERICLAIM_USE_DENSE=1 (BAAI/bge-small-en-v1.5)
 # litellm        -> VERICLAIM_LLM_MODEL=... (LLM arbiter / letter, optional)
