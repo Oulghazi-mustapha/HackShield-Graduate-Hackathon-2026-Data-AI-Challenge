@@ -41,14 +41,18 @@ déterministe que la CLI.
 
 **Déroulé de soutenance** : [docs/DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md) (7 minutes chronométrées, commandes, plan B).
 
-**Portail de revue** (`results/portal/index.html`, un seul fichier, hors ligne, aucune police ni ressource téléchargée) :
-* **Centre de commande** : file des dossiers filtrable, routage des décisions, chaîne de traitement ;
-* **Dossier** : décision avec **citations cliquables** qui surlignent la preuve, la clause et le nœud du **graphe des
+**Portail de revue** (`results/portal/index.html`, hors ligne par double-clic, aucun appel réseau ; polices Unbounded, Inter
+et JetBrains Mono vendorisées sous licence OFL dans `results/portal/vendor/fonts/` ; navigation au clavier, contrastes AA) :
+* **Centre de commande** : file des dossiers avec filtres (route, décision, risque, origine) et compteurs, recherche par
+  identifiant, tri ; uniquement les états réellement produits (aucun « en attente » ni « clôturé » : pas de persistance) ;
+* **Dossier** : **ligne de temps** des dates de l'EvidenceStore (validité de la police, sinistre, devis, déclaration),
+  incohérence temporelle surlignée ; décision avec **citations cliquables** qui surlignent la preuve, la clause et le nœud du **graphe des
   preuves** (preuve → contradiction → clause → décision) ; jauge et contributions du score de fraude ; contrefactuels ;
   EvidenceStore, clauses, lettre, trace ;
 * **Dommages** : liste des pièces avec leur état, **véhicule 3D** en rotation automatique (model-viewer, presets d'angle,
   pastilles ancrées sur le modèle et colorées selon l'état ; cliquer une pièce oriente la caméra), bascule vers un
-  **schéma 2D cliquable** (SVG, vue de côté et de dessus), carte de détail (gravité, confiance, preuves citées).
+  **schéma 2D cliquable** (SVG, vue de côté et de dessus), carte de détail (gravité, confiance, preuves citées),
+  **photo originale à côté de la lecture de l'agent image** (zone, gravité, surface, au niveau de la pièce).
   Tout est local (`results/portal/vendor/`), sans aucun appel réseau ; si WebGL ou le modèle sont indisponibles, la vue
   bascule automatiquement sur le schéma 2D (forçable avec `index.html?no3d`). Modèle « Car Concept », Khronos Group,
   CC BY 4.0, **modifié** (voir `results/portal/vendor/ATTRIBUTION.md` et `tools/car3d/`). L'état de chaque pièce est dérivé de l'EvidenceStore uniquement

@@ -146,7 +146,33 @@ def damage_parts(store) -> list[dict]:
     return out
 
 
-def run_payload(run: RunResult, expected: dict | None = None, group: str = "", clause_index: dict | None = None) -> dict:
+def photos_payload(claim, store) -> list[dict]:
+    """Original photos of the claim for the side-by-side view (display only, never read by the pipeline).
+
+    SVGs are shown through an <img> data URI, so no script inside a file can run."""
+    import base64
+    out = []
+    for att in getattr(claim, "attachments", []) or []:
+        if att.kind != "image":
+            continue
+        path = Path(att.path)
+        ev = next((e for e in store.evidences if e.attributes.get("kind") in ("image_damage", "image_quality")
+                   and e.source_ref.split("#")[0] == path.name), None)
+        row = {"file": path.name, "evidence_id": ev.evidence_id if ev else None, "svg_b64": None, "reason": None}
+        if not path.exists():
+            row["reason"] = "fichier absent"
+        elif path.suffix.lower() != ".svg":
+            row["reason"] = "format raster non embarqué"
+        elif path.stat().st_size == 0 or path.stat().st_size > 300_000:
+            row["reason"] = "fichier vide" if path.stat().st_size == 0 else "fichier trop volumineux"
+        else:
+            row["svg_b64"] = base64.b64encode(path.read_bytes()).decode("ascii")
+        out.append(row)
+    return out
+
+
+def run_payload(run: RunResult, expected: dict | None = None, group: str = "", clause_index: dict | None = None,
+                claim=None) -> dict:
     st = run.store
     E = st.first
     facts = {
@@ -178,6 +204,7 @@ def run_payload(run: RunResult, expected: dict | None = None, group: str = "", c
                    "attempt": t.attempt, "ms": round(t.duration_ms, 2)} for t in run.trace],
         "letter": run.letter, "latency_ms": round(run.latency_ms, 2), "error_states": run.error_states,
         "counterfactual": run.counterfactual,
+        "photos": photos_payload(claim, st) if claim is not None else [],
     }
 
 
@@ -219,12 +246,14 @@ def collect(include_generated: bool = True) -> tuple[list[dict], dict]:
         orch.explain(rr)
         runs.append(run_payload(rr, {"decision": e["coverage_decision"], "route": e["route"],
                                      "fraud_risk": e["fraud_risk"], "citations": e["required_citations"]},
-                                "Cas fournis", ci))
-    demo = orch.run(load_sample_claim(ROOT / "data" / "sample-claim", ds / "policies.json"))
+                                "Cas fournis", ci, claim=c))
+    demo_claim = load_sample_claim(ROOT / "data" / "sample-claim", ds / "policies.json")
+    demo = orch.run(demo_claim)
     orch.explain(demo)
-    runs.append(run_payload(demo, None, "Cas fournis", ci))
-    hal = Orchestrator(arbiter=HallucinatingArbiter(), parallel=False).run(load_dataset(ds)[0])
-    p = run_payload(hal, None, "Panne injectée", ci)
+    runs.append(run_payload(demo, None, "Cas fournis", ci, claim=demo_claim))
+    hal_claim = load_dataset(ds)[0]
+    hal = Orchestrator(arbiter=HallucinatingArbiter(), parallel=False).run(hal_claim)
+    p = run_payload(hal, None, "Panne injectée", ci, claim=hal_claim)
     p["claim_id"] = hal.claim_id + " (citation inventée rejetée)"
     p["decision"]["claim_id"] = p["claim_id"]
     runs.append(p)
@@ -235,10 +264,12 @@ def collect(include_generated: bool = True) -> tuple[list[dict], dict]:
             lab = json.loads(line)
             if splits.get(lab["claim_id"]) != "test":
                 continue
-            r = orch.run(load_sample_claim(gen / lab["claim_id"], gen / "policies.json"))
+            gclaim = load_sample_claim(gen / lab["claim_id"], gen / "policies.json")
+            r = orch.run(gclaim)
             orch.explain(r)
             runs.append(run_payload(r, {"decision": lab["decision"], "route": lab["route"], "scenario": lab["scenario"],
-                                        "fraud": lab["fraud"], "citations": lab["required_citations"]}, "Test généré", ci))
+                                        "fraud": lab["fraud"], "citations": lab["required_citations"]}, "Test généré", ci,
+                                    claim=gclaim))
     meta = {"thresholds": orch.thresholds, "n": len(runs), "metrics": _metrics_summary()}
     return runs, meta
 
@@ -252,7 +283,12 @@ def render(runs: list[dict], meta: dict) -> str:
 def build(out: Path = OUT, include_generated: bool = True) -> Path:
     runs, meta = collect(include_generated)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(render(runs, meta), encoding="utf-8")
+    html = render(runs, meta)
+    import re
+    bad = re.findall(r"\b(?:vers[ée]e?s?|pay[ée]e?s?|paiement effectu[ée])\b", html, flags=re.I)
+    if bad:  # the system never pays anything: the right word is "éligible"
+        raise SystemExit(f"payment wording found in the portal: {sorted(set(bad))}")
+    out.write_text(html, encoding="utf-8")
     return out
 
 

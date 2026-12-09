@@ -6,7 +6,7 @@ back to system fonts when they are not installed. All shapes are 2D SVG drawn he
 from __future__ import annotations
 
 CSS = r"""
-:root{--bg:#08090C;--s1:#0E1015;--s2:#14161C;--s3:#1C1F27;--line:#1F232C;--line2:#2A2F3A;--line3:#3A3F4B;
+:root{--bg:#08090C;--s1:#15181F;--s2:#1C1F27;--s3:#262A33;--line:#262B35;--line2:#2F3541;--line3:#3D4350;
 --ink:#EDEAE3;--ink2:#D6D2CA;--ink3:#B9B6AE;--muted:#8C8F9A;--faint:#6E717B;
 --lime:#C6F432;--on-lime:#0A0C05;--orange:#FF6A2B;--violet:#B9A6FF;--red:#FF3B3B;--paper:#EDEAE3;
 --display:"Unbounded","Segoe UI Black","Arial Black",system-ui,sans-serif;
@@ -111,7 +111,7 @@ font-family:var(--mono);font-size:12px;background:var(--bg);border:1.5px solid v
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--muted);font-weight:500;text-transform:uppercase}
-td.mono{font-size:12px}.attrs{font-family:var(--mono);font-size:11px;color:var(--faint);word-break:break-word}
+td.mono{font-size:12px}.attrs{font-family:var(--mono);font-size:11px;color:var(--muted);word-break:break-word}
 .clause{border:1px solid var(--line2);border-radius:10px;padding:10px 12px;margin-bottom:8px}
 .steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .steps .s{border:1px solid var(--line2);border-radius:99px;padding:5px 12px;font-size:12.5px}
@@ -130,7 +130,7 @@ pre{white-space:pre-wrap;font-family:var(--mono);font-size:12px;margin:10px 0 0;
 .part{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px}
 .part:hover{background:var(--s2)}.part.sel{background:var(--s3);box-shadow:inset 3px 0 0 var(--lime)}
 .part .dot{width:9px;height:9px;border-radius:50%;flex:none}.part .st{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.06em}
-.st-endommage{color:var(--orange)}.st-contradiction{color:var(--red)}.st-devis_seul{color:var(--violet)}.st-intact{color:var(--lime)}.st-non_observe{color:var(--faint)}
+.st-endommage{color:var(--orange)}.st-contradiction{color:var(--red)}.st-devis_seul{color:var(--violet)}.st-intact{color:var(--lime)}.st-non_observe{color:var(--muted)}
 .d-endommage{background:var(--orange)}.d-contradiction{background:var(--red)}.d-devis_seul{background:var(--violet)}.d-intact{background:var(--lime)}.d-non_observe{background:var(--line3)}
 .schema{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:16px}
 .schema svg{width:100%;height:auto;display:block}
@@ -140,14 +140,14 @@ pre{white-space:pre-wrap;font-family:var(--mono);font-size:12px;margin:10px 0 0;
 .pz.contradiction{fill:rgba(255,59,59,.22);stroke:var(--red);stroke-dasharray:6 4}
 .pz.devis_seul{fill:rgba(185,166,255,.16);stroke:var(--violet);stroke-dasharray:6 4}
 .pz.intact{fill:rgba(198,244,50,.07);stroke:rgba(198,244,50,.65)}
-.pz.non_observe{fill:#14161C;stroke:#3A3F4B}
+.pz.non_observe{fill:#1C1F27;stroke:#3A3F4B}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-top:10px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .detail{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;margin-top:20px}
 .detail h2{font-family:var(--display);font-weight:800;font-size:26px;margin:4px 0 10px}
 .mbox{border:1px solid var(--line2);border-radius:10px;padding:10px 12px}
 .mbox .l{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
-.mbox .v{font-family:var(--display);font-weight:700;font-size:20px}
+.mbox .v{font-family:var(--display);font-weight:700;font-size:17px;overflow-wrap:anywhere;line-height:1.2}
 .cbar{height:5px;background:var(--s3);border-radius:3px;margin-top:6px;overflow:hidden}.cbar i{display:block;height:100%;background:var(--orange)}
 .evtext{font-size:12.5px;color:var(--ink3);border-left:2px solid var(--lime);padding:4px 10px;margin:6px 0}
 .photo{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--line2);border-radius:10px;margin-bottom:8px;cursor:pointer}
@@ -161,7 +161,7 @@ box-shadow:0 6px 24px rgba(0,0,0,.4);transform:rotate(-.6deg)}
 .tile .l{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
 .tile .v{font-family:var(--display);font-weight:800;font-size:30px;margin:6px 0 2px}.tile .s{font-size:12px;color:var(--muted)}
 .pass{color:var(--lime);font-family:var(--mono)}.fail{color:var(--red);font-family:var(--mono)}
-.stage{position:relative;height:460px;border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#151820 0%,#08090C 72%)}
+.stage{position:relative;height:460px;border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#1C1F27 0%,#08090C 72%)}
 .stage:before{content:"";position:absolute;left:14%;right:14%;bottom:40px;height:96px;border-radius:50%;border:2px solid rgba(198,244,50,.5);
 background:radial-gradient(closest-side,rgba(198,244,50,.12),rgba(198,244,50,0));pointer-events:none}
 #mv-slot{position:absolute;inset:0}
@@ -173,6 +173,31 @@ model-viewer{width:100%;height:100%;background:transparent;--poster-color:transp
 .hs:not([data-visible]){opacity:.28}
 .st3-endommage{background:#FF6A2B}.st3-contradiction{background:#FF3B3B}.st3-devis_seul{background:#B9A6FF}.st3-intact{background:#C6F432}.st3-non_observe{background:#6E717B}
 .presets .pill{padding:5px 11px;font-size:12px}
+*:focus-visible{outline:3px solid var(--lime);outline-offset:3px;border-radius:6px}
+.pz:focus-visible{outline:none;stroke:#fff;stroke-width:3.5}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.empty{border:1px dashed var(--line3);border-radius:14px;padding:22px;color:var(--muted);text-align:center;font-size:13.5px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:10px 0}
+.ctl .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;min-width:84px}
+.pill .n{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:6px}.pill.on .n{color:var(--bg)}
+select,#q{background:var(--s1);border:1px solid var(--line2);border-radius:99px;padding:8px 14px;color:var(--ink);font:inherit;font-size:13px}
+.tl{position:relative;margin:14px 6px 6px}
+.tl .ctx{position:relative;height:30px;margin:22px 0 34px}
+.tl .bar{position:absolute;top:13px;height:4px;border-radius:2px;background:rgba(198,244,50,.35)}
+.tl .axis{position:absolute;left:0;right:0;top:14px;border-top:1px dashed var(--line3)}
+.tl .mk{position:absolute;top:6px;width:18px;height:18px;margin-left:-9px;border-radius:50%;border:3px solid var(--bg);cursor:pointer;padding:0}
+.tl .zoom{position:relative;height:120px}
+.tl .zoom .axis{top:58px}
+.tl .ev{position:absolute;transform:translateX(-50%);text-align:center;font-size:12px;min-width:110px}
+.tl .ev b{display:block;font-family:var(--mono);font-size:12px}
+.tl .ev .dot{width:16px;height:16px;border-radius:50%;margin:6px auto;border:3px solid var(--bg)}
+.tl .gap{position:absolute;top:56px;height:6px;border-radius:3px}
+.tl .gap.bad{background:var(--red)}.tl .gap.ok{background:rgba(198,244,50,.45)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.cmp figure{margin:0;background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:10px}
+.cmp figcaption{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:8px}
+.cmp img{width:100%;height:auto;display:block;border-radius:6px;background:#fff}
+.cmp .pz{cursor:default}
 .grid>*,.dmg>*,.chips>*,.graph>*,.tiles>*,.cards>*{min-width:0}
 .cite{overflow-wrap:anywhere}.paper,.attrs,.evtext,td{overflow-wrap:anywhere}
 @media (max-width:1100px){.dmg{grid-template-columns:1fr}.graph{grid-template-columns:1fr 1fr}.g-hero,.g2,.detail{grid-template-columns:1fr}
@@ -186,7 +211,7 @@ main{padding:22px 16px 60px}.graph{grid-template-columns:1fr}.graph svg.edges{di
 SIDE_SVG = """
 <svg viewBox="0 0 640 210" role="group" aria-label="Schema vue de cote">
   <g id="side-g">
-    <path d="M28,152 L36,120 Q44,102 78,98 L170,94 L214,56 Q226,46 248,45 L398,45 Q424,46 444,60 L494,94 L574,100 Q604,104 611,124 L614,152 Z" fill="#0E1015" stroke="#3A3F4B" stroke-width="1.5"/>
+    <path d="M28,152 L36,120 Q44,102 78,98 L170,94 L214,56 Q226,46 248,45 L398,45 Q424,46 444,60 L494,94 L574,100 Q604,104 611,124 L614,152 Z" fill="#15181F" stroke="#3A3F4B" stroke-width="1.5"/>
     <path d="M222,60 Q230,52 248,52 L318,52 L318,92 L178,92 Z" fill="#1C1F27" stroke="#2A2F3A"/>
     <path d="M326,52 L396,52 Q418,53 436,64 L476,92 L326,92 Z" fill="#1C1F27" stroke="#2A2F3A"/>
     <path data-part="front_bumper" class="pz" d="M28,152 L36,120 Q42,106 58,102 L62,152 Z"/>
@@ -202,7 +227,7 @@ SIDE_SVG = """
 
 TOP_SVG = """
 <svg viewBox="0 0 640 260" role="group" aria-label="Schema vue de dessus">
-  <rect x="20" y="30" width="598" height="200" rx="46" fill="#0E1015" stroke="#3A3F4B" stroke-width="1.5"/>
+  <rect x="20" y="30" width="598" height="200" rx="46" fill="#15181F" stroke="#3A3F4B" stroke-width="1.5"/>
   <path data-part="front_bumper" class="pz" d="M66,32 Q24,36 22,130 Q24,224 66,228 L52,228 L52,32 Z M52,32 L66,32 L66,228 L52,228 Z"/>
   <rect data-part="front_hood" class="pz" x="68" y="76" width="134" height="108" rx="10"/>
   <rect data-part="right_front_wing" class="pz" x="68" y="32" width="134" height="42"/>
@@ -227,7 +252,7 @@ JS = r"""
 window.onerror = (m, src, line) => { document.body.setAttribute('data-err', m + ' @' + line); };
 const DATA = JSON.parse(document.getElementById('data').textContent);
 const RUNS = DATA.runs, TH = DATA.meta.thresholds, MET = DATA.meta.metrics;
-const S = {view:'home', i:0, route:'all', group:'all', q:'', part:null, flank:'left'};
+const S = {view:'home', i:0, route:'all', group:'all', dec:'all', risk:'all', sort:'origin', q:'', part:null, flank:'left', photo:null};
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const eur = v => v==null ? '—' : new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(v)+' €';
 const fx = (v,d=2) => v==null ? '—' : Number(v).toFixed(d);
@@ -254,7 +279,9 @@ function highlight(ids, btn){
 }
 function bind(root){
   root.querySelectorAll('.cite').forEach(b=>b.onclick=e=>{ e.stopPropagation(); highlight(b.dataset.ids.split(' '), b); });
-  root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(...b.dataset.go.split('|')));
+  root.querySelectorAll('[data-go]').forEach(b=>{ b.onclick=()=>go(...b.dataset.go.split('|'));
+    if(b.tagName!=='BUTTON'){ b.setAttribute('tabindex','0'); if(!b.getAttribute('role')) b.setAttribute('role','link');
+      b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(...b.dataset.go.split('|')); } }; } });
 }
 function go(view, i){ S.view=view; if(i!==undefined && i!=='' && +i!==S.i){ S.i=+i; S.part=null; } render();
   const r=cur(); try{ history.replaceState(null,'', '#'+view+(view==='claim'||view==='damage' ? '/'+encodeURIComponent(r.claim_id):'')); }catch(e){}
@@ -283,8 +310,18 @@ function gauge(score, evaluable){
     <div class="legend" style="justify-content:center;margin-top:0"><span><i style="background:#B9A6FF;border-radius:0;width:12px;height:3px"></i>t_low ${TH.t_low} : revue humaine</span><span><i style="background:#FF6A2B;border-radius:0;width:12px;height:3px"></i>t_review ${TH.t_review} : revue fraude</span></div>`;
 }
 /* ---------- views ---------- */
-function filtered(){ return RUNS.map((r,i)=>[r,i]).filter(([r])=> (S.route==='all'||r.decision.route===S.route) && (S.group==='all'||r.group===S.group)
-  && (!S.q || (r.claim_id+' '+(r.expected?.scenario||'')).toLowerCase().includes(S.q))); }
+const DEC_L={covered:'Couvert', not_covered:'Non couvert', undetermined:'Indéterminé'};
+const RISK_L={low:'Faible', medium:'Moyen', high:'Élevé', unknown:'Inconnu'};
+const SORTS={origin:['Origine puis identifiant',(a,b)=>a[1]-b[1]], id:['Identifiant',(a,b)=>a[0].claim_id.localeCompare(b[0].claim_id)],
+  amount:['Montant déclaré, décroissant',(a,b)=>(b[0].facts.declared_eur??-1)-(a[0].facts.declared_eur??-1)],
+  score:['Score de fraude, décroissant',(a,b)=>(b[0].fraud.evaluable?b[0].fraud.score:-1)-(a[0].fraud.evaluable?a[0].fraud.score:-1)],
+  conf:['Confiance, croissante',(a,b)=>a[0].decision.confidence-b[0].decision.confidence]};
+function matches(r, skip){ return (skip==='route'||S.route==='all'||r.decision.route===S.route) && (skip==='group'||S.group==='all'||r.group===S.group)
+  && (skip==='dec'||S.dec==='all'||r.decision.decision===S.dec) && (skip==='risk'||S.risk==='all'||r.decision.fraud_risk===S.risk)
+  && (!S.q || r.claim_id.toLowerCase().includes(S.q)); }
+function filtered(){ return RUNS.map((r,i)=>[r,i]).filter(([r])=>matches(r)).sort(SORTS[S.sort][1]); }
+function pills(key, opts, val){ return opts.map(([k,l])=>{ const n=RUNS.filter(r=>matches(r,key) && (k==='all' || val(r)===k)).length;
+  return `<button class="pill ${S[key]===k?'on':''}" data-f="${key}" data-v="${esc(k)}" aria-pressed="${S[key]===k}">${esc(l)}<span class="n">${n}</span></button>`; }).join(''); }
 function viewHome(){
   const n=RUNS.length, bad=RUNS.filter(r=>r.citations_valid===false).length;
   const cnt=k=>RUNS.filter(r=>r.decision.route===k).length;
@@ -303,26 +340,32 @@ function viewHome(){
      <div class="donut-legend"><div><i style="background:var(--lime)"></i>Automatique <b>${cnt('automatic')}</b></div>
       <div><i style="background:var(--violet)"></i>Revue humaine <b>${cnt('human_review')}</b></div>
       <div><i style="background:var(--orange)"></i>Revue fraude <b>${cnt('fraud_review')}</b></div></div></div>
-    <div class="stat2"><div><b>${pct(valid/n)}</b><span class="muted">citations valides (validateur)</span></div>
-      <div><b>${fx(p95,1)} ms</b><span class="muted">latence p95, ces ${n} dossiers</span></div></div></div>
+    <div class="stat2">${MET? `<div><b>${pct(1-MET.test.decisions_without_valid_citation_rate)}</b><span class="muted">décisions à citations valides (banc, test)</span></div>
+      <div><b>${fx(MET.ops.latency_ms_p95,1)} ms</b><span class="muted">latence p95 (banc d'évaluation)</span></div>`
+      : `<div><b>${pct(valid/n)}</b><span class="muted">citations valides, dossiers de cette page</span></div><div><b>—</b><span class="muted">latence : banc non exécuté</span></div>`}</div></div>
   </section>
   <div class="ticker">${off.map(r=>`<span>› <b class="mono">${esc(r.claim_id)}</b> · ${esc(r.decision.decision)} · <span style="color:${ROUTE[r.decision.route][2]}">${esc(r.decision.route)}</span>${r.decision.eligible_amount_eur!=null?' · '+eur(r.decision.eligible_amount_eur)+' éligibles':''}</span>`).join('')}</div>
   <div class="row"><h2 class="h-sec">Dossiers</h2><span class="sp"></span>
-    ${[['all','Tous'],['automatic','Automatique'],['human_review','Revue humaine'],['fraud_review','Revue fraude']].map(([k,l])=>`<button class="pill ${S.route===k?'on':''}" data-route="${k}">${l}</button>`).join('')}</div>
-  <div class="row" style="margin:12px 0 18px">${['all',...groups].map(g=>`<button class="pill ${S.group===g?'on':''}" data-group="${esc(g)}">${g==='all'?'Toutes origines':esc(g)}</button>`).join('')}
-    <span class="sp"></span><input id="q" value="${esc(S.q)}" placeholder="filtrer : id ou scénario" style="background:var(--s1);border:1px solid var(--line2);border-radius:99px;padding:8px 14px;color:var(--ink);min-width:220px"></div>
+    <label class="sr" for="q">Rechercher un identifiant de dossier</label><input id="q" value="${esc(S.q)}" placeholder="rechercher un identifiant" autocomplete="off">
+    <label class="sr" for="sort">Trier les dossiers</label><select id="sort">${Object.entries(SORTS).map(([k,[l]])=>`<option value="${k}" ${S.sort===k?'selected':''}>Tri : ${esc(l)}</option>`).join('')}</select></div>
+  <div role="group" aria-label="Filtres">
+   <div class="ctl"><span class="lbl">Route</span>${pills('route',[['all','Toutes'],['automatic','Automatique'],['human_review','Revue humaine'],['fraud_review','Revue fraude']], r=>r.decision.route)}</div>
+   <div class="ctl"><span class="lbl">Décision</span>${pills('dec',[['all','Toutes'],['covered','Couvert'],['not_covered','Non couvert'],['undetermined','Indéterminé']], r=>r.decision.decision)}</div>
+   <div class="ctl"><span class="lbl">Risque</span>${pills('risk',[['all','Tous'],['low','Faible'],['medium','Moyen'],['high','Élevé'],['unknown','Inconnu']], r=>r.decision.fraud_risk)}</div>
+   <div class="ctl"><span class="lbl">Origine</span>${pills('group',[['all','Toutes'],...groups.map(g=>[g,g])], r=>r.group)}</div></div>
+  <p class="muted" style="font-size:12.5px;margin:4px 0 14px" aria-live="polite">${filtered().length} dossier(s) affiché(s). États réellement produits par le prototype : décision, route, risque de fraude. Aucun état « en attente » ni « clôturé » : le prototype n'a pas de persistance.</p>
   <div class="cards">${filtered().map(([r,i])=>{ const d=r.decision, f=r.facts, [st,col]=stampFor(d);
      const sub = d.route==='automatic' && d.decision==='covered' ? `<span class="lime">${eur(d.eligible_amount_eur)} éligibles</span>`
        : d.decision==='not_covered' ? 'Non couvert · '+esc((d.citations.filter(c=>/^C-/.test(c))).join(' '))
        : d.reasoning_steps.some(s=>s.result==='incomplete') ? '<span class="violet">pièce manquante ou inexploitable</span>'
        : r.consistency.issues.filter(x=>x.severity==='material').length ? `<span class="orange">${r.consistency.issues.filter(x=>x.severity==='material').length} contradiction(s)</span>`
        : '<span class="violet">à valider par un gestionnaire</span>';
-     return `<div class="ccard ${d.route==='fraud_review'?'fraud':''}" data-go="claim|${i}">
+     return `<div class="ccard ${d.route==='fraud_review'?'fraud':''}" data-go="claim|${i}" aria-label="Dossier ${esc(r.claim_id)} : ${esc(DEC_L[d.decision])}, ${esc(ROUTE[d.route][0])}, risque ${esc(RISK_L[d.fraud_risk])}">
       <div class="row"><span class="mono muted" style="font-size:12px">${esc(r.claim_id)}</span><span class="sp"></span>${ring(r.fraud.score, r.fraud.evaluable, d.route==='fraud_review'?'#FF6A2B':'#C6F432')}</div>
       <div class="amt">${eur(f.declared_eur)}</div>
       <div class="muted" style="font-size:12.5px">${esc(PERIL[f.peril]||f.peril||'—')} · ${esc(f.incident_date||'date ?')} · ${f.n_photos} photo(s)${f.estimate_eur!=null?' + devis':''}</div>
       ${r.expected? `<div style="font-size:12px">${(r.expected.decision===d.decision&&r.expected.route===d.route)?'<span class="lime mono">conforme à l\'attendu</span>':'<span class="mono" style="color:var(--red)">écart à l\'attendu</span>'}${r.expected.scenario?' <span class="muted">· '+esc(r.expected.scenario)+'</span>':''}</div>`:''}
-      <div class="foot"><span style="font-size:12.5px">${sub}</span><span class="stamp" style="color:${col}">${st}</span></div></div>`; }).join('') || '<p class="muted">Aucun dossier.</p>'}</div>
+      <div class="foot"><span style="font-size:12.5px">${sub}</span><span class="stamp" style="color:${col}">${st}</span></div></div>`; }).join('') || '<div class="empty" style="grid-column:1/-1">Aucun dossier ne correspond à ces filtres. <button class="pill" id="reset-f">Réinitialiser les filtres</button></div>'}</div>
   <h2 class="h-sec" style="margin-top:44px">La chaîne</h2>
   <div class="chain">${[['01','Validation','deux formats, Pydantic',''],['02','Spécialistes','formulaire, police, devis, photos',''],['ES','EvidenceStore','preuves typées','es'],
      ['04','Cohérence','contradictions citées',''],['05','Clauses','RAG par clause',''],['06','Fraude','score expliqué','o'],['07','Arbitre aveugle','ou revue humaine','v']]
@@ -355,6 +398,41 @@ function drawEdges(edges){
   svg.innerHTML=edges.map(([a,b,col])=>{ const A=pos(a), B=pos(b); if(!A||!B) return ''; const x0=A.r, x1=B.l, mx=(x0+x1)/2;
     return `<path d="M${x0},${A.y} C${mx},${A.y} ${mx},${B.y} ${x1},${B.y}" fill="none" stroke="${col}" stroke-width="1.6" opacity=".9"/>`; }).join('');
 }
+function timelineHTML(r){
+  const E=k=>r.evidences.find(e=>e.kind===k), day=x=>Date.parse(x+'T00:00:00Z')/864e5;
+  const win=E('policy_window'), inc=E('incident_date'), est=E('estimate_date'), dec=E('declared_at');
+  const ev=[inc&&{k:'inc',l:'Sinistre',d:inc.attributes.incident_date,id:inc.id},
+            est&&{k:'est',l:'Devis',d:est.attributes.estimate_date,id:est.id},
+            dec&&{k:'dec',l:'Déclaration',d:dec.attributes.declared_at,id:dec.id}].filter(Boolean);
+  if(ev.length + (win?2:0) < 2) return `<div class="empty">Pas assez de dates dans l'EvidenceStore pour tracer une ligne de temps.</div>`;
+  const TEMP={estimate_predates_incident:['est','inc'], declared_before_incident:['dec','inc'], late_declaration:['inc','dec']};
+  const issues=r.consistency.issues.filter(x=>TEMP[x.code]);
+  const outside = !!(win && inc && (inc.attributes.incident_date < win.attributes.effective_from || inc.attributes.incident_date > win.attributes.effective_to));
+  const bad=new Set(issues.filter(x=>x.severity==='material').flatMap(x=>TEMP[x.code]));
+  let ctx='';
+  if(win){ const a=day(win.attributes.effective_from), b=day(win.attributes.effective_to);
+    const lo=Math.min(a, ...ev.map(e=>day(e.d))), hi=Math.max(b, ...ev.map(e=>day(e.d))), X=v=>4+92*(v-lo)/Math.max(hi-lo,1);
+    ctx=`<div class="kicker">Période de validité de la police</div><div class="ctx"><div class="axis"></div>
+      <div class="bar" style="left:${X(a)}%;width:${X(b)-X(a)}%;${outside?'background:rgba(255,59,59,.35)':''}"></div>
+      <span class="mono muted" style="position:absolute;left:${X(a)}%;top:24px;font-size:11px;transform:translateX(-50%)">${esc(win.attributes.effective_from)}</span>
+      <span class="mono muted" style="position:absolute;left:${X(b)}%;top:24px;font-size:11px;transform:translateX(-50%)">${esc(win.attributes.effective_to)}</span>
+      ${inc?`<button class="mk" data-ids="${esc(inc.id)}" style="left:${X(day(inc.attributes.incident_date))}%;background:${outside?'var(--red)':'var(--lime)'}" aria-label="Sinistre le ${esc(inc.attributes.incident_date)}${outside?', hors période de validité':', dans la période de validité'}" title="Sinistre ${esc(inc.attributes.incident_date)}"></button>
+      <span class="mono" style="position:absolute;left:${X(day(inc.attributes.incident_date))}%;top:-14px;transform:translateX(-50%);font-size:11px;color:${outside?'var(--red)':'var(--lime)'}">Sinistre${outside?' (hors période)':''}</span>`:''}</div>`; }
+  let zoom='';
+  if(ev.length){ const ds=ev.map(e=>day(e.d)), lo=Math.min(...ds), hi=Math.max(...ds), X=v=>ev.length>1 && hi>lo ? 12+76*(v-lo)/(hi-lo) : 50;
+    const ordered=[...ev].sort((a,b)=>day(a.d)-day(b.d));
+    const gaps=ordered.slice(1).map((e,k)=>{ const a=ordered[k]; const isBad=bad.has(a.k)&&bad.has(e.k);
+      return `<div class="gap ${isBad?'bad':'ok'}" style="left:${X(day(a.d))}%;width:${Math.max(X(day(e.d))-X(day(a.d)),0.5)}%" title="${day(e.d)-day(a.d)} jour(s)"></div>
+        <span class="mono" style="position:absolute;top:70px;left:${(X(day(a.d))+X(day(e.d)))/2}%;transform:translateX(-50%);font-size:11px;color:${isBad?'var(--red)':'var(--muted)'}">${day(e.d)-day(a.d)} j</span>`; }).join('');
+    zoom=`<div class="kicker">Chronologie du dossier (échelle dilatée)</div><div class="zoom"><div class="axis"></div>${gaps}
+      ${ordered.map((e,k)=>`<div class="ev" style="left:${X(day(e.d))}%;top:${k%2? 76 : 0}px">${k%2?'':`<b>${esc(e.l)}</b><span class="mono muted">${esc(e.d)}</span>`}
+        <button class="dot" data-ids="${esc(e.id)}" style="display:block;background:${bad.has(e.k)?'var(--red)':'var(--lime)'};${k%2?'margin-top:-26px':'margin-top:6px'}" aria-label="${esc(e.l)} le ${esc(e.d)}${bad.has(e.k)?', impliqué dans une incohérence':''}"></button>
+        ${k%2?`<b>${esc(e.l)}</b><span class="mono muted">${esc(e.d)}</span>`:''}</div>`).join('')}</div>`; }
+  const msgs=[...issues.map(x=>`<div style="font-size:13px;margin-top:6px"><span class="badge ${x.severity==='material'?'b-red':'b-violet'}">${x.severity==='material'?'incohérence':'remarque'}</span> ${esc(x.message)} ${x.evidence_ids.map(e=>citeBtn(e,r)).join(' ')}</div>`),
+    outside?`<div style="font-size:13px;margin-top:6px"><span class="badge b-red">hors période</span> Le sinistre est en dehors de la période de validité de la police. ${citeBtn(inc.id,r)} ${citeBtn(win.id,r)}</div>`:''].join('');
+  return `<div class="tl">${ctx}${zoom}</div>${msgs || '<p class="muted" style="font-size:13px;margin:8px 0 0">Aucune incohérence temporelle relevée par l\'auditeur.</p>'}
+   <p class="notice">Dates lues uniquement dans l'EvidenceStore (formulaire, devis, police). Cliquer un point surligne la preuve.</p>`;
+}
 function viewClaim(){
   const r=cur(), d=r.decision, f=r.facts, cf=r.counterfactual, [st,col]=stampFor(d), G=graphHTML(r);
   const routeLab = d.route==='fraud_review' ? ['Revue fraude','signal ≠ accusation · clause C-04'] : d.route==='human_review' ? ['Revue humaine','un gestionnaire tranche'] : [d.decision==='covered'?'Couvert':'Non couvert','décision automatique citée'];
@@ -368,6 +446,7 @@ function viewClaim(){
      <div><div class="l">Confiance</div><div class="v" style="color:${d.confidence<0.7?'var(--orange)':'var(--ink)'}">${fx(d.confidence)}${d.confidence<0.7?' · sous le seuil':''}</div></div></div></div>
    <span class="sp"></span><div class="stamp big" style="color:${ROUTE[d.route][2]};margin-top:30px">${routeLab[0]}<small>${routeLab[1]}</small></div></div>
   <div class="subtabs"><button class="pill on">Dossier</button><button class="pill" data-go="damage|${S.i}">Dommages</button>${r.expected?`<span class="badge ${r.expected.decision===d.decision&&r.expected.route===d.route?'b-lime':'b-red'}" style="margin-left:8px">attendu : ${esc(r.expected.decision)} / ${esc(r.expected.route)}</span>`:''}</div>
+  <div class="card" style="margin-bottom:20px"><h3>Ligne de temps</h3>${timelineHTML(r)}</div>
   <div class="grid g2"><div class="card"><h3>Décision et citations</h3><p style="font-size:14.5px;margin-top:0">${linkify(d.explanation, r)}</p>
      <div>${d.citations.map(c=>citeBtn(c,r)).join(' ')}</div><p class="notice">Cliquer une citation surligne la preuve, la clause et le nœud du graphe. ${esc(d.disclaimer)}</p></div>
    <div class="card"><h3>Ce qui changerait la décision</h3>${cf? `<ul class="cf" style="margin:0;padding-left:18px">${cf.what_would_change_the_decision.length? cf.what_would_change_the_decision.map(s=>`<li>${linkify(s,r)}</li>`).join('') : '<li class="muted">Aucune preuve ne change seule l\'issue.</li>'}</ul>
@@ -391,8 +470,9 @@ const HOT = { front_bumper:[0,0.38,2.40,0,0,1], front_hood:[0,0.86,1.75,0,1,0],
   left_front_wing:[1.13,0.74,1.45,1,0,0], left_front_door:[1.17,0.60,0.45,1,0,0], left_rear_door:[1.17,0.60,-0.40,1,0,0], left_rear_wing:[1.12,0.76,-1.30,1,0,0],
   right_front_wing:[-1.13,0.74,1.45,-1,0,0], right_front_door:[-1.17,0.60,0.45,-1,0,0], right_rear_door:[-1.17,0.60,-0.40,-1,0,0], right_rear_wing:[-1.12,0.76,-1.30,-1,0,0],
   rear_tailgate:[0,0.99,-1.45,0,1,0], rear_bumper:[0,0.40,-1.90,0,0,-1], engine:[0,0.80,1.90,0,1,0] };
+const COARSE={left_side:['left_front_wing','left_front_door','left_rear_door','left_rear_wing'], right_side:['right_front_wing','right_front_door','right_rear_door','right_rear_wing'], rear:['rear_bumper','rear_tailgate'], front:['front_bumper','front_hood']};
 const PRESETS=[['3/4 avant','35deg 72deg'],['Gauche','90deg 78deg'],['Avant','0deg 80deg'],['Droite','-90deg 78deg'],['Arrière','180deg 80deg'],['3/4 arrière','145deg 72deg']];
-const STCOL={endommage:'var(--orange)',contradiction:'var(--red)',devis_seul:'var(--violet)',intact:'var(--lime)',non_observe:'var(--faint)'};
+const STCOL={endommage:'var(--orange)',contradiction:'var(--red)',devis_seul:'var(--violet)',intact:'var(--lime)',non_observe:'var(--muted)'};
 const R3={status:'idle', reason:'', url:null, p:null};
 if(S.mode===undefined){ S.mode='3d'; S.auto=true; S.fallback=''; }
 function webglOK(){ try{ const c=document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2')||c.getContext('webgl'))); }catch(e){ return false; } }
@@ -480,8 +560,30 @@ function selectPart(code, orient){
   const det=document.getElementById('detail'); if(det){ det.innerHTML=detailHTML(r, sel); bind(det); }
   if(orient) orientTo(code);
 }
-function wireSvg(root){ root.querySelectorAll('svg [data-part]').forEach(n=>{ const go_=()=>selectPart(n.dataset.part,false);
+function wireSvg(root){ root.querySelectorAll('#p2d svg [data-part], #side-wrap svg [data-part]').forEach(n=>{ const go_=()=>selectPart(n.dataset.part,false);
   n.addEventListener('click', go_); n.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go_(); } }); }); }
+function compareHTML(r){
+  const ph=r.photos||[]; if(!ph.length) return `<div class="empty">Aucune photo jointe à ce dossier : rien à comparer.</div>`;
+  if(!S.photo || !ph.some(x=>x.file===S.photo)) S.photo=(ph.find(x=>{ const e=r.evidences.find(v=>v.id===x.evidence_id); return e&&e.attributes.severity&&e.attributes.severity!=='none'; })||ph[0]).file;
+  const p=ph.find(x=>x.file===S.photo), e=r.evidences.find(v=>v.id===p.evidence_id);
+  const tabs=`<div class="row" role="tablist" aria-label="Photos du dossier" style="margin-bottom:12px">${ph.map(x=>`<button class="pill ${x.file===S.photo?'on':''}" role="tab" aria-selected="${x.file===S.photo}" data-cmp="${esc(x.file)}">${esc(x.file)}</button>`).join('')}</div>`;
+  const orig = p.svg_b64 ? `<img src="data:image/svg+xml;base64,${p.svg_b64}" alt="Photo originale ${esc(p.file)}">`
+    : `<div class="empty">Photo originale non disponible dans ce portail (${esc(p.reason||'format non affichable')}).</div>`;
+  let ann='', facts='';
+  if(!e){ ann=`<div class="empty">Aucune preuve de l'agent image pour cette photo.</div>`; }
+  else if(e.kind==='image_quality'){ ann=`<div class="empty" style="border-color:var(--red)"><span class="badge b-red">${esc(e.attributes.quality)}</span><br>L'agent image a jugé cette photo inexploitable : aucune zone n'est annotée.</div>`;
+    facts=`${esc((e.attributes.reasons||[]).join(' ; '))}`; }
+  else { const A=e.attributes, view=A.view, side=A.side||'left', dmg=A.severity&&A.severity!=='none';
+    const covered = dmg ? new Set([A.zone]) : new Set(Object.keys(HOT).filter(c=>c===A.zone || (COARSE[A.zone]||[]).includes(c)));
+    let svg = view==='side' ? SIDE.replace(/\{F\}/g, side) : TOP;
+    if(view==='side' && side==='right') svg=svg.replace('<g id="side-g">','<g id="side-g" transform="translate(640,0) scale(-1,1)">');
+    svg = svg.replace(/data-part="([a-z_]+)" class="pz"/g, (m0,c)=> covered.has(c) ? `data-part="${c}" class="pz ${dmg?'endommage sev-'+A.severity:'intact'}"` : `data-part="${c}" class="pz non_observe"`);
+    ann = `<div aria-label="Lecture de l'agent image sur le schéma">${svg}</div>`;
+    facts = `vue ${esc(view)}${A.side?' · flanc '+esc(A.side==='left'?'gauche':'droit'):''} · zone ${esc(A.zone_label||A.zone||'—')} · ${dmg?'gravité '+esc(A.severity)+' · surface '+pct(A.damage_area_ratio):'aucun dommage affirmé sur la vue'} · confiance ${fx(e.confidence)}`; }
+  return `${tabs}<div class="cmp"><figure>${orig}<figcaption>Photo originale · ${esc(p.file)}</figcaption></figure>
+    <figure>${ann}<figcaption>Lecture de l'agent image · ${facts} ${e?citeBtn(e.id,r):''}</figcaption></figure></div>
+    <p class="notice">L'agent image renvoie une pièce, une gravité et une surface, pas de boîte englobante : l'annotation est donc tracée au niveau de la pièce, sur le schéma de la même vue. Les pièces sur lesquelles l'agent n'affirme rien restent grisées.</p>`;
+}
 function viewDamage(){
   const r=cur(), d=r.decision, f=r.facts, P=r.parts;
   if(!S.part || !P.some(p=>p.code===S.part)){ const pick=P.find(p=>p.state==='endommage')||P.find(p=>p.state==='contradiction')||P.find(p=>p.state==='devis_seul')||P[0]; S.part=pick.code;
@@ -515,14 +617,15 @@ function viewDamage(){
           <button class="pill ${S.flank==='left'?'on':''}" data-flank="left">Flanc gauche</button><button class="pill ${S.flank==='right'?'on':''}" data-flank="right">Flanc droit</button></div>
         <div id="side-wrap">${sideSvg()}</div><div class="kicker" style="margin:14px 0 6px">Vue de dessus</div>${TOP}${legend}
         <p class="notice">Schéma 2D. L'état de chaque pièce est dérivé de l'EvidenceStore : zone détectée par l'agent image, zones citées au devis, contradictions de l'auditeur. Cliquer une pièce.</p></div></div>
-     <div class="card detail" id="detail">${detailHTML(r, sel)}</div></div>
+     <div class="card detail" id="detail">${detailHTML(r, sel)}</div>
+     <div class="card" style="margin-top:20px"><h3>Photo originale et zones annotées par l'agent</h3><div id="cmp-wrap">${compareHTML(r)}</div></div></div>
    <div><div class="card tight" style="margin-bottom:16px"><div class="kicker" style="margin-bottom:10px">Décision de l'arbitre</div>
       <div class="row"><span class="stamp" style="color:${stampFor(d)[1]}">${stampFor(d)[0]}</span></div>
       <p style="font-size:13px;color:var(--ink2)">${d.eligible_amount_eur!=null? eur(f.estimate_eur)+' de devis − '+eur(f.deductible_eur)+' de franchise = <b class="lime">'+eur(d.eligible_amount_eur)+'</b> éligibles' : esc(d.route.replace('_',' '))}</p>
       <div>${d.citations.filter(c=>/^C-/.test(c)).map(c=>citeBtn(c,r)).join(' ')} <span class="mono muted" style="font-size:11.5px">confiance ${fx(d.confidence)}</span></div></div>
     <div class="card tight" style="margin-bottom:16px"><div class="kicker" style="margin-bottom:10px">Photos (${imgs.length})</div>
       ${imgs.length? imgs.map(e=>{ const q=e.kind==='image_quality'; const z=e.attributes.zone; const sev=e.attributes.severity;
-        return `<div class="photo" data-ev="${esc(e.id)}" ${z?`data-photo="${esc(z)}"`:''}><span class="th" style="background:${q?'repeating-linear-gradient(45deg,#1C1F27,#1C1F27 4px,#2A2F3A 4px,#2A2F3A 8px)':sev&&sev!=='none'?'rgba(255,106,43,.35)':'#1C1F27'}"></span>
+        return `<div class="photo" data-ev="${esc(e.id)}" data-file="${esc(e.source_ref.split('#')[0])}" ${z?`data-photo="${esc(z)}"`:''} aria-label="Photo ${esc(e.source_ref.split('#')[0])}"><span class="th" style="background:${q?'repeating-linear-gradient(45deg,#1C1F27,#1C1F27 4px,#2A2F3A 4px,#2A2F3A 8px)':sev&&sev!=='none'?'rgba(255,106,43,.35)':'#1C1F27'}"></span>
           <div style="min-width:0"><div class="mono" style="font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.source_ref.split('#')[0])}</div>
           <div style="font-size:12px" class="muted">${q? '<span class="badge b-red">'+esc(e.attributes.quality)+'</span>' : esc(e.attributes.view||'')+' · '+(sev==='none'?'aucun dommage':'<span class="orange">'+esc(sev)+'</span>')}</div></div></div>`; }).join('')
         : '<p class="muted" style="font-size:12.5px">Aucune photo jointe.</p>'}</div>
@@ -538,6 +641,12 @@ function wireDamage(m){
   m.querySelectorAll('.part[data-part]').forEach(n=>{ const go_=()=>selectPart(n.dataset.part,true);
     n.addEventListener('click', go_); n.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go_(); } }); });
   m.querySelectorAll('[data-photo]').forEach(n=>n.addEventListener('click',()=>selectPart(n.dataset.photo,true)));
+  const wireCmp=()=>{ document.querySelectorAll('[data-cmp]').forEach(b=>b.onclick=()=>{ S.photo=b.dataset.cmp; const w=document.getElementById('cmp-wrap'); w.innerHTML=compareHTML(cur()); bind(w); wireCmp();
+      const t=document.querySelector(`[data-cmp="${CSS.escape(S.photo)}"]`); if(t) t.focus(); }); };
+  wireCmp();
+  m.querySelectorAll('.photo[data-file]').forEach(n=>{ n.setAttribute('tabindex','0'); n.setAttribute('role','button');
+    const show=()=>{ S.photo=n.dataset.file; const w=document.getElementById('cmp-wrap'); w.innerHTML=compareHTML(cur()); bind(w); wireCmp(); };
+    n.addEventListener('click',show); n.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); n.click(); } }); });
   m.querySelectorAll('[data-flank]').forEach(b=>b.onclick=()=>{ S.flank=b.dataset.flank; const w=document.getElementById('side-wrap'); w.innerHTML=sideSvg(); wireSvg(w); paintParts();
     m.querySelectorAll('[data-flank]').forEach(x=>x.classList.toggle('on', x.dataset.flank===S.flank)); });
   m.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{ if(b.dataset.mode==='3d' && R3.status==='failed') return; S.mode=b.dataset.mode; applyMode(); });
@@ -573,7 +682,7 @@ function viewEval(){
 const SIDE = document.getElementById('side-tpl').innerHTML, TOP = document.getElementById('top-tpl').innerHTML;
 function paintParts(){
   const r=cur(); const by=Object.fromEntries(r.parts.map(p=>[p.code,p]));
-  document.querySelectorAll('svg .pz').forEach(n=>{ const p=by[n.dataset.part]; const st=p?p.state:'non_observe';
+  document.querySelectorAll('#p2d svg .pz').forEach(n=>{ const p=by[n.dataset.part]; const st=p?p.state:'non_observe';
     n.setAttribute('class', `pz ${st}${p&&p.severity?' sev-'+p.severity:''}${S.part===n.dataset.part?' sel':''}`);
     n.setAttribute('tabindex','0'); n.setAttribute('role','button'); n.setAttribute('aria-label', (p?p.label:n.dataset.part)+' : '+STATE[st]);
     if(!n.querySelector('title')){ const t=document.createElementNS('http://www.w3.org/2000/svg','title'); t.textContent=(p?p.label:n.dataset.part)+' · '+STATE[st]; n.appendChild(t); } });
@@ -583,10 +692,13 @@ function render(){
   m.innerHTML = S.view==='home'? viewHome() : S.view==='claim'? viewClaim() : S.view==='damage'? viewDamage() : viewEval();
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on', b.dataset.view===S.view));
   bind(m);
-  m.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>{S.route=b.dataset.route; render();});
-  m.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{S.group=b.dataset.group; render();});
+  m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ S[b.dataset.f]=b.dataset.v; render(); const n=document.querySelector(`[data-f="${b.dataset.f}"][data-v="${CSS.escape(b.dataset.v)}"]`); if(n) n.focus(); });
+  const so=m.querySelector('#sort'); if(so) so.onchange=e=>{ S.sort=e.target.value; render(); document.getElementById('sort').focus(); };
+  const rf=m.querySelector('#reset-f'); if(rf) rf.onclick=()=>{ Object.assign(S,{route:'all',group:'all',dec:'all',risk:'all',q:''}); render(); };
   const q=m.querySelector('#q'); if(q){ q.oninput=e=>{ S.q=e.target.value.toLowerCase(); const pos=e.target.selectionStart; render(); const n=document.getElementById('q'); n.focus(); n.setSelectionRange(pos,pos); }; }
-  m.querySelectorAll('.gnode[data-ids], .sig[data-ids]').forEach(n=>n.onclick=()=>highlight(n.dataset.ids.split(' ').filter(Boolean)));
+  m.querySelectorAll('.gnode[data-ids], .sig[data-ids], .tl [data-ids]').forEach(n=>{ n.onclick=()=>highlight(n.dataset.ids.split(' ').filter(Boolean));
+    if(n.tagName!=='BUTTON'){ n.setAttribute('tabindex','0'); n.setAttribute('role','button');
+      n.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); n.onclick(); } }; } });
   if(S.view==='damage') wireDamage(m);
 }
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.view));
@@ -600,9 +712,31 @@ LOGO = """<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><re
 <path d="M7 12.5 L11.2 17 L19 8.5" fill="none" stroke="#0A0C05" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>"""
 
 
+FONTS = [("Unbounded", "unbounded-latin-wght-normal.woff2"), ("Inter", "inter-latin-wght-normal.woff2"),
+         ("JetBrains Mono", "jetbrains-mono-latin-wght-normal.woff2")]
+
+
+def font_faces() -> str:
+    """@font-face rules embedding the vendored OFL fonts (results/portal/vendor/fonts) as data URIs.
+
+    Embedding avoids any font request from file:// pages; the .woff2 files and their licences stay vendored."""
+    import base64
+    from pathlib import Path
+    base = Path(__file__).resolve().parents[1] / "results" / "portal" / "vendor" / "fonts"
+    rules = []
+    for family, fname in FONTS:
+        f = base / fname
+        if f.exists():
+            b64 = base64.b64encode(f.read_bytes()).decode("ascii")
+            rules.append(f"@font-face{{font-family:'{family}';font-style:normal;font-weight:100 900;font-display:swap;"
+                         f"src:url(data:font/woff2;base64,{b64}) format('woff2')}}")
+    return "\n".join(rules)
+
+
 def page(data_json: str) -> str:
     return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VeriClaim - portail de revue</title><style>{CSS}</style></head><body>
+<title>VeriClaim - portail de revue</title><style>{font_faces()}
+{CSS}</style></head><body>
 <header class="top"><a class="brand" data-view="home" href="#home">{LOGO}<b>VERICLAIM</b><span>/ softmax</span></a>
 <nav class="nav" aria-label="vues"><button data-view="home">Centre de commande</button><button data-view="claim">Dossier</button>
 <button data-view="damage">Dommages</button><button data-view="eval">Évaluation</button></nav>
