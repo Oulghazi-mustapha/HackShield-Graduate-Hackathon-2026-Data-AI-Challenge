@@ -213,6 +213,16 @@ def run_payload(run: RunResult, expected: dict | None = None, group: str = "", c
     }
 
 
+def _deposit_data(ds: Path) -> dict:
+    """Material for the deposit screen: provided test cases, policy register, attachment files (no secret, all synthetic)."""
+    from .intake import SUPPORTED_EXT
+    files = [{"path": f"../sample-claim/{f.name}", "kind": SUPPORTED_EXT[f.suffix.lower()], "name": f.name}
+             for f in sorted((ROOT / "data" / "sample-claim").iterdir())
+             if f.suffix.lower() in SUPPORTED_EXT and f.name != "claim.json"]
+    return {"cases": json.loads((ds / "claims.json").read_text(encoding="utf-8")),
+            "policies": json.loads((ds / "policies.json").read_text(encoding="utf-8")), "files": files}
+
+
 def _fingerprint(store) -> str:
     from .audit import fingerprint
     return fingerprint(store)
@@ -285,7 +295,7 @@ def collect(include_generated: bool = True) -> tuple[list[dict], dict]:
             runs.append(run_payload(r, {"decision": lab["decision"], "route": lab["route"], "scenario": lab["scenario"],
                                         "fraud": lab["fraud"], "citations": lab["required_citations"]}, "Test généré", ci,
                                     claim=gclaim))
-    meta = {"thresholds": orch.thresholds, "n": len(runs), "metrics": _metrics_summary()}
+    meta = {"thresholds": orch.thresholds, "n": len(runs), "metrics": _metrics_summary(), "deposit": _deposit_data(ds)}
     return runs, meta
 
 

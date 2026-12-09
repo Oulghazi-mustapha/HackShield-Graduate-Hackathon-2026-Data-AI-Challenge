@@ -48,6 +48,53 @@
         }
       }
     },
+    "/files": {
+      "get": {
+        "summary": "Files",
+        "description": "Attachment files available to the server, with the relative path to use in POST /claims.",
+        "operationId": "files_files_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response Files Files Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/policies": {
+      "get": {
+        "summary": "Policies",
+        "operationId": "policies_policies_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response Policies Policies Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/cases/{claim_id}": {
       "post": {
         "summary": "Run Case",

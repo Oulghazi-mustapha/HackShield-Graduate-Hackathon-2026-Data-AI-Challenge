@@ -57,6 +57,8 @@ TECH_ADDITIONS: list[list[str]] = [
      "le dossier de décision (decision_record.json), hors EvidenceStore ; test de rejouabilité", "oui"],
     ["export du dossier", "JSON téléchargeable depuis le portail ; PDF d'une page par dossier archivé (reportlab, "
      "vericlaim/export.py), généré depuis results/runs sans recalcul", "oui"],
+    ["écran de dépôt", "onglet Dépôt du portail : formulaire client de POST /claims (fetch sur clic uniquement), CORS limité à "
+     "l'origine locale ; routes GET /files et /policies ; empreinte d'audit renvoyée par l'API", "oui"],
 ]
 MODIF_ADDITIONS: list[str] = [
     "portail : gravités affichées en français (léger, modéré, important, aucun ; valeurs internes inchangées) ; "
@@ -76,6 +78,10 @@ MODIF_ADDITIONS: list[str] = [
     "d'une page distinct de ce rapport (identifiant, police, dates, décision, routage, montant éligible, score et signaux, "
     "preuves et clauses citées, empreinte d'audit, horodatage, mention « prototype sur données synthétiques »), généré depuis "
     "results/runs sans recalcul (results/exports/).",
+    "Écran de dépôt connecté à l'API : formulaire, chargement d'un cas de test, contrôles avant envoi, réponse réelle de "
+    "POST /claims affichée dans le portail ; l'API n'est appelée que sur clic ; pas de persistance ni de téléversement "
+    "(pièces choisies parmi celles du serveur, GET /files) ; CORS limité à la page locale ; vérifié de bout en bout depuis "
+    "file:// contre l'API démarrée sur 127.0.0.1.",
 ]
 
 
@@ -642,8 +648,9 @@ def build():
                "la trace. Codes : 200 pour tout dossier traité, y compris invalide (état invalid_input et revue humaine, jamais "
                "une exception) ; 400 si une pièce pointe hors du dossier data/ ; 422 si le corps n'est pas un objet JSON ; 404 "
                "pour un cas inconnu. Le schéma OpenAPI est généré par FastAPI (docs/openapi.json), et la commande curl est "
-               "documentée dans docs/INTEGRATION.md. Manquent pour la production : transport sécurisé des pièces, "
-               "authentification, persistance et contrat versionné."))
+               "documentée dans docs/INTEGRATION.md. L'onglet Dépôt du portail est un client de cette API (appel sur clic "
+               "uniquement, CORS limité à la page locale, aucune persistance). Manquent pour la production : transport "
+               "sécurisé des pièces, authentification, persistance et contrat versionné."))
     s.append(p("Améliorations futures et perspectives produit", H2))
     s.append(p("Un cahier des charges produit, rédigé pendant le hackathon, décrit une application plus large que les 8 exigences "
                "de l'email AXA : import et persistance des dossiers, actions de revue journalisées, API étendue, front applicatif. "

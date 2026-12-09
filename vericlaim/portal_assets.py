@@ -201,6 +201,17 @@ select,#q{background:var(--s1);border:1px solid var(--line2);border-radius:99px;
 .cmp .pz{cursor:default}
 .audit{display:flex;flex-direction:column;gap:4px;margin:14px 0 0;padding:10px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--s1)}
 .audit code{font-size:12px;color:var(--lime);overflow-wrap:anywhere}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form label{min-width:0;display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-family:var(--mono);letter-spacing:.04em}
+.form input,.form select,.form textarea{width:100%;min-width:0;box-sizing:border-box;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:9px 11px;color:var(--ink);font:14px var(--body)}
+.form .wide{grid-column:1/-1}.form fieldset{border:1px solid var(--line2);border-radius:10px;padding:8px 12px}
+.form legend{font-size:12px;color:var(--muted);font-family:var(--mono)}.form .chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-family:var(--body);font-size:13px;margin:4px 0}
+.checks{list-style:none;padding:0;margin:0}.checks li{margin:6px 0;font-size:13px}
+.scrollx{overflow-x:auto;max-width:100%}
+.form .chk input{width:auto;flex:none;accent-color:var(--lime)}
+#f-api{flex:1 1 200px;min-width:0;max-width:340px;background:var(--s1);border:1px solid var(--line2);border-radius:99px;padding:8px 14px;color:var(--ink);font:13px var(--mono)}
+.btn[disabled]{opacity:.5;cursor:wait}
+@media (max-width:700px){.form{grid-template-columns:1fr}}
 .grid>*,.dmg>*,.chips>*,.graph>*,.tiles>*,.cards>*{min-width:0}
 .cite{overflow-wrap:anywhere}.paper,.attrs,.evtext,td{overflow-wrap:anywhere}
 @media (max-width:1100px){.dmg{grid-template-columns:1fr}.graph{grid-template-columns:1fr 1fr}.g-hero,.g2,.detail{grid-template-columns:1fr}
@@ -675,6 +686,106 @@ function wireDamage(m){
   if(R3.status==='failed'){ S.mode='2d'; S.fallback=R3.reason; }
   applyMode();
 }
+/* ---------- deposit screen: real call to the local FastAPI, no persistence ---------- */
+const DEP = DATA.meta.deposit || {cases:[], policies:[], files:[]};
+const D = {api:'http://127.0.0.1:8000', status:'idle', health:null, err:'', busy:false, result:null, resErr:'', form:null};
+function blankForm(){ return {claim_id:'DEPOT-'+new Date().toISOString().slice(0,19).replace(/[-:T]/g,''), policy_id:(DEP.policies[0]||{}).policy_id||'',
+  date:'', type:'collision', description:'', amount:'', declared_at:'', attachments:[]}; }
+function fromCase(c){ return {claim_id:c.claim_id+'-DEPOT', policy_id:c.policy_id||'', date:(c.incident||{}).date||'', type:(c.incident||{}).type||'collision',
+  description:(c.incident||{}).description||'', amount:c.estimated_amount_eur??'', declared_at:c.declared_at||'',
+  attachments:(c.attachments||[]).map(a=>typeof a==='string'?a:a.path)}; }
+function payload(f){ const p={claim_id:f.claim_id||undefined, policy_id:f.policy_id||undefined,
+  incident:{date:f.date||undefined, type:f.type||undefined, description:f.description||undefined}, attachments:f.attachments};
+  if(f.amount!=='' && f.amount!=null) p.estimated_amount_eur=Number(f.amount); if(f.declared_at) p.declared_at=f.declared_at; return p; }
+function preflight(f){ const hasImg=f.attachments.some(a=>/\.(svg|png|jpe?g)$/i.test(a)), hasDoc=f.attachments.some(a=>/\.(txt|pdf)$/i.test(a));
+  return [[!!f.claim_id,'identifiant du dossier renseigné','sans identifiant, le serveur renverra invalid_input'],
+    [/^\d{4}-\d{2}-\d{2}$/.test(f.date),'date du sinistre valide','date absente : le pipeline demandera une revue humaine'],
+    [!!f.policy_id,'police sélectionnée','sans police, revue humaine'],
+    [hasImg,'au moins une photo','sans photo exploitable : C-03, revue humaine'],
+    [hasDoc,'un devis joint','sans devis : montant non chiffrable, C-03, risque inconnu']]; }
+async function apiGet(path){ const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),4000);
+  try{ const r=await fetch(D.api+path,{signal:ctl.signal}); if(!r.ok) throw new Error('HTTP '+r.status); return await r.json(); } finally{ clearTimeout(t); } }
+async function checkApi(){ D.status='checking'; D.err=''; renderDeposit();
+  try{ D.health=await apiGet('/health'); D.status='ok'; }
+  catch(e){ D.status='down'; D.err=e.name==='AbortError'?'délai dépassé':String(e.message||e); }
+  renderDeposit(); }
+async function submitClaim(){ readForm(); D.busy=true; D.resErr=''; D.result=null; renderDeposit();
+  const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),30000);
+  try{ const r=await fetch(D.api+'/claims',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload(D.form)),signal:ctl.signal});
+    const body=await r.json().catch(()=>null);
+    if(!r.ok){ D.resErr='HTTP '+r.status+' : '+(body&&body.detail?(typeof body.detail==='string'?body.detail:JSON.stringify(body.detail)):'réponse invalide'); }
+    else { D.result=body; D.status='ok'; } }
+  catch(e){ D.status='down'; D.resErr='API non joignable ('+(e.name==='AbortError'?'délai dépassé':String(e.message||e))+'). Démarrez-la : uvicorn vericlaim.api:app --host 127.0.0.1 --port 8000'; }
+  finally{ clearTimeout(t); D.busy=false; renderDeposit(); } }
+function readForm(){ const g=id=>{ const n=document.getElementById(id); return n?n.value.trim():''; };
+  if(!document.getElementById('f-claim')) return;
+  D.form={claim_id:g('f-claim'), policy_id:g('f-policy'), date:g('f-date'), type:g('f-type'), description:g('f-desc'), amount:g('f-amount'),
+    declared_at:g('f-declared'), attachments:[...document.querySelectorAll('[data-att]:checked')].map(n=>n.dataset.att)}; }
+function resultHTML(){
+  if(D.busy) return `<div class="empty" aria-live="polite">Analyse en cours par l'API…</div>`;
+  if(D.resErr) return `<div class="empty" role="alert" style="border-color:var(--red);color:var(--ink2)"><span class="badge b-red">erreur</span> ${esc(D.resErr)}</div>`;
+  if(!D.result) return `<div class="empty">Aucun résultat : remplissez le formulaire puis « Lancer l'analyse ». Le portail n'appelle l'API qu'à ce moment-là.</div>`;
+  const res=D.result, d=res.decision, store=res.evidence_store, run={evidences:store.evidences.map(e=>({id:e.evidence_id}))};
+  const [st,col]=stampFor(d);
+  return `<div class="row" style="align-items:flex-start"><div><div class="kicker">Réponse de l'API · ${esc(d.claim_id)}</div>
+      <div class="row" style="margin:8px 0">${decBadge(d)}<span class="badge" style="color:${ROUTE[d.route][2]};border-color:currentColor">${esc(ROUTE[d.route][0])}</span>
+        <span class="badge">risque ${esc(RISK_L[d.fraud_risk]||d.fraud_risk)}</span>${res.error_states.map(x=>`<span class="badge b-violet">${esc(x)}</span>`).join('')}</div></div>
+      <span class="sp"></span><span class="stamp" style="color:${col}">${st}</span></div>
+    <div class="mgrid" style="margin:10px 0"><div class="mbox"><div class="l">montant éligible</div><div class="v">${d.eligible_amount_eur==null?'—':eur(d.eligible_amount_eur)}</div></div>
+      <div class="mbox"><div class="l">score fraude</div><div class="v">${d.fraud_score==null?'—':fx(d.fraud_score)}</div></div>
+      <div class="mbox"><div class="l">confiance</div><div class="v">${fx(d.confidence)}</div></div>
+      <div class="mbox"><div class="l">latence</div><div class="v">${fx(res.latency_ms,1)} ms</div></div></div>
+    <p style="font-size:14px">${linkify(d.explanation, run)}</p><div>${d.citations.map(c=>citeBtn(c,run)).join(' ')}</div>
+    ${res.audit?`<div class="audit"><span class="kicker">Empreinte d'audit · SHA-256 de l'EvidenceStore canonique</span><code class="mono">${esc(res.audit.evidence_store_sha256)}</code></div>`:''}
+    <div class="scrollx"><table style="margin-top:14px"><thead><tr><th>evidence_id</th><th>source</th><th>affirmation</th><th>conf.</th></tr></thead><tbody>
+      ${store.evidences.map(e=>`<tr data-ev="${esc(e.evidence_id)}"><td class="mono"><span class="lime">${esc(e.evidence_id)}</span></td><td><span class="badge">${esc(e.source_type)}</span></td><td>${esc(e.claim)}</td><td class="mono">${fx(e.confidence)}</td></tr>`).join('')}</tbody></table></div>
+    <details style="margin-top:12px"><summary>Trace · ${res.trace.length} étapes</summary><div class="scrollx"><table><tbody>${res.trace.map(t=>`<tr><td class="mono">${esc(t.step)}</td><td>${esc(t.status)}</td><td>${t.state?'<span class="badge b-orange">'+esc(t.state)+'</span>':''}</td><td style="font-size:12px">${esc(t.detail)}</td></tr>`).join('')}</tbody></table></div></details>
+    <div class="row" style="margin-top:12px"><button class="btn" id="dep-dl">Télécharger la réponse (JSON)</button>
+      <span class="muted" style="font-size:12px">Résultat non enregistré : le prototype n'a pas de persistance.</span></div>`;
+}
+function viewDeposit(){
+  if(!D.form) D.form=blankForm(); const f=D.form;
+  const stat = D.status==='ok' ? `<span class="badge b-lime">API connectée</span> <span class="muted" style="font-size:12px">${D.health?'seuils t_low '+esc(D.health.thresholds.t_low)+' · t_review '+esc(D.health.thresholds.t_review)+' · backend '+esc(D.health.fraud_backend):''}</span>`
+    : D.status==='checking' ? `<span class="badge">vérification…</span>`
+    : D.status==='down' ? `<span class="badge b-red">API non joignable</span> <span class="muted" style="font-size:12px">${esc(D.err)} — démarrez-la : <code class="mono">uvicorn vericlaim.api:app --host 127.0.0.1 --port 8000</code></span>`
+    : `<span class="badge">API non vérifiée</span> <span class="muted" style="font-size:12px">aucun appel tant que vous ne cliquez pas</span>`;
+  const checks=preflight(f);
+  return `<div class="kicker">Dépôt · connecté à l'API locale · aucune persistance</div>
+  <div class="h-xl" style="font-size:clamp(28px,3.6vw,46px)">Déposer un dossier</div>
+  <div class="card" style="margin-bottom:18px"><div class="row"><label class="sr" for="f-api">Adresse de l'API</label><input id="f-api" value="${esc(D.api)}" style="min-width:240px">
+    <button class="btn" id="dep-check">Vérifier l'API</button><span class="sp"></span>${stat}</div></div>
+  <div class="grid g2" style="align-items:start"><div class="card"><h3>Dossier</h3>
+    <div class="row" style="margin-bottom:12px"><label class="sr" for="f-case">Charger un cas de test</label><select id="f-case"><option value="">Charger un cas de test…</option>${DEP.cases.map(c=>`<option value="${esc(c.claim_id)}">${esc(c.claim_id)} · ${esc((c.incident||{}).type||'')}</option>`).join('')}</select>
+      <button class="pill" id="dep-reset">Vider</button></div>
+    <div class="form">
+      <label>Identifiant du dossier<input id="f-claim" value="${esc(f.claim_id)}"></label>
+      <label>Police<select id="f-policy"><option value="">— aucune —</option>${DEP.policies.map(p=>`<option value="${esc(p.policy_id)}" ${p.policy_id===f.policy_id?'selected':''}>${esc(p.policy_id)} · ${esc(p.product)} · ${esc((p.coverage||[]).join(', '))}</option>`).join('')}</select></label>
+      <label>Date du sinistre<input id="f-date" type="date" value="${esc(f.date)}"></label>
+      <label>Événement<select id="f-type">${['collision','mechanical_failure','theft','glass'].map(t=>`<option ${t===f.type?'selected':''}>${t}</option>`).join('')}</select></label>
+      <label>Montant déclaré (EUR)<input id="f-amount" type="number" min="0" step="10" value="${esc(f.amount)}"></label>
+      <label>Date de déclaration<input id="f-declared" type="date" value="${esc(f.declared_at)}"></label>
+      <label class="wide">Description<textarea id="f-desc" rows="2">${esc(f.description)}</textarea></label>
+      <fieldset class="wide"><legend>Pièces (fichiers disponibles côté serveur)</legend>${DEP.files.map(x=>`<label class="chk"><input type="checkbox" data-att="${esc(x.path)}" ${f.attachments.includes(x.path)?'checked':''}> ${esc(x.name)} <span class="badge">${esc(x.kind)}</span></label>`).join('')}</fieldset>
+    </div>
+    <h3 style="margin-top:16px">Contrôles avant envoi</h3>
+    <ul class="checks">${checks.map(([ok,l,why])=>`<li><span class="badge ${ok?'b-lime':'b-violet'}">${ok?'OK':'!!'}</span> ${esc(l)}${ok?'':` <span class="muted">— ${esc(why)}</span>`}</li>`).join('')}</ul>
+    <p class="notice">Les contrôles sont indicatifs : un dossier incomplet est quand même envoyé, et le pipeline le traite comme un état (revue humaine), jamais comme une erreur.</p>
+    <div class="row" style="margin-top:12px"><button class="btn primary" id="dep-send" ${D.busy?'disabled':''}>Lancer l'analyse →</button></div></div>
+   <div class="card" aria-live="polite"><h3>Résultat</h3><div id="dep-result">${resultHTML()}</div></div></div>`;
+}
+function renderDeposit(){ if(S.view!=='deposit') return; readForm(); render(); }
+function wireDeposit(m){
+  const api=m.querySelector('#f-api'); if(api) api.onchange=e=>{ D.api=e.target.value.replace(/\/+$/,''); };
+  const ck=m.querySelector('#dep-check'); if(ck) ck.onclick=checkApi;
+  const se=m.querySelector('#dep-send'); if(se) se.onclick=submitClaim;
+  const rs=m.querySelector('#dep-reset'); if(rs) rs.onclick=()=>{ D.form=blankForm(); D.result=null; D.resErr=''; render(); };
+  const cs=m.querySelector('#f-case'); if(cs) cs.onchange=e=>{ const c=DEP.cases.find(x=>x.claim_id===e.target.value); if(c){ D.form=fromCase(c); render(); } };
+  m.querySelectorAll('.form input, .form select, .form textarea').forEach(n=>n.addEventListener('change',()=>{ readForm(); const ul=m.querySelector('.checks');
+    if(ul) ul.innerHTML=preflight(D.form).map(([ok,l,why])=>`<li><span class="badge ${ok?'b-lime':'b-violet'}">${ok?'OK':'!!'}</span> ${esc(l)}${ok?'':` <span class="muted">— ${esc(why)}</span>`}</li>`).join(''); }));
+  const dl=m.querySelector('#dep-dl'); if(dl) dl.onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(D.result,null,2)],{type:'application/json'}));
+    a.download='reponse_api_'+D.result.decision.claim_id.replace(/[^A-Za-z0-9_-]+/g,'_')+'.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },0); };
+}
+function decBadge(d){ return `<span class="badge ${d.decision==='covered'?'b-lime':d.decision==='not_covered'?'':'b-violet'}">${esc(DEC_L[d.decision]||d.decision)}</span>`; }
 function viewEval(){
   if(!MET) return `<div class="kicker">Évaluation</div><div class="h-xl">Pas de résultats</div><p class="lead">Lancer <span class="mono">python eval/run_eval.py</span> puis régénérer le portail.</p>`;
   const ok=MET.official4.filter(c=>c.decision===c.exp_decision&&c.route===c.exp_route&&c.fraud_risk===c.exp_fraud_risk).length;
@@ -710,7 +821,7 @@ function paintParts(){
 }
 function render(){
   const m=document.getElementById('view');
-  m.innerHTML = S.view==='home'? viewHome() : S.view==='claim'? viewClaim() : S.view==='damage'? viewDamage() : viewEval();
+  m.innerHTML = S.view==='home'? viewHome() : S.view==='claim'? viewClaim() : S.view==='damage'? viewDamage() : S.view==='deposit'? viewDeposit() : viewEval();
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on', b.dataset.view===S.view));
   bind(m);
   m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ S[b.dataset.f]=b.dataset.v; render(); const n=document.querySelector(`[data-f="${b.dataset.f}"][data-v="${CSS.escape(b.dataset.v)}"]`); if(n) n.focus(); });
@@ -721,12 +832,13 @@ function render(){
     if(n.tagName!=='BUTTON'){ n.setAttribute('tabindex','0'); n.setAttribute('role','button');
       n.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); n.onclick(); } }; } });
   if(S.view==='damage') wireDamage(m);
+  if(S.view==='deposit') wireDeposit(m);
   const dl=m.querySelector('#dl-json'); if(dl) dl.onclick=()=>downloadDossier(cur());
 }
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.view));
 document.querySelector('.brand').onclick=e=>{ e.preventDefault(); go('home'); };
 (function init(){ const [v,id]=decodeURIComponent(location.hash.slice(1)).split('/'); const i=RUNS.findIndex(r=>r.claim_id===id);
-  if(i>=0) S.i=i; S.view=['home','claim','damage','eval'].includes(v)? v : 'home';
+  if(i>=0) S.i=i; S.view=['home','claim','damage','eval','deposit'].includes(v)? v : 'home';
   document.getElementById('nrev').textContent = RUNS.filter(r=>r.decision.route!=='automatic').length; render(); })();
 """
 
@@ -761,7 +873,7 @@ def page(data_json: str) -> str:
 {CSS}</style></head><body>
 <header class="top"><a class="brand" data-view="home" href="#home">{LOGO}<b>VERICLAIM</b><span>/ softmax</span></a>
 <nav class="nav" aria-label="vues"><button data-view="home">Centre de commande</button><button data-view="claim">Dossier</button>
-<button data-view="damage">Dommages</button><button data-view="eval">Évaluation</button></nav>
+<button data-view="damage">Dommages</button><button data-view="deposit">Dépôt</button><button data-view="eval">Évaluation</button></nav>
 <span class="live">HORS LIGNE · DÉTERMINISTE · <span id="nrev"></span>&nbsp;EN REVUE</span></header>
 <main id="view"></main>
 <template id="side-tpl">{SIDE_SVG}</template><template id="top-tpl">{TOP_SVG}</template>

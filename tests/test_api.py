@@ -33,3 +33,20 @@ def test_post_claim_invalid_input_and_path_confinement():
           "attachments": ["../sample-claim/damage-left-side.svg", "../sample-claim/repair-estimate.txt"]}
     d = client.post("/claims", json=ok).json()["decision"]
     assert (d["decision"], d["route"], d["eligible_amount_eur"]) == ("covered", "automatic", 1550.0)
+
+
+def test_cors_allows_only_the_local_portal():
+    ok = client.options("/claims", headers={"Origin": "null", "Access-Control-Request-Method": "POST",
+                                            "Access-Control-Request-Headers": "content-type"})
+    assert ok.status_code == 200 and ok.headers.get("access-control-allow-origin") == "null"
+    bad = client.options("/claims", headers={"Origin": "https://example.org", "Access-Control-Request-Method": "POST"})
+    assert bad.headers.get("access-control-allow-origin") is None
+
+
+def test_files_policies_and_audit_fingerprint():
+    from vericlaim.audit import fingerprint_contract
+    files = client.get("/files").json()
+    assert files and all(f["path"].startswith("../sample-claim/") for f in files)
+    assert {"POL-SYN-AUTO-001", "POL-SYN-AUTO-004"} <= {p["policy_id"] for p in client.get("/policies").json()}
+    r = client.post("/cases/CLM-SYN-001").json()
+    assert r["audit"]["evidence_store_sha256"] == fingerprint_contract(r["evidence_store"])

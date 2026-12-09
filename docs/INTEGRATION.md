@@ -38,6 +38,7 @@ uvicorn vericlaim.api:app --host 127.0.0.1 --port 8000
 | `decision` | `claim_id`, `decision` (`covered` / `not_covered` / `undetermined`), `route` (`automatic` / `human_review` / `fraud_review`), `fraud_score`, `fraud_risk`, `fraud_signals`, `eligible_amount_eur`, `citations` (ids `ev-*` + clauses `C-xx`), `confidence`, `needs_human_review`, `explanation`, `reasoning_steps`, `error_states`, `disclaimer` |
 | `evidence_store` | l'EvidenceStore au format du schéma amont `contracts/evidence-store.schema.json` |
 | `error_states` | états rencontrés pendant le run (`invalid_input`, `low_quality`, `extraction_failed`, `citation_invalid`, `needs_human_review`) |
+| `audit` | `evidence_store_sha256` : empreinte d'audit de l'EvidenceStore canonique (voir `vericlaim/audit.py`) |
 | `latency_ms` | durée du run |
 | `trace` | étapes du graphe : `step`, `status`, `state`, `detail` |
 
@@ -49,6 +50,21 @@ uvicorn vericlaim.api:app --host 127.0.0.1 --port 8000
 | **400** | une pièce jointe pointe hors du dossier `data/` (par exemple `../../../../Windows/win.ini`) | `{"detail": "attachment path outside the data folder: …"}` |
 | **422** | le corps n'est pas un objet JSON (JSON mal formé, tableau…) | erreur de validation FastAPI (`json_invalid`, `dict_type`) |
 | **404** | `POST /cases/{claim_id}` avec un cas inconnu | `{"detail": "unknown case …"}` |
+
+### Routes de lecture utiles à un client
+
+* `GET /files` : pièces lisibles par le serveur, avec le chemin à utiliser dans `attachments`.
+* `GET /policies` : polices du référentiel synthétique.
+* `GET /health` : état et seuils actifs.
+
+### Écran de dépôt du portail et CORS
+
+L'onglet **Dépôt** du portail (`results/portal/index.html`, ouvert par double-clic) est un client de cette API : formulaire,
+chargement d'un cas de test, contrôles avant envoi, puis `POST /claims` et affichage de la réponse (décision, citations
+cliquables, preuves, empreinte, trace). Le portail n'appelle l'API **que sur clic** (« Vérifier l'API », « Lancer
+l'analyse ») ; si elle ne répond pas, il affiche la commande de démarrage. CORS n'autorise que l'origine `null` (page
+ouverte en `file://`) et `http://127.0.0.1:8000` / `http://localhost:8000` ; l'API est prévue pour écouter sur
+`127.0.0.1` uniquement. Aucun résultat n'est enregistré (pas de persistance).
 
 ## 4. Comportement face à un dossier invalide
 

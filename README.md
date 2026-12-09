@@ -37,7 +37,7 @@ python -m vericlaim.portal        # portail de revue statique -> results/portal/
 ```
 
 **API HTTP optionnelle** (`vericlaim/api.py`) : FastAPI est installé par `requirements.txt` (ses 3 tests tournent) ; pour servir l'API, `pip install uvicorn` puis `uvicorn vericlaim.api:app`, et
-documentation interactive sur `http://127.0.0.1:8000/docs`. Routes : `GET /health`, `GET /cases`, `POST /cases/{claim_id}`,
+documentation interactive sur `http://127.0.0.1:8000/docs`. Routes : `GET /health`, `GET /cases`, `GET /files`, `GET /policies`, `POST /cases/{claim_id}`,
 `POST /claims` (dossier au format claims.json ; chemins de pièces confinés au dossier `data/`). C'est la même chaîne
 déterministe que la CLI.
 
@@ -61,6 +61,9 @@ et JetBrains Mono vendorisées sous licence OFL dans `results/portal/vendor/font
   (`vericlaim/portal.py:damage_parts`) : endommagée (affirmé par l'agent image), citée au devis seulement, contradiction de
   l'auditeur, **intacte uniquement si l'agent image l'affirme explicitement**, sinon non observée. L'absence de détection
   n'est jamais une preuve d'intégrité : c'est la même règle que « unknown n'est pas low » ;
+* **Dépôt** : formulaire connecté à l'API locale (`POST /claims`), avec chargement d'un cas de test, contrôles avant envoi
+  et réponse réelle affichée (décision, citations cliquables, preuves, empreinte d'audit, trace). L'API n'est appelée que
+  sur clic, il n'y a ni persistance ni téléversement de fichiers (les pièces se choisissent parmi celles du serveur) ;
 * **Évaluation** : chiffres lus dans `results/metrics.json`. Il montre
 les 4 cas fournis, le dossier de démo, une panne injectée (citation inventée rejetée) et le split test généré si
 `data/generated` existe.

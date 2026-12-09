@@ -9,7 +9,7 @@ décision, citations et score de fraude → cas dégradé**. Les trois moments f
 ```powershell
 cd HackShield-Graduate-Hackathon-2026-Data-AI-Challenge
 .venv\Scripts\activate
-python -m pytest                    # doit afficher "61 passed" ; garder le terminal ouvert
+python -m pytest                    # doit afficher "63 passed" ; garder le terminal ouvert
 python -m vericlaim.portal          # régénère results/portal/index.html
 start results\portal\index.html     # ouvrir le portail dans le navigateur, onglet prêt sur CLM-SYN-001
 start report\VeriClaim_Softmax_Rapport.pdf
@@ -48,8 +48,9 @@ curl -s -X POST http://127.0.0.1:8000/claims -H "Content-Type: application/json"
 
 À dire : « Le système de gestion des sinistres envoie le dossier, il reçoit la décision, l'EvidenceStore et la trace.
 Un dossier invalide revient en 200 avec l'état `invalid_input` et une revue humaine, jamais une exception. » Variante
-PowerShell et codes d'erreur : `docs/INTEGRATION.md`. Plan B : montrer `http://127.0.0.1:8000/docs`, ou le fichier
-`docs/openapi.json`.
+PowerShell et codes d'erreur : `docs/INTEGRATION.md`. Alternative visuelle : onglet **Dépôt** du portail, « Vérifier
+l'API », « Charger un cas de test » CLM-SYN-003, « Lancer l'analyse » (réponse réelle de l'API, rien n'est enregistré).
+Plan B : montrer `http://127.0.0.1:8000/docs`, le fichier `docs/openapi.json` ou `docs/demo_backup/portail_depot.png`.
 
 ## Les 3 moments forts
 
