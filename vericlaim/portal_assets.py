@@ -147,7 +147,8 @@ pre{white-space:pre-wrap;font-family:var(--mono);font-size:12px;margin:10px 0 0;
 .detail h2{font-family:var(--display);font-weight:800;font-size:26px;margin:4px 0 10px}
 .mbox{border:1px solid var(--line2);border-radius:10px;padding:10px 12px}
 .mbox .l{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
-.mbox .v{font-family:var(--display);font-weight:700;font-size:17px;overflow-wrap:anywhere;line-height:1.2}
+.mbox .v{font-family:var(--display);font-weight:700;font-size:16px;line-height:1.25;white-space:nowrap;overflow-wrap:normal;word-break:keep-all}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px}
 .cbar{height:5px;background:var(--s3);border-radius:3px;margin-top:6px;overflow:hidden}.cbar i{display:block;height:100%;background:var(--orange)}
 .evtext{font-size:12.5px;color:var(--ink3);border-left:2px solid var(--lime);padding:4px 10px;margin:6px 0}
 .photo{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--line2);border-radius:10px;margin-bottom:8px;cursor:pointer}
@@ -310,6 +311,8 @@ function gauge(score, evaluable){
     <div class="legend" style="justify-content:center;margin-top:0"><span><i style="background:#B9A6FF;border-radius:0;width:12px;height:3px"></i>t_low ${TH.t_low} : revue humaine</span><span><i style="background:#FF6A2B;border-radius:0;width:12px;height:3px"></i>t_review ${TH.t_review} : revue fraude</span></div>`;
 }
 /* ---------- views ---------- */
+const SEV_FR={none:'aucun', minor:'léger', moderate:'modéré', severe:'important'};
+const sevFr=v=>v==null?'—':(SEV_FR[v]||v);
 const DEC_L={covered:'Couvert', not_covered:'Non couvert', undetermined:'Indéterminé'};
 const RISK_L={low:'Faible', medium:'Moyen', high:'Élevé', unknown:'Inconnu'};
 const SORTS={origin:['Origine puis identifiant',(a,b)=>a[1]-b[1]], id:['Identifiant',(a,b)=>a[0].claim_id.localeCompare(b[0].claim_id)],
@@ -385,7 +388,7 @@ function graphHTML(r){
   clauses.forEach(c=>{ const cid=c.attributes.clause_id; if(d.citations.includes(cid)) edges.push(['cl:'+cid,'dec', cid==='C-04'?'#FF6A2B':'rgba(198,244,50,.7)']); });
   const decCls = d.route==='fraud_review'?'fraud': d.route==='human_review'?'human':'';
   return {edges, html:`<div class="graph" id="graph"><svg class="edges"></svg>
-   <div class="gcol"><h4>EvidenceStore · ${evs.length}</h4>${evs.map(e=>`<div class="gnode" data-node="ev:${esc(e.id)}" data-ev="${esc(e.id)}" data-ids="${esc(e.id)}"><div class="id">${esc(e.id)} · ${fx(e.confidence)}</div><div class="t">${esc(e.claim.slice(0,90))}</div></div>`).join('')}</div>
+   <div class="gcol"><h4>EvidenceStore · ${d.citations.filter(c=>c.startsWith('ev-')).length} preuves citées sur ${r.evidences.filter(e=>e.kind!=='clause').length}</h4>${evs.map(e=>`<div class="gnode" data-node="ev:${esc(e.id)}" data-ev="${esc(e.id)}" data-ids="${esc(e.id)}"><div class="id">${esc(e.id)} · ${fx(e.confidence)}</div><div class="t">${esc(e.claim.slice(0,90))}</div></div>`).join('')}</div>
    <div class="gcol"><h4>Cohérence</h4>${issues.length? issues.map((x,k)=>`<div class="gnode ${x.severity==='material'?'issue':''}" data-node="is:${k}"><div class="id">${x.severity==='material'?'contradiction':'remarque'} · ${esc(x.code)}</div><div class="t">${esc(x.message.slice(0,110))}</div></div>`).join('') : '<div class="muted" style="font-size:12.5px">Aucune incohérence.</div>'}</div>
    <div class="gcol"><h4>Contrat (RAG)</h4>${clauses.map(c=>{ const cid=c.attributes.clause_id; return `<div class="gnode clause ${d.citations.includes(cid)?'':'dim'}" data-node="cl:${esc(cid)}" data-ev="${esc(c.id)}"><div class="id">${esc(cid)}</div><div class="t">${esc(c.attributes.title)} · <span class="mono" style="font-size:11px">${esc(c.attributes.polarity)}</span>${d.citations.includes(cid)?'':' · non citée'}</div></div>`; }).join('')}</div>
    <div class="gcol"><h4>Arbitre</h4><div class="gnode dec ${decCls}" data-node="dec"><div class="mono" style="font-size:10.5px;letter-spacing:.1em">DÉCISION</div><b>${esc(d.decision)}</b><div class="t">${esc(d.route)}${d.eligible_amount_eur!=null?' · '+eur(d.eligible_amount_eur):''}</div></div></div>
@@ -544,7 +547,7 @@ function detailHTML(r, sel){
   return `<div><div class="kicker">Pièce sélectionnée · ${esc(sel.group)}</div><h2>${esc(sel.label)}</h2>
      <span class="stamp" style="color:${STCOL[sel.state]}">${STATE[sel.state]}</span>
      <p style="color:var(--ink2);font-size:14px;margin-top:16px">${esc(sel.note)}</p></div>
-    <div><div class="grid" style="grid-template-columns:1fr 1fr;gap:10px"><div class="mbox"><div class="l">Gravité</div><div class="v" style="color:${sel.state==='endommage'?'var(--orange)':'var(--ink)'}">${esc(sel.severity==null?'—':sel.severity==='none'?'aucune':sel.severity)}</div></div>
+    <div><div class="mgrid"><div class="mbox"><div class="l">Gravité</div><div class="v" style="color:${sel.state==='endommage'?'var(--orange)':'var(--ink)'}">${esc(sevFr(sel.severity))}</div></div>
       <div class="mbox"><div class="l">Confiance</div><div class="v">${fx(sel.confidence)}</div><div class="cbar"><i style="width:${(sel.confidence||0)*100}%"></i></div></div></div>
      <div class="mbox" style="margin-top:10px"><div class="l">Preuves citées</div>${sel.evidence_ids.length? sel.evidence_ids.map(id=>{ const e=r.evidences.find(x=>x.id===id); return `<div style="margin-top:6px">${citeBtn(id,r)}${e?`<div class="evtext" data-ev="${esc(id)}">${esc(e.claim)}</div>`:''}</div>`; }).join('') : '<div class="muted" style="font-size:12.5px;margin-top:6px">Aucune preuve ne porte sur cette pièce.</div>'}</div></div>`;
 }
@@ -579,7 +582,7 @@ function compareHTML(r){
     if(view==='side' && side==='right') svg=svg.replace('<g id="side-g">','<g id="side-g" transform="translate(640,0) scale(-1,1)">');
     svg = svg.replace(/data-part="([a-z_]+)" class="pz"/g, (m0,c)=> covered.has(c) ? `data-part="${c}" class="pz ${dmg?'endommage sev-'+A.severity:'intact'}"` : `data-part="${c}" class="pz non_observe"`);
     ann = `<div aria-label="Lecture de l'agent image sur le schéma">${svg}</div>`;
-    facts = `vue ${esc(view)}${A.side?' · flanc '+esc(A.side==='left'?'gauche':'droit'):''} · zone ${esc(A.zone_label||A.zone||'—')} · ${dmg?'gravité '+esc(A.severity)+' · surface '+pct(A.damage_area_ratio):'aucun dommage affirmé sur la vue'} · confiance ${fx(e.confidence)}`; }
+    facts = `vue ${esc(view)}${A.side?' · flanc '+esc(A.side==='left'?'gauche':'droit'):''} · zone ${esc(A.zone_label||A.zone||'—')} · ${dmg?'gravité '+esc(sevFr(A.severity))+' · surface '+pct(A.damage_area_ratio):'aucun dommage affirmé sur la vue'} · confiance ${fx(e.confidence)}`; }
   return `${tabs}<div class="cmp"><figure>${orig}<figcaption>Photo originale · ${esc(p.file)}</figcaption></figure>
     <figure>${ann}<figcaption>Lecture de l'agent image · ${facts} ${e?citeBtn(e.id,r):''}</figcaption></figure></div>
     <p class="notice">L'agent image renvoie une pièce, une gravité et une surface, pas de boîte englobante : l'annotation est donc tracée au niveau de la pièce, sur le schéma de la même vue. Les pièces sur lesquelles l'agent n'affirme rien restent grisées.</p>`;
@@ -627,7 +630,7 @@ function viewDamage(){
       ${imgs.length? imgs.map(e=>{ const q=e.kind==='image_quality'; const z=e.attributes.zone; const sev=e.attributes.severity;
         return `<div class="photo" data-ev="${esc(e.id)}" data-file="${esc(e.source_ref.split('#')[0])}" ${z?`data-photo="${esc(z)}"`:''} aria-label="Photo ${esc(e.source_ref.split('#')[0])}"><span class="th" style="background:${q?'repeating-linear-gradient(45deg,#1C1F27,#1C1F27 4px,#2A2F3A 4px,#2A2F3A 8px)':sev&&sev!=='none'?'rgba(255,106,43,.35)':'#1C1F27'}"></span>
           <div style="min-width:0"><div class="mono" style="font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.source_ref.split('#')[0])}</div>
-          <div style="font-size:12px" class="muted">${q? '<span class="badge b-red">'+esc(e.attributes.quality)+'</span>' : esc(e.attributes.view||'')+' · '+(sev==='none'?'aucun dommage':'<span class="orange">'+esc(sev)+'</span>')}</div></div></div>`; }).join('')
+          <div style="font-size:12px" class="muted">${q? '<span class="badge b-red">'+esc(e.attributes.quality)+'</span>' : esc(e.attributes.view||'')+' · '+(sev==='none'?'aucun dommage':'<span class="orange">'+esc(sevFr(sev))+'</span>')}</div></div></div>`; }).join('')
         : '<p class="muted" style="font-size:12.5px">Aucune photo jointe.</p>'}</div>
     <div class="card tight"><div class="kicker" style="margin-bottom:10px">Devis</div>
       ${est? `<div class="paper">DEVIS ${esc(f.estimate_ref||'')}${estDate?' · '+esc(f.estimate_date):''}<br>Zone : ${esc(f.estimate_zone||'—')}<br>Total TTC : ${issueIds.has(est.id)?'<mark>'+eur(f.estimate_eur)+'</mark>':eur(f.estimate_eur)}<br>Date : ${estDate&&issueIds.has(estDate.id)?'<mark>'+esc(f.estimate_date)+'</mark>':esc(f.estimate_date||'—')}</div>

@@ -72,6 +72,9 @@ COARSE_ZONES = {
 }
 
 
+SEV_FR = {"none": "aucun", "minor": "léger", "moderate": "modéré", "severe": "important"}  # display only
+
+
 def _affirms(ev, code: str) -> bool:
     z = ev.attributes.get("zone")
     return z == code or code in COARSE_ZONES.get(z, ())
@@ -109,13 +112,13 @@ def damage_parts(store) -> list[dict]:
                        evidence_ids=[e.evidence_id for e in dmg])
             if code in est_zones:
                 row["evidence_ids"].append(est.evidence_id)
-                row["note"] = (f"Dommage {top.attributes['severity']} affirmé par l'agent image sur la photo "
+                row["note"] = (f"Dommage {SEV_FR.get(top.attributes['severity'], top.attributes['severity'])} affirmé par l'agent image sur la photo "
                                f"{top.source_ref.split('#')[0]}, à l'endroit indiqué par le devis : les deux sources concordent.")
             elif est is not None:
-                row["note"] = (f"Dommage {top.attributes['severity']} affirmé sur la photo {top.source_ref.split('#')[0]} ; "
+                row["note"] = (f"Dommage {SEV_FR.get(top.attributes['severity'], top.attributes['severity'])} affirmé sur la photo {top.source_ref.split('#')[0]} ; "
                                "cette pièce ne figure pas au devis.")
             else:
-                row["note"] = (f"Dommage {top.attributes['severity']} affirmé sur la photo {top.source_ref.split('#')[0]} ; "
+                row["note"] = (f"Dommage {SEV_FR.get(top.attributes['severity'], top.attributes['severity'])} affirmé sur la photo {top.source_ref.split('#')[0]} ; "
                                "aucun devis lisible.")
         elif code in est_zones and ("zone_mismatch" in material or (clear and "no_visible_damage" in material)):
             issue = material.get("zone_mismatch") or material["no_visible_damage"]

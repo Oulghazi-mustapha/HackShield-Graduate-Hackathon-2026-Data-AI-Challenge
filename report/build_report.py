@@ -47,6 +47,13 @@ def _count_tests() -> str:
 
 N_TESTS = _count_tests()
 
+# Finalisation additions, documented in sections 5 (technologies) and 6 (modifications).
+TECH_ADDITIONS: list[list[str]] = []
+MODIF_ADDITIONS: list[str] = [
+    "portail : gravités affichées en français (léger, modéré, important, aucun ; valeurs internes inchangées) ; "
+    "en-tête du graphe des preuves « N preuves citées sur M », calculé depuis l'EvidenceStore.",
+]
+
 
 def _car_mb() -> str:
     import base64
@@ -255,6 +262,7 @@ def build():
                     ["arbitre", "règles ordonnées ; option LLM via LiteLLM, soumise au même validateur", "oui (option : non)"],
                     ["portail de revue", "HTML autonome ; vue Dommages en 3D avec model-viewer 4.3.1 (Google, Apache-2.0, three.js) vendorisé, "
                      "modèle embarqué, aucun appel réseau ; repli automatique sur un schéma 2D SVG si WebGL ou le modèle est indisponible", "oui (affichage)"],
+                    *TECH_ADDITIONS,
                     ["exécution", "Python 3.11, ThreadPoolExecutor, pytest, matplotlib, reportlab", "-"]],
                    [3.3 * cm, 11 * cm, 2.7 * cm]))
 
@@ -267,6 +275,9 @@ def build():
                   "incohérences du kit gérées sans plantage : POL-SYN-001 absente de policies.json (repli sur la police en ligne, "
                   "signalé, validation humaine) ; deux formats de dossier normalisés ; garanties en texte libre français "
                   "converties en codes ; devis réutilisé par tous les cas (exclusion jugée avant la fraude)."])
+    if MODIF_ADDITIONS:
+        s.append(p("Ajouts de finalisation", H2))
+        s += bullets(MODIF_ADDITIONS)
 
     # 7 ------------------------------------------------------------------------------
     s.append(p("7. Cas de test et protocole expérimental", H1))
