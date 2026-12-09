@@ -193,6 +193,12 @@ class Orchestrator:
                 except (ValidationError, ValueError) as exc:
                     trace.append(TraceEvent(step="evidence_store", status="rejected", detail=str(exc)[:300],
                                             error_state=ErrorState.EXTRACTION_FAILED))
+        quarantined = store.by_kind("untrusted_instruction")
+        if quarantined:
+            trace.append(TraceEvent(step="injection_screen", status="warning",
+                                    detail="instruction-like text quarantined at the EvidenceStore boundary: "
+                                           + ", ".join(e.evidence_id for e in quarantined),
+                                    data={"findings": [f for e in quarantined for f in e.attributes["findings"]]}))
         trace.append(TraceEvent(step="evidence_store", status="ok", detail=f"{len(store.evidences)} evidences",
                                 data={"ids": [e.evidence_id for e in store.evidences]}))
 

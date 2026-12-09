@@ -35,7 +35,8 @@ SUPPORTING_KINDS: dict[str, set[str]] = {
     "undetermined": {"incident_type", "incident_date", "estimate_amount", "estimate_date", "declared_amount",
                      "image_damage", "missing_evidence", "policy_coverage", "clause", "quality",
                      "estimate_zone", "image_quality", "document_quality", "intake_issue", "intake_invalid",
-                     "policy_window", "description", "estimate_date"},
+                     "policy_window", "description", "estimate_date", "estimate_amount_conflict",
+                     "duplicate_attachment"},
 }
 
 

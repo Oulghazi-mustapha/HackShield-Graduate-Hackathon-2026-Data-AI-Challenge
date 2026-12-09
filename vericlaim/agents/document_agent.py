@@ -8,6 +8,7 @@ from pathlib import Path
 
 from ..classify import sniff_attachment
 from ..models import Evidence, NormalizedClaim
+from ..security import quarantine_claim, screen
 from ..zones import parse_zone_text
 from .base import AgentResult, slug
 
@@ -98,6 +99,23 @@ class DocumentAgent:
                     produced_by=self.name))
                 continue
             found = 0
+            inj = screen(text)
+            if inj:
+                issues.append(f"{p.name}: {len(inj)} instruction-like line(s) quarantined")
+                evs.append(Evidence(
+                    evidence_id=f"ev-pdf-{slug(p.stem)}-untrusted-text{sfx}", source_type="pdf",
+                    source_ref=f"{p.name}#lines-{'-'.join(str(f['line_no']) for f in inj)}",
+                    claim=quarantine_claim(f"Le document {p.name}", inj), confidence=1.0,
+                    attributes={"kind": "untrusted_instruction", "findings": inj, "untrusted": True},
+                    produced_by=self.name))
+                bad_lines = {f["line_no"] for f in inj}
+                text = "\n".join(ln for k, ln in enumerate(text.splitlines(), start=1) if k not in bad_lines)
+            totals = {_to_amount(x.group(1)) for x in _AMOUNT_LABELLED.finditer(text)} - {None}
+            if len(totals) > 1:
+                evs.append(Evidence(
+                    evidence_id=f"ev-pdf-estimate-amount-conflict{sfx}", source_type="pdf", source_ref=f"{p.name}#totals",
+                    claim=f"Le devis contient plusieurs montants totaux differents : {sorted(totals)} EUR.", confidence=0.99,
+                    attributes={"kind": "estimate_amount_conflict", "amounts_eur": sorted(totals)}, produced_by=self.name))
             m = _AMOUNT_LABELLED.search(text)
             amount, amount_conf, amount_ref = None, 0.0, ""
             if m:

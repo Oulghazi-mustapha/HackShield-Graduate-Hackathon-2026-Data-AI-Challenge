@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from ..classify import classify_peril, zones_in_text
 from ..models import Evidence, NormalizedClaim
+from ..security import quarantine_claim, screen
 from .base import AgentResult
 
 
@@ -45,12 +46,20 @@ class FormAgent:
         else:
             issues.append("declared amount missing")
 
+        inj = screen(claim.description)
+        if inj:
+            issues.append("description contains instruction-like text (quarantined)")
+            evs.append(Evidence(
+                evidence_id="ev-form-description-untrusted-text", source_type="form", source_ref=f"{ref}{ptr}/description",
+                claim=quarantine_claim("La description du sinistre", inj), confidence=1.0,
+                attributes={"kind": "untrusted_instruction", "findings": inj, "untrusted": True}, produced_by=self.name))
         if claim.description:
             z = sorted(zones_in_text(claim.description))
             evs.append(Evidence(
                 evidence_id="ev-form-description", source_type="form", source_ref=f"{ref}{ptr}/description",
-                claim=f"Description declaree : \"{claim.description}\"",
-                confidence=1.0, attributes={"kind": "description", "text": claim.description, "zones": z},
+                claim=("Description declaree (texte mis en quarantaine, voir ev-form-description-untrusted-text)."
+                       if inj else f"Description declaree : \"{claim.description}\""),
+                confidence=1.0, attributes={"kind": "description", "text": None if inj else claim.description, "zones": z},
                 produced_by=self.name))
 
         if claim.declared_at:

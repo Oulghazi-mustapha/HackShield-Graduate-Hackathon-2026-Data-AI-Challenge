@@ -223,7 +223,10 @@ class LLMArbiter:  # pragma: no cover - optional backend, disabled by default
                    "claim_id, decision (covered|not_covered|undetermined), route (automatic|human_review|fraud_review), "
                    "fraud_score, fraud_risk, fraud_signals, eligible_amount_eur, citations, confidence, "
                    "needs_human_review, explanation.")
-        user = json.dumps(store.to_contract(), ensure_ascii=False)
+        contract = store.to_contract()
+        # quarantined instruction-like text never reaches the model
+        contract["evidences"] = [e for e in contract["evidences"] if e["attributes"].get("kind") != "untrusted_instruction"]
+        user = json.dumps(contract, ensure_ascii=False)
         if feedback:
             user += "\n\nYour previous answer was rejected: " + " | ".join(feedback)
         resp = litellm.completion(model=self.model, messages=[{"role": "system", "content": sys_msg},

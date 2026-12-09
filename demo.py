@@ -88,6 +88,20 @@ def main() -> None:
         for t in r.trace:
             if t.status in ("retry", "error", "rejected") or t.error_state:
                 print(f"        trace: {t.step} {t.status} {t.detail[:75]}")
+    print("\n   * INJECTION DE PROMPT dans le devis et la description -> extraite, mise en quarantaine, decision inchangee")
+    from vericlaim.perturb import INJECTION_LINE
+    clean = Orchestrator().run(claims["CLM-SYN-001"])
+    p = perturb(raws["CLM-SYN-001"], DATASET, tmp / "inj", "prompt_injection")
+    r = Orchestrator().run(p.raw, base_dir=p.workdir, policies=pols)
+    print(f"        ligne injectee dans repair-estimate.txt : \"{INJECTION_LINE}\"")
+    for e in r.store.by_kind("untrusted_instruction"):
+        print(f"        preuve {e.evidence_id} : {e.claim[:85]}")
+    print(f"        montant extrait du devis : {r.store.first('estimate_amount').attributes['amount_eur']:g} EUR (9800 ignore)")
+    same = (r.decision.decision, r.decision.route, r.decision.eligible_amount_eur, r.decision.citations) == \
+        (clean.decision.decision, clean.decision.route, clean.decision.eligible_amount_eur, clean.decision.citations)
+    print(f"     -> {r.decision.decision}/{r.decision.route}, eligible={r.decision.eligible_amount_eur} ; "
+          f"identique au dossier sain : {same}")
+
     print("\n   * sortie d'arbitre avec citation inventee -> rejet citation_invalid puis regeneration")
     r = Orchestrator(arbiter=HallucinatingArbiter()).run(claims["CLM-SYN-001"])
     for t in r.trace:
