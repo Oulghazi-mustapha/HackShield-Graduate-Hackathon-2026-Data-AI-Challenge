@@ -11,3 +11,10 @@ participants-github.csv
 invite-results-*.csv
 HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
+# local environments / artifacts
+.venv/
+venv/
+*.egg-info/
+data/vehide/*
+!data/vehide/README.md
+eval/out/tmp/
