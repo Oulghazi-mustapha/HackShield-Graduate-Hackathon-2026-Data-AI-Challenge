@@ -209,6 +209,7 @@ def run_payload(run: RunResult, expected: dict | None = None, group: str = "", c
         "counterfactual": run.counterfactual,
         "photos": photos_payload(claim, st) if claim is not None else [],
         "audit_sha256": _fingerprint(st),
+        "export_pdf": (f"../exports/{run.claim_id}.pdf" if (ROOT / "results" / "exports" / f"{run.claim_id}.pdf").exists() else None),
     }
 
 

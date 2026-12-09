@@ -438,6 +438,16 @@ function timelineHTML(r){
   return `<div class="tl">${ctx}${zoom}</div>${msgs || '<p class="muted" style="font-size:13px;margin:8px 0 0">Aucune incohérence temporelle relevée par l\'auditeur.</p>'}
    <p class="notice">Dates lues uniquement dans l'EvidenceStore (formulaire, devis, police). Cliquer un point surligne la preuve.</p>`;
 }
+function downloadDossier(r){
+  const dossier={claim_id:r.claim_id, exported_at:new Date().toISOString(),
+    mention:"Prototype sur données synthétiques : ne constitue pas une décision d'assurance réelle.",
+    source:"portail VeriClaim (résultats déjà calculés, aucun recalcul)", decision:r.decision, facts:r.facts,
+    evidences:r.evidences, consistency:r.consistency, fraud:r.fraud, parts:r.parts, counterfactual:r.counterfactual,
+    audit:{evidence_store_sha256:r.audit_sha256}, trace:r.trace, letter:r.letter};
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(dossier,null,2)],{type:'application/json'}));
+  a.download='dossier_decision_'+r.claim_id.replace(/[^A-Za-z0-9_-]+/g,'_')+'.json'; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 0);
+}
 function viewClaim(){
   const r=cur(), d=r.decision, f=r.facts, cf=r.counterfactual, [st,col]=stampFor(d), G=graphHTML(r);
   const routeLab = d.route==='fraud_review' ? ['Revue fraude','signal ≠ accusation · clause C-04'] : d.route==='human_review' ? ['Revue humaine','un gestionnaire tranche'] : [d.decision==='covered'?'Couvert':'Non couvert','décision automatique citée'];
@@ -453,6 +463,8 @@ function viewClaim(){
   ${r.audit_sha256?`<div class="audit"><span class="kicker">Empreinte d'audit · SHA-256 de l'EvidenceStore canonique</span>
      <code class="mono" title="${esc(r.audit_sha256)}">${esc(r.audit_sha256)}</code>
      <span class="muted" style="font-size:12px">Permet de prouver après coup que cette décision a été prise sur cet ensemble de preuves exactement.</span></div>`:''}
+  <div class="row" style="margin-top:12px"><button class="btn" id="dl-json" aria-label="Télécharger le dossier de décision au format JSON">Exporter le dossier (JSON)</button>
+    ${r.export_pdf?`<a class="btn" href="${esc(r.export_pdf)}" target="_blank" rel="noopener" aria-label="Ouvrir le dossier de décision d'une page en PDF">Dossier d'une page (PDF)</a>`:`<span class="muted" style="font-size:12px">PDF d'une page : généré pour les dossiers archivés (python -m vericlaim.export).</span>`}</div>
   <div class="subtabs"><button class="pill on">Dossier</button><button class="pill" data-go="damage|${S.i}">Dommages</button>${r.expected?`<span class="badge ${r.expected.decision===d.decision&&r.expected.route===d.route?'b-lime':'b-red'}" style="margin-left:8px">attendu : ${esc(r.expected.decision)} / ${esc(r.expected.route)}</span>`:''}</div>
   <div class="card" style="margin-bottom:20px"><h3>Ligne de temps</h3>${timelineHTML(r)}</div>
   <div class="grid g2"><div class="card"><h3>Décision et citations</h3><p style="font-size:14.5px;margin-top:0">${linkify(d.explanation, r)}</p>
@@ -709,6 +721,7 @@ function render(){
     if(n.tagName!=='BUTTON'){ n.setAttribute('tabindex','0'); n.setAttribute('role','button');
       n.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); n.onclick(); } }; } });
   if(S.view==='damage') wireDamage(m);
+  const dl=m.querySelector('#dl-json'); if(dl) dl.onclick=()=>downloadDossier(cur());
 }
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.view));
 document.querySelector('.brand').onclick=e=>{ e.preventDefault(); go('home'); };

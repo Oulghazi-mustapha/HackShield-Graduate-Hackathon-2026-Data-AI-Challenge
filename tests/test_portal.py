@@ -85,3 +85,18 @@ def test_intact_is_never_inferred_from_absence_of_detection():
             if p["state"] == "intact":
                 evs = [store.get(e) for e in p["evidence_ids"]]
                 assert evs and all(e.attributes.get("severity") == "none" and _affirms(e, p["code"]) for e in evs), (c.claim_id, p)
+
+
+def test_portal_javascript_parses(tmp_path):
+    """A JS syntax error blanks the whole portal silently: check it with Node when available."""
+    import shutil
+    import subprocess
+    import pytest
+    from vericlaim.portal_assets import JS
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node not installed")
+    f = tmp_path / "portal.js"
+    f.write_text(JS, encoding="utf-8")
+    res = subprocess.run([node, "--check", str(f)], capture_output=True, text=True)
+    assert res.returncode == 0, res.stderr[:500]

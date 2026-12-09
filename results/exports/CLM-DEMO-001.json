@@ -1,0 +1,366 @@
+{
+  "claim_id": "CLM-DEMO-001",
+  "exported_at": "2026-12-09T21:22:15+00:00",
+  "mention": "Prototype sur données synthétiques : ne constitue pas une décision d'assurance réelle.",
+  "decision": {
+    "claim_id": "CLM-DEMO-001",
+    "decision": "covered",
+    "route": "human_review",
+    "fraud_score": 0.05,
+    "fraud_risk": "low",
+    "fraud_signals": [],
+    "eligible_amount_eur": 1550.0,
+    "citations": [
+      "ev-form-incident-date",
+      "ev-form-incident-type",
+      "ev-pdf-estimate-amount",
+      "ev-policy-coverage",
+      "ev-policy-deductible",
+      "ev-image-left-side-damage",
+      "C-01",
+      "C-05"
+    ],
+    "confidence": 0.76,
+    "needs_human_review": true,
+    "explanation": "Collision couverte (C-01). Le montant eligible est le devis de 1850 EUR moins la franchise de 300 EUR, soit 1550 EUR (C-05). Validation humaine requise : police non retrouvee dans le referentiel (police en ligne non verifiee); periode de validite de la police inconnue.",
+    "reasoning_steps": [
+      {
+        "step": "input_sufficiency",
+        "result": "ok"
+      },
+      {
+        "step": "coverage_eligibility",
+        "result": "eligible",
+        "clause": "C-01"
+      },
+      {
+        "step": "evidence_completeness",
+        "result": "complete"
+      },
+      {
+        "step": "fraud_review",
+        "result": "not_triggered",
+        "score": 0.05,
+        "risk": "low"
+      },
+      {
+        "step": "coverage_amount",
+        "estimate_eur": 1850.0,
+        "deductible_eur": 300.0,
+        "eligible_eur": 1550.0,
+        "route": "human_review",
+        "review_reasons": [
+          "police non retrouvee dans le referentiel (police en ligne non verifiee)",
+          "periode de validite de la police inconnue"
+        ]
+      }
+    ],
+    "error_states": [
+      "needs_human_review"
+    ],
+    "decided_by": "rule-arbiter",
+    "disclaimer": "Prototype de recherche sur donnees synthetiques : ceci n'est pas une decision d'assurance reelle. Un signal de fraude n'est pas une preuve de fraude (C-04)."
+  },
+  "evidence_store": {
+    "claim_id": "CLM-DEMO-001",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-form-incident-date",
+        "source_type": "form",
+        "source_ref": "claim.json#/incident/date",
+        "claim": "La date du sinistre declaree est le 2026-11-17.",
+        "confidence": 1.0,
+        "attributes": {
+          "kind": "incident_date",
+          "incident_date": "2026-11-17"
+        }
+      },
+      {
+        "evidence_id": "ev-form-incident-type",
+        "source_type": "form",
+        "source_ref": "claim.json#/incident/description",
+        "claim": "Le sinistre est classe comme 'collision' (methode : keywords).",
+        "confidence": 0.9,
+        "attributes": {
+          "kind": "incident_type",
+          "peril": "collision",
+          "confidence": 0.9,
+          "method": "keywords",
+          "matched": [
+            "choc",
+            "stationnement",
+            "manoeuvre"
+          ],
+          "description_agrees": true,
+          "description_peril": "collision"
+        }
+      },
+      {
+        "evidence_id": "ev-form-declared-amount",
+        "source_type": "form",
+        "source_ref": "claim.json#/incident/estimated_amount_eur",
+        "claim": "Le montant declare par l'assure est de 1850 EUR.",
+        "confidence": 1.0,
+        "attributes": {
+          "kind": "declared_amount",
+          "amount_eur": 1850.0
+        }
+      },
+      {
+        "evidence_id": "ev-form-description",
+        "source_type": "form",
+        "source_ref": "claim.json#/incident/description",
+        "claim": "Description declaree : \"Choc lateral gauche lors d'une manoeuvre de stationnement.\"",
+        "confidence": 1.0,
+        "attributes": {
+          "kind": "description",
+          "text": "Choc lateral gauche lors d'une manoeuvre de stationnement.",
+          "zones": [
+            "left",
+            "side"
+          ]
+        }
+      },
+      {
+        "evidence_id": "ev-form-declared-at",
+        "source_type": "form",
+        "source_ref": "claim.json#/declared_at",
+        "claim": "Le sinistre a ete declare le 2026-11-18.",
+        "confidence": 1.0,
+        "attributes": {
+          "kind": "declared_at",
+          "declared_at": "2026-11-18"
+        }
+      },
+      {
+        "evidence_id": "ev-form-intake-issue-1",
+        "source_type": "form",
+        "source_ref": "claim.json#intake",
+        "claim": "Anomalie de reception : policy_id POL-SYN-001 not found in policies.json; falling back to inline policy",
+        "confidence": 1.0,
+        "attributes": {
+          "kind": "intake_issue",
+          "issue": "policy_id POL-SYN-001 not found in policies.json; falling back to inline policy",
+          "policy_reference": true
+        }
+      },
+      {
+        "evidence_id": "ev-policy-coverage",
+        "source_type": "contract",
+        "source_ref": "inline#POL-SYN-001/coverage",
+        "claim": "La police POL-SYN-001 (produit inconnu) couvre : collision_damage.",
+        "confidence": 0.8,
+        "attributes": {
+          "kind": "policy_coverage",
+          "coverage": [
+            "collision_damage"
+          ],
+          "policy_id": "POL-SYN-001",
+          "product": null,
+          "source": "inline",
+          "verified_in_register": false
+        }
+      },
+      {
+        "evidence_id": "ev-policy-deductible",
+        "source_type": "contract",
+        "source_ref": "inline#POL-SYN-001/deductible_eur",
+        "claim": "La franchise de la police est de 300 EUR.",
+        "confidence": 0.8,
+        "attributes": {
+          "kind": "policy_deductible",
+          "deductible_eur": 300.0
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-estimate-amount",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Montant total TTC",
+        "claim": "Le devis de reparation indique un montant de 1850 EUR TTC.",
+        "confidence": 0.99,
+        "attributes": {
+          "kind": "estimate_amount",
+          "amount_eur": 1850.0
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-estimate-date",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Date du devis",
+        "claim": "Le devis est date du 2026-11-18.",
+        "confidence": 0.98,
+        "attributes": {
+          "kind": "estimate_date",
+          "estimate_date": "2026-11-18"
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-estimate-zone",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Zone",
+        "claim": "Le devis porte sur : aile avant gauche et portiere avant gauche.",
+        "confidence": 0.95,
+        "attributes": {
+          "kind": "estimate_zone",
+          "text": "aile avant gauche et portiere avant gauche",
+          "zones": [
+            "left_front_wing",
+            "left_front_door"
+          ]
+        }
+      },
+      {
+        "evidence_id": "ev-pdf-estimate-ref",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#Reference",
+        "claim": "Reference du devis : DEV-001.",
+        "confidence": 0.99,
+        "attributes": {
+          "kind": "estimate_reference",
+          "reference": "DEV-001"
+        }
+      },
+      {
+        "evidence_id": "ev-image-left-side-damage",
+        "source_type": "image",
+        "source_ref": "damage-left-side.svg#left_front_door",
+        "claim": "L'image montre un dommage moderate sur la zone portiere avant gauche (9.6% de la carrosserie visible).",
+        "confidence": 0.9,
+        "attributes": {
+          "kind": "image_damage",
+          "zone": "left_front_door",
+          "zone_label": "portiere avant gauche",
+          "view": "side",
+          "side": "left",
+          "severity": "moderate",
+          "damage_area_ratio": 0.0964,
+          "n_damage_regions": 1,
+          "backend": "geometric-svg",
+          "quality_metrics": {
+            "blur_std": 0.0,
+            "opacity": 1.0,
+            "noise_elements": 0
+          },
+          "notes": []
+        }
+      },
+      {
+        "evidence_id": "ev-image-front-bumper-clear",
+        "source_type": "image",
+        "source_ref": "damage-front-bumper.svg#front_bumper",
+        "claim": "La vue front (pare-chocs avant) ne montre pas de dommage notable.",
+        "confidence": 0.87,
+        "attributes": {
+          "kind": "image_damage",
+          "zone": "front_bumper",
+          "zone_label": "pare-chocs avant",
+          "view": "front",
+          "side": null,
+          "severity": "none",
+          "damage_area_ratio": 0.0,
+          "n_damage_regions": 0,
+          "backend": "geometric-svg",
+          "quality_metrics": {
+            "blur_std": 0.0,
+            "opacity": 1.0,
+            "noise_elements": 0
+          },
+          "notes": []
+        }
+      },
+      {
+        "evidence_id": "ev-image-rear-view-clear",
+        "source_type": "image",
+        "source_ref": "damage-rear-view.svg#rear",
+        "claim": "La vue rear (arriere) ne montre pas de dommage notable.",
+        "confidence": 0.87,
+        "attributes": {
+          "kind": "image_damage",
+          "zone": "rear",
+          "zone_label": "arriere",
+          "view": "rear",
+          "side": null,
+          "severity": "none",
+          "damage_area_ratio": 0.0,
+          "n_damage_regions": 0,
+          "backend": "geometric-svg",
+          "quality_metrics": {
+            "blur_std": 0.0,
+            "opacity": 1.0,
+            "noise_elements": 0
+          },
+          "notes": []
+        }
+      },
+      {
+        "evidence_id": "ev-clause-c-01",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-01",
+        "claim": "C-01 (Collision damage) : Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+        "confidence": 0.933,
+        "attributes": {
+          "kind": "clause",
+          "clause_id": "C-01",
+          "polarity": "covers",
+          "title": "Collision damage",
+          "retrieval_score": 3.3279,
+          "query": "peril",
+          "conditions": [
+            "the incident occurs between the policy effective dates and the reported damage is consistent with the declared event"
+          ]
+        }
+      },
+      {
+        "evidence_id": "ev-clause-c-02",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-02",
+        "claim": "C-02 (Mechanical failure) : Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+        "confidence": 0.77,
+        "attributes": {
+          "kind": "clause",
+          "clause_id": "C-02",
+          "polarity": "excludes",
+          "title": "Mechanical failure",
+          "retrieval_score": 1.6962,
+          "query": "peril",
+          "conditions": []
+        }
+      },
+      {
+        "evidence_id": "ev-clause-c-05",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#C-05",
+        "claim": "C-05 (Deductible) : When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+        "confidence": 0.99,
+        "attributes": {
+          "kind": "clause",
+          "clause_id": "C-05",
+          "polarity": "amount_rule",
+          "title": "Deductible",
+          "retrieval_score": 13.146,
+          "query": "amount",
+          "conditions": [
+            "a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount"
+          ]
+        }
+      }
+    ],
+    "fraud": {
+      "score": 0.05,
+      "signals": []
+    },
+    "consistency": {
+      "status": "ambiguous",
+      "issues": [
+        "policy_id POL-SYN-001 not found in policies.json; falling back to inline policy"
+      ]
+    }
+  },
+  "audit": {
+    "evidence_store_sha256": "8c52ad7a49b55c6e7e745c967222e13b2c23d88f23ea74bf14e2ec4f43d29203",
+    "canonicalization": "json.dumps(contract, sort_keys=True, ensure_ascii=False, separators=(\",\", \":\")), UTF-8",
+    "purpose": "prouver après coup que la décision a été prise sur cet ensemble de preuves exactement"
+  },
+  "source": "results/runs/CLM-DEMO-001/ (archived results, no recomputation)"
+}

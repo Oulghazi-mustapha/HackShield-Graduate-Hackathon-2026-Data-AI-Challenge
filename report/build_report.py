@@ -55,6 +55,8 @@ TECH_ADDITIONS: list[list[str]] = [
      "docs/openapi.json) ; un dossier invalide renvoie un état, pas une erreur HTTP", "oui"],
     ["empreinte d'audit", "SHA-256 du JSON canonique de l'EvidenceStore (clés triées, séparateurs fixes, UTF-8), rangé dans "
      "le dossier de décision (decision_record.json), hors EvidenceStore ; test de rejouabilité", "oui"],
+    ["export du dossier", "JSON téléchargeable depuis le portail ; PDF d'une page par dossier archivé (reportlab, "
+     "vericlaim/export.py), généré depuis results/runs sans recalcul", "oui"],
 ]
 MODIF_ADDITIONS: list[str] = [
     "portail : gravités affichées en français (léger, modéré, important, aucun ; valeurs internes inchangées) ; "
@@ -70,6 +72,10 @@ MODIF_ADDITIONS: list[str] = [
     "portail ; elle permet de prouver après coup qu'une décision a été prise sur cet ensemble de preuves exactement. Un test "
     "rejoue les dossiers archivés et retrouve la même décision et la même empreinte ; l'EvidenceStore reste conforme au "
     "schéma amont.",
+    "vericlaim/export.py : export du dossier de décision par dossier, en JSON (aussi téléchargeable depuis le portail) et en PDF "
+    "d'une page distinct de ce rapport (identifiant, police, dates, décision, routage, montant éligible, score et signaux, "
+    "preuves et clauses citées, empreinte d'audit, horodatage, mention « prototype sur données synthétiques »), généré depuis "
+    "results/runs sans recalcul (results/exports/).",
 ]
 
 
