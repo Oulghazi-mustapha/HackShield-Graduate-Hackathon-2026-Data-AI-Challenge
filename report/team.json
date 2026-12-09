@@ -1,6 +1,7 @@
 {
   "team": "Softmax",
   "members": [
-    {"name": "[NOM ET PRENOM A COMPLETER]", "email": "[EMAIL A COMPLETER]"}
+    {"name": "Mustapha Oulghazi", "email": "mustapha.oulghazi@eidia.ueuromed.org"},
+    {"name": "Chaimae Ouarab", "email": "chaimae.ouarab@eidia.ueuromed.org"}
   ]
 }

@@ -169,4 +169,5 @@ Ajouts : `vericlaim/` (paquet), `tests/`, `eval/`, `models/`, `results/`, `repor
 
 | Équipe | Membres | Emails |
 |---|---|---|
-| Softmax | [NOMS À COMPLÉTER] | [EMAILS À COMPLÉTER] |
+| Softmax | Mustapha Oulghazi | mustapha.oulghazi@eidia.ueuromed.org |
+| | Chaimae Ouarab | chaimae.ouarab@eidia.ueuromed.org |
