@@ -6,10 +6,10 @@ Genere par `python eval/run_eval.py` (aucun chiffre saisi a la main).
 
 | cas | decision | route | risque | score | eligible | citations | attendu |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| CLM-SYN-001 | covered | automatic | low | 0.05 | 1550.0 | ev-form-incident-date ev-pdf-estimate-amount ev-policy-coverage ev-policy-deductible ev-policy-window ev-image-left-side-damage C-01 C-05 | covered/automatic/low |
+| CLM-SYN-001 | covered | automatic | low | 0.05 | 1550.0 | ev-form-incident-date ev-form-incident-type ev-pdf-estimate-amount ev-policy-coverage ev-policy-deductible ev-policy-window ev-image-left-side-damage C-01 C-05 | covered/automatic/low |
 | CLM-SYN-002 | undetermined | human_review | unknown | 0.05 | None | ev-form-missing-repair-estimate ev-form-incident-type ev-image-front-bumper-clear C-03 | undetermined/human_review/unknown |
-| CLM-SYN-003 | undetermined | fraud_review | high | 0.7649 | None | ev-pdf-estimate-date ev-form-incident-date ev-form-declared-amount ev-pdf-estimate-amount ev-image-left-side-damage C-01 C-04 | undetermined/fraud_review/high |
-| CLM-SYN-004 | not_covered | automatic | low | 0.582 | None | ev-form-incident-type ev-policy-coverage C-02 | not_covered/automatic/low |
+| CLM-SYN-003 | undetermined | fraud_review | high | 0.7649 | None | ev-form-incident-date ev-form-incident-type ev-policy-coverage ev-pdf-estimate-amount ev-image-left-side-damage ev-pdf-estimate-date ev-form-declared-amount C-01 C-04 | undetermined/fraud_review/high |
+| CLM-SYN-004 | not_covered | automatic | low | 0.582 | None | ev-form-incident-date ev-form-incident-type ev-policy-coverage C-02 | not_covered/automatic/low |
 
 Tous conformes : **True**
 
@@ -58,7 +58,7 @@ Seuils choisis sur VAL par cout attendu : regles {'t_low': 0.15, 't_review': 0.2
 | test | rules_default_thresholds | 1.0 | 0.7105 | 0.8308 | 0.9498 | 0.0629 | 278.15 |
 | test | rules_tuned | 0.9688 | 0.8158 | 0.8857 | 0.9498 | 0.0629 | 200.74 |
 | test | gbm_tuned | 1.0 | 0.8684 | 0.9296 | 0.989 | 0.0458 | 132.47 |
-| control | rules_default_thresholds | 1.0 | 0.5857 | 0.7387 | 0.9279 | 0.1004 | 318.64 |
+| control | rules_default_thresholds | 1.0 | 0.5857 | 0.7387 | 0.9279 | 0.1004 | 319.07 |
 | control | rules_tuned | 0.8514 | 0.9 | 0.875 | 0.9279 | 0.1004 | 178.43 |
 | control | gbm_tuned | 0.7927 | 0.9286 | 0.8553 | 0.9308 | 0.1235 | 164.0 |
 
@@ -76,13 +76,33 @@ Seuils choisis sur VAL par cout attendu : regles {'t_low': 0.15, 't_review': 0.2
 | peril | 120/120 (100.0%) | 200/200 (100.0%) |
 | estimate_amount_and_date_by_template | {'T1': '53/53', 'T2': '28/28', 'T3': '29/29'} | {'T4': '185/185'} |
 
+## Contrefactuels (ablation leave-one-out)
+
+| metrique | 4 cas | test | controle |
+| --- | --- | --- | --- |
+| effective_support_rate_all | 0.6923 | 0.7898 | 0.7593 |
+| effective_support_rate_automatic | 1.0 | 1.0 | 1.0 |
+| effective_support_rate_review_routes | 0.3846 | 0.5365 | 0.5818 |
+| decisions_with_decisive_uncited_evidence | 0 | 0 | 0 |
+
+leave-one-out: a citation is effective if removing it alone changes (decision, route, eligible amount, fraud risk). On review routes, removing evidence can only push further towards review, and independent contradictions are individually redundant: a low rate there means robustness, not unsupported citations.
+
+## Detection de doublons (4 cas fournis, ordre du fichier, historique partage)
+
+| cas | doublons | decision |
+| --- | --- | --- |
+| CLM-SYN-001 | - | covered/automatic |
+| CLM-SYN-002 | - | undetermined/human_review |
+| CLM-SYN-003 | damage-left-side.svg (deja vu dans CLM-SYN-001); repair-estimate.txt (deja vu dans CLM-SYN-001) | undetermined/fraud_review |
+| CLM-SYN-004 | repair-estimate.txt (deja vu dans CLM-SYN-001, CLM-SYN-003) | not_covered/automatic |
+
 ## Agent image (variantes SVG generees)
 
 vue 1.0, zone 0.9718, gravite 0.8789 (a une classe pres 1.0), low_quality P=1.0 R=1.0 sur 400 variantes.
 
 ## Perturbations / cas degrades
 
-108 executions, taux de conformite 1.0
+114 executions, taux de conformite 1.0
 
 | perturbation | famille | n | conformes | issue typique | etats | regenerations |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -99,6 +119,7 @@ vue 1.0, zone 0.9718, gravite 0.8789 (a une classe pres 1.0), low_quality P=1.0 
 | inflate_declared_amount | amount_corruption | 6 | 6 | undetermined/fraud_review | needs_human_review | 0 |
 | malformed_arbiter_output | invalid_output | 6 | 6 | covered/automatic |  | 6 |
 | missing_claim_id | invalid_input | 6 | 6 | undetermined/human_review | invalid_input needs_human_review | 0 |
+| prompt_injection | prompt_injection | 6 | 6 | covered/automatic |  | 0 |
 | rate_limited_arbiter | transient | 6 | 6 | covered/automatic |  | 6 |
 | rate_limited_vision | transient | 6 | 6 | covered/automatic |  | 0 |
 | shift_incident_date_late | date_shift | 6 | 6 | undetermined/fraud_review | needs_human_review | 0 |
@@ -107,16 +128,16 @@ vue 1.0, zone 0.9718, gravite 0.8789 (a une classe pres 1.0), low_quality P=1.0 
 
 ## Exploitation (toutes executions)
 
-latence moyenne 1.76 ms, p50 1.43 ms, p95 4.27 ms, max 6.02 ms ; erreurs de schema EvidenceStore : 0 ; sorties regenerees : 18 ; citations inventees rejetees : 6 ; sorties malformees rejetees : 6.
+latence moyenne 3.17 ms, p50 2.72 ms, p95 6.64 ms, max 13.39 ms ; erreurs de schema EvidenceStore : 0 ; sorties regenerees : 18 ; citations inventees rejetees : 6 ; sorties malformees rejetees : 6.
 
-Cout par dossier (chemin par defaut hors ligne) : API 0.0 EUR, calcul 2e-08 EUR (0.05 EUR per vCPU-hour). Si l'arbitre LLM optionnel etait active : ~2003 tokens, ~0.00601 EUR (3.0 EUR per 1M tokens, tokens ~= len(EvidenceStore JSON)/4 + 400).
+Cout par dossier (chemin par defaut hors ligne) : API 0.0 EUR, calcul 4e-08 EUR (0.05 EUR per vCPU-hour). Si l'arbitre LLM optionnel etait active : ~2007 tokens, ~0.00602 EUR (3.0 EUR per 1M tokens, tokens ~= len(EvidenceStore JSON)/4 + 400).
 
 | agent | taux non-ok |
 | --- | --- |
-| document_agent | 6/427 (1.4%) |
-| form_agent | 6/427 (1.4%) |
-| image_agent | 29/427 (6.8%) |
-| policy_agent | 12/427 (2.8%) |
+| document_agent | 6/433 (1.4%) |
+| form_agent | 6/433 (1.4%) |
+| image_agent | 29/433 (6.7%) |
+| policy_agent | 12/433 (2.8%) |
 
 ## Honnetete statistique
 

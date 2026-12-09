@@ -10,6 +10,7 @@
   ],
   "eligible_amount_eur": null,
   "citations": [
+    "ev-form-incident-date",
     "ev-form-incident-type",
     "ev-policy-coverage",
     "C-02"

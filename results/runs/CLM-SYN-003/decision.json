@@ -11,11 +11,13 @@
   ],
   "eligible_amount_eur": null,
   "citations": [
-    "ev-pdf-estimate-date",
     "ev-form-incident-date",
-    "ev-form-declared-amount",
+    "ev-form-incident-type",
+    "ev-policy-coverage",
     "ev-pdf-estimate-amount",
     "ev-image-left-side-damage",
+    "ev-pdf-estimate-date",
+    "ev-form-declared-amount",
     "C-01",
     "C-04"
   ],

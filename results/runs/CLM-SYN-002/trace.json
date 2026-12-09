@@ -15,7 +15,7 @@
     "status": "ok",
     "detail": "ok",
     "error_state": null,
-    "duration_ms": 0.22370000078808516,
+    "duration_ms": 0.23370000053546391,
     "attempt": 1,
     "data": {
       "status": "ok",
@@ -27,7 +27,7 @@
     "status": "ok",
     "detail": "ok",
     "error_state": null,
-    "duration_ms": 0.02370000038354192,
+    "duration_ms": 0.03119999928458128,
     "attempt": 1,
     "data": {
       "status": "ok",
@@ -39,7 +39,7 @@
     "status": "warning",
     "detail": "no repair estimate",
     "error_state": null,
-    "duration_ms": 0.006600001142942347,
+    "duration_ms": 0.006100000973674469,
     "attempt": 1,
     "data": {
       "status": "skipped",
@@ -51,7 +51,7 @@
     "status": "ok",
     "detail": "ok",
     "error_state": null,
-    "duration_ms": 0.5204000008234289,
+    "duration_ms": 0.4816999989998294,
     "attempt": 1,
     "data": {
       "status": "ok",
@@ -84,7 +84,7 @@
     "status": "warning",
     "detail": "inconsistent",
     "error_state": null,
-    "duration_ms": 0.028700000257231295,
+    "duration_ms": 0.026699999580159783,
     "attempt": 1,
     "data": {
       "issues": [
@@ -104,7 +104,7 @@
     "status": "ok",
     "detail": "retrieved C-01, C-02, C-03, C-04, C-05",
     "error_state": null,
-    "duration_ms": 0.27489999956742395,
+    "duration_ms": 0.2733999990596203,
     "attempt": 1,
     "data": {
       "queries": [
@@ -160,7 +160,7 @@
     "status": "ok",
     "detail": "score=0.05 evaluable=False",
     "error_state": null,
-    "duration_ms": 0.022000000171829015,
+    "duration_ms": 0.020900000890833326,
     "attempt": 1,
     "data": {
       "signals": []
@@ -183,7 +183,7 @@
     "status": "ok",
     "detail": "undetermined/human_review",
     "error_state": null,
-    "duration_ms": 0.07870000081311446,
+    "duration_ms": 0.07200000072771218,
     "attempt": 1,
     "data": {
       "arbiter": "rule-arbiter"
@@ -194,7 +194,7 @@
     "status": "ok",
     "detail": "undetermined/human_review",
     "error_state": null,
-    "duration_ms": 1.8930000005639158,
+    "duration_ms": 2.137899999070214,
     "attempt": 1,
     "data": {}
   }

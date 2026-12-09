@@ -15,7 +15,7 @@
     "status": "ok",
     "detail": "ok",
     "error_state": null,
-    "duration_ms": 0.0703999994584592,
+    "duration_ms": 0.11190000077476725,
     "attempt": 1,
     "data": {
       "status": "ok",
@@ -27,7 +27,7 @@
     "status": "ok",
     "detail": "ok",
     "error_state": null,
-    "duration_ms": 0.015199999324977398,
+    "duration_ms": 0.02330000097572338,
     "attempt": 1,
     "data": {
       "status": "ok",
@@ -39,7 +39,7 @@
     "status": "ok",
     "detail": "ok",
     "error_state": null,
-    "duration_ms": 0.34699999923759606,
+    "duration_ms": 0.427700000727782,
     "attempt": 1,
     "data": {
       "status": "ok",
@@ -51,7 +51,7 @@
     "status": "warning",
     "detail": "no photos",
     "error_state": null,
-    "duration_ms": 0.015199999324977398,
+    "duration_ms": 0.014799999917158857,
     "attempt": 1,
     "data": {
       "status": "skipped",
@@ -87,7 +87,7 @@
     "status": "warning",
     "detail": "inconsistent",
     "error_state": null,
-    "duration_ms": 0.033999998777289875,
+    "duration_ms": 0.03550000110408291,
     "attempt": 1,
     "data": {
       "issues": [
@@ -128,7 +128,7 @@
     "status": "ok",
     "detail": "retrieved C-01, C-02, C-03, C-04, C-05",
     "error_state": null,
-    "duration_ms": 0.3088000012212433,
+    "duration_ms": 0.2928000012616394,
     "attempt": 1,
     "data": {
       "queries": [
@@ -194,7 +194,7 @@
     "status": "ok",
     "detail": "score=0.582 evaluable=True",
     "error_state": null,
-    "duration_ms": 0.02519999907235615,
+    "duration_ms": 0.02320000021427404,
     "attempt": 1,
     "data": {
       "signals": [
@@ -223,7 +223,7 @@
   {
     "step": "citation_validator",
     "status": "ok",
-    "detail": "3 citations valid",
+    "detail": "4 citations valid",
     "error_state": null,
     "duration_ms": 0.0,
     "attempt": 1,
@@ -237,7 +237,7 @@
     "status": "ok",
     "detail": "not_covered/automatic",
     "error_state": null,
-    "duration_ms": 0.05359999886422884,
+    "duration_ms": 0.06159999975352548,
     "attempt": 1,
     "data": {
       "arbiter": "rule-arbiter"
@@ -248,7 +248,7 @@
     "status": "ok",
     "detail": "not_covered/automatic",
     "error_state": null,
-    "duration_ms": 1.3359000004129484,
+    "duration_ms": 1.5415999987453688,
     "attempt": 1,
     "data": {}
   }

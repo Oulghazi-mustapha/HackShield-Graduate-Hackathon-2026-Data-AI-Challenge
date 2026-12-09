@@ -4,7 +4,7 @@ Objet : votre dossier de sinistre CLM-SYN-004
 
 Madame, Monsieur,
 
-Apres examen, nous ne sommes pas en mesure de prendre en charge ce sinistre au titre de votre contrat. [ev-form-incident-type] [ev-policy-coverage] [C-02]
+Apres examen, nous ne sommes pas en mesure de prendre en charge ce sinistre au titre de votre contrat. [ev-form-incident-date] [ev-form-incident-type] [ev-policy-coverage] [C-02]
 
 Motif : Panne mecanique sans collision assuree : exclue de la garantie collision (C-02). Aucune indemnisation n'etant en jeu, aucune revue fraude n'est ouverte (risque 'low' = aucune exposition financiere) ; le score brut 0.58 et ses signaux (estimate_predates_incident, amount_inflation_moderate) restent consignes dans l'EvidenceStore.
 

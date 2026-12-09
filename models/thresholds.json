@@ -4,13 +4,13 @@
     "t_review": 0.25,
     "val_expected_cost": 58.093,
     "val_fraud_review_rate": 0.1447,
-    "source": "expected-cost minimisation on generated VAL split"
+    "source": "expected-cost minimisation on generated VAL split, re-weighted to 10 % fraud prevalence, fraud-review rate <= 25 %"
   },
   "gbm": {
     "t_low": 0.125,
     "t_review": 0.525,
     "val_expected_cost": 33.833,
     "val_fraud_review_rate": 0.1121,
-    "source": "expected-cost minimisation on generated VAL split"
+    "source": "expected-cost minimisation on generated VAL split, re-weighted to 10 % fraud prevalence, fraud-review rate <= 25 %"
   }
 }

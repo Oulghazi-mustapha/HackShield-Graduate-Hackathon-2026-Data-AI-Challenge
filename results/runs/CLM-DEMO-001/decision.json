@@ -8,6 +8,7 @@
   "eligible_amount_eur": 1550.0,
   "citations": [
     "ev-form-incident-date",
+    "ev-form-incident-type",
     "ev-pdf-estimate-amount",
     "ev-policy-coverage",
     "ev-policy-deductible",

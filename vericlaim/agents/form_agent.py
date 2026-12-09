@@ -48,7 +48,7 @@ class FormAgent:
 
         inj = screen(claim.description)
         if inj:
-            issues.append("description contains instruction-like text (quarantined)")
+            # not an extraction failure: the quarantine is reported by its own trace event (injection_screen)
             evs.append(Evidence(
                 evidence_id="ev-form-description-untrusted-text", source_type="form", source_ref=f"{ref}{ptr}/description",
                 claim=quarantine_claim("La description du sinistre", inj), confidence=1.0,

@@ -1,11 +1,11 @@
 {
-  "generated_at_unix": 1796826884,
+  "generated_at_unix": 1796827734,
   "protocol": {
     "official4": "4 provided cases vs expected-results.json (dev labels, visible; not used for tuning)",
     "test": "generated dev pool, held-out 20% stratified split (seed 2026/13) never used for tuning",
     "control": "generated with shifted distribution (seed 7): unseen estimate template T4, +20% prices, more subtle fraud; never used for tuning",
     "tuning": "thresholds (t_low, t_review) + GBM config chosen on the generated VAL split only",
-    "perturbations": "18 perturbation types x 6 clean bases",
+    "perturbations": "19 perturbation types x 6 clean bases",
     "honesty": "Labels of generated claims are true by construction but the scenarios were written knowing the contract rules the system applies: high agreement on rule-shaped scenarios measures internal consistency, not generalisation. The subtle-fraud / noisy-honest scenarios, the overlapping image severity ranges and the shifted control set are the informative parts."
   },
   "official4": {
@@ -19,6 +19,7 @@
         "eligible": 1550.0,
         "citations": [
           "ev-form-incident-date",
+          "ev-form-incident-type",
           "ev-pdf-estimate-amount",
           "ev-policy-coverage",
           "ev-policy-deductible",
@@ -58,11 +59,13 @@
         "fraud_score": 0.7649,
         "eligible": null,
         "citations": [
-          "ev-pdf-estimate-date",
           "ev-form-incident-date",
-          "ev-form-declared-amount",
+          "ev-form-incident-type",
+          "ev-policy-coverage",
           "ev-pdf-estimate-amount",
           "ev-image-left-side-damage",
+          "ev-pdf-estimate-date",
+          "ev-form-declared-amount",
           "C-01",
           "C-04"
         ],
@@ -79,6 +82,7 @@
         "fraud_score": 0.582,
         "eligible": null,
         "citations": [
+          "ev-form-incident-date",
           "ev-form-incident-type",
           "ev-policy-coverage",
           "C-02"
@@ -238,10 +242,10 @@
     },
     "ops": {
       "n": 120,
-      "latency_ms_mean": 1.34,
-      "latency_ms_p50": 1.34,
-      "latency_ms_p95": 1.77,
-      "latency_ms_max": 3.92,
+      "latency_ms_mean": 1.56,
+      "latency_ms_p50": 1.5,
+      "latency_ms_p95": 2.3,
+      "latency_ms_max": 9.96,
       "agent_non_ok_rate": {
         "document_agent": "0/120 (0.0%)",
         "form_agent": "0/120 (0.0%)",
@@ -431,10 +435,10 @@
     },
     "ops": {
       "n": 200,
-      "latency_ms_mean": 1.28,
-      "latency_ms_p50": 1.14,
-      "latency_ms_p95": 1.8,
-      "latency_ms_max": 3.06,
+      "latency_ms_mean": 3.87,
+      "latency_ms_p50": 3.72,
+      "latency_ms_p95": 7.32,
+      "latency_ms_max": 9.76,
       "agent_non_ok_rate": {
         "document_agent": "0/200 (0.0%)",
         "form_agent": "0/200 (0.0%)",
@@ -447,14 +451,14 @@
         "low_quality": 7
       },
       "citation_existing_rate": 1.0,
-      "citation_supporting_rate": 1.0,
+      "citation_supporting_rate": 0.999,
       "evidence_store_schema_errors": 0,
       "regenerated_outputs": 0,
       "malformed_outputs_rejected": 0,
       "invented_citations_rejected": 0,
       "cost_eur_per_claim_default_offline": {
         "api_cost": 0.0,
-        "compute_cost": 2e-08,
+        "compute_cost": 5e-08,
         "assumption": "0.05 EUR per vCPU-hour"
       },
       "cost_eur_per_claim_if_llm_arbiter_enabled": {
@@ -486,12 +490,12 @@
       "decision": {
         "n": 120,
         "decision_accuracy": 0.9583,
-        "route_accuracy": 0.9083,
-        "joint_accuracy": 0.9083,
+        "route_accuracy": 0.9167,
+        "joint_accuracy": 0.9167,
         "automatic_route_precision": 1.0,
         "review_route_precision": 0.9254,
         "review_recall_cases_needing_human": 1.0,
-        "fraud_review_recall": 0.8421,
+        "fraud_review_recall": 0.8684,
         "human_or_fraud_review_rate": 0.5583,
         "abstention_rate_undetermined": 0.45,
         "decisions_without_valid_citation_rate": 0.0,
@@ -510,24 +514,24 @@
           },
           "fraud_review": {
             "automatic": 0,
-            "human_review": 6,
-            "fraud_review": 32
+            "human_review": 5,
+            "fraud_review": 33
           }
         }
       },
       "fraud": {
         "definition": "positive = routed to fraud_review; population = claims with a defined fraud label (all routes)",
-        "fraud_review_share_all_claims": 0.2667,
-        "fraud_review_share_at_10pct_prevalence": 0.0842,
+        "fraud_review_share_all_claims": 0.275,
+        "fraud_review_share_at_10pct_prevalence": 0.0868,
         "n": 103,
         "n_fraud": 38,
-        "tp": 32,
+        "tp": 33,
         "fp": 0,
-        "fn": 6,
+        "fn": 5,
         "tn": 65,
         "precision": 1.0,
-        "recall": 0.8421,
-        "f1": 0.9143,
+        "recall": 0.8684,
+        "f1": 0.9296,
         "fraud_risk_unknown_when_label_undefined": "17/17",
         "score_quantiles_honest": [
           0.013,
@@ -558,13 +562,6 @@
             "signals": []
           },
           {
-            "claim_id": "CLM-GEN-0221",
-            "scenario": "fraud_subtle",
-            "score": 0.5614,
-            "route": "human_review",
-            "signals": []
-          },
-          {
             "claim_id": "CLM-GEN-0286",
             "scenario": "fraud_subtle",
             "score": 0.2233,
@@ -573,6 +570,13 @@
               "amount_implausible_for_damage",
               "early_policy_claim"
             ]
+          },
+          {
+            "claim_id": "CLM-GEN-0402",
+            "scenario": "fraud_subtle",
+            "score": 0.3394,
+            "route": "human_review",
+            "signals": []
           }
         ]
       }
@@ -581,22 +585,22 @@
       "decision": {
         "n": 200,
         "decision_accuracy": 0.89,
-        "route_accuracy": 0.855,
-        "joint_accuracy": 0.855,
+        "route_accuracy": 0.86,
+        "joint_accuracy": 0.86,
         "automatic_route_precision": 0.9565,
         "review_route_precision": 0.8244,
         "review_recall_cases_needing_human": 0.973,
-        "fraud_review_recall": 0.9143,
+        "fraud_review_recall": 0.9286,
         "human_or_fraud_review_rate": 0.655,
         "abstention_rate_undetermined": 0.575,
         "decisions_without_valid_citation_rate": 0.0,
-        "required_clause_citation_recall": 0.8092,
+        "required_clause_citation_recall": 0.8244,
         "eligible_amount_exact_match": "53/53",
         "route_confusion_rows_expected_cols_predicted": {
           "automatic": {
             "automatic": 66,
-            "human_review": 10,
-            "fraud_review": 13
+            "human_review": 6,
+            "fraud_review": 17
           },
           "human_review": {
             "automatic": 0,
@@ -605,24 +609,24 @@
           },
           "fraud_review": {
             "automatic": 3,
-            "human_review": 3,
-            "fraud_review": 64
+            "human_review": 2,
+            "fraud_review": 65
           }
         }
       },
       "fraud": {
         "definition": "positive = routed to fraud_review; population = claims with a defined fraud label (all routes)",
-        "fraud_review_share_all_claims": 0.385,
-        "fraud_review_share_at_10pct_prevalence": 0.2029,
+        "fraud_review_share_all_claims": 0.41,
+        "fraud_review_share_at_10pct_prevalence": 0.2386,
         "n": 175,
         "n_fraud": 70,
-        "tp": 64,
-        "fp": 13,
-        "fn": 6,
-        "tn": 92,
-        "precision": 0.8312,
-        "recall": 0.9143,
-        "f1": 0.8707,
+        "tp": 65,
+        "fp": 17,
+        "fn": 5,
+        "tn": 88,
+        "precision": 0.7927,
+        "recall": 0.9286,
+        "f1": 0.8553,
         "fraud_risk_unknown_when_label_undefined": "25/25",
         "score_quantiles_honest": [
           0.015,
@@ -662,12 +666,10 @@
             ]
           },
           {
-            "claim_id": "CLM-CTL-0065",
-            "scenario": "noisy_honest",
-            "score": 0.5923,
-            "signals": [
-              "early_policy_claim"
-            ]
+            "claim_id": "CLM-CTL-0035",
+            "scenario": "clean_covered",
+            "score": 0.5754,
+            "signals": []
           }
         ],
         "false_negative_examples": [
@@ -706,7 +708,7 @@
     }
   },
   "perturbations": {
-    "n_runs": 108,
+    "n_runs": 114,
     "pass_rate": 1.0,
     "table": [
       {
@@ -853,6 +855,15 @@
         "regenerations": 0
       },
       {
+        "perturbation": "prompt_injection",
+        "family": "prompt_injection",
+        "n": 6,
+        "pass": 6,
+        "typical_outcome": "covered/automatic",
+        "states": [],
+        "regenerations": 0
+      },
+      {
         "perturbation": "rate_limited_arbiter",
         "family": "transient",
         "n": 6,
@@ -906,16 +917,16 @@
       }
     ],
     "ops": {
-      "n": 108,
-      "latency_ms_mean": 3.13,
-      "latency_ms_p50": 3.4,
-      "latency_ms_p95": 4.67,
-      "latency_ms_max": 6.02,
+      "n": 114,
+      "latency_ms_mean": 3.71,
+      "latency_ms_p50": 3.52,
+      "latency_ms_p95": 6.35,
+      "latency_ms_max": 13.39,
       "agent_non_ok_rate": {
-        "document_agent": "6/102 (5.9%)",
-        "form_agent": "6/102 (5.9%)",
-        "image_agent": "18/102 (17.6%)",
-        "policy_agent": "0/102 (0.0%)"
+        "document_agent": "6/108 (5.6%)",
+        "form_agent": "6/108 (5.6%)",
+        "image_agent": "18/108 (16.7%)",
+        "policy_agent": "0/108 (0.0%)"
       },
       "error_state_counts": {
         "extraction_failed": 18,
@@ -925,24 +936,176 @@
         "invalid_input": 12
       },
       "citation_existing_rate": 1.0,
-      "citation_supporting_rate": 0.9907,
+      "citation_supporting_rate": 0.9951,
       "evidence_store_schema_errors": 0,
       "regenerated_outputs": 18,
       "malformed_outputs_rejected": 6,
       "invented_citations_rejected": 6,
       "cost_eur_per_claim_default_offline": {
         "api_cost": 0.0,
-        "compute_cost": 4e-08,
+        "compute_cost": 5e-08,
         "assumption": "0.05 EUR per vCPU-hour"
       },
       "cost_eur_per_claim_if_llm_arbiter_enabled": {
-        "est_input_tokens": 1936,
-        "eur": 0.00581,
+        "est_input_tokens": 1954,
+        "eur": 0.00586,
         "assumption": "3.0 EUR per 1M tokens, tokens ~= len(EvidenceStore JSON)/4 + 400"
       }
     },
     "failures": []
   },
+  "counterfactual": {
+    "official4": {
+      "n_decisions": 4,
+      "effective_support_rate_all": 0.6923,
+      "effective_support_rate_automatic": 1.0,
+      "effective_support_rate_review_routes": 0.3846,
+      "decisions_with_decisive_uncited_evidence": 0,
+      "decisive_uncited_kinds": {},
+      "note": "leave-one-out: a citation is effective if removing it alone changes (decision, route, eligible amount, fraud risk). On review routes, removing evidence can only push further towards review, and independent contradictions are individually redundant: a low rate there means robustness, not unsupported citations."
+    },
+    "test": {
+      "n_decisions": 120,
+      "effective_support_rate_all": 0.7898,
+      "effective_support_rate_automatic": 1.0,
+      "effective_support_rate_review_routes": 0.5365,
+      "decisions_with_decisive_uncited_evidence": 0,
+      "decisive_uncited_kinds": {},
+      "note": "leave-one-out: a citation is effective if removing it alone changes (decision, route, eligible amount, fraud risk). On review routes, removing evidence can only push further towards review, and independent contradictions are individually redundant: a low rate there means robustness, not unsupported citations."
+    },
+    "control": {
+      "n_decisions": 200,
+      "effective_support_rate_all": 0.7593,
+      "effective_support_rate_automatic": 1.0,
+      "effective_support_rate_review_routes": 0.5818,
+      "decisions_with_decisive_uncited_evidence": 0,
+      "decisive_uncited_kinds": {},
+      "note": "leave-one-out: a citation is effective if removing it alone changes (decision, route, eligible amount, fraud risk). On review routes, removing evidence can only push further towards review, and independent contradictions are individually redundant: a low rate there means robustness, not unsupported citations."
+    },
+    "official4_details": [
+      {
+        "claim_id": "CLM-SYN-001",
+        "route": "automatic",
+        "cited": 9,
+        "effective": 9,
+        "redundant": [],
+        "decisive_uncited": [],
+        "what_would_change": [
+          "Sans ev-form-incident-date : undetermined / human_review, risque unknown.",
+          "Sans ev-form-incident-type : undetermined / human_review, risque unknown.",
+          "Sans ev-policy-coverage : undetermined / human_review, risque unknown.",
+          "Sans ev-policy-deductible : covered / human_review, risque low.",
+          "Sans ev-policy-window : covered / human_review, montant 1550.0, risque low.",
+          "Sans ev-pdf-estimate-amount : undetermined / human_review, risque unknown.",
+          "Sans ev-image-left-side-damage : undetermined / human_review, risque unknown.",
+          "Sans C-01 : covered / human_review, montant 1550.0, risque low.",
+          "Sans C-05 : covered / human_review, montant 1550.0, risque low."
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-002",
+        "route": "human_review",
+        "cited": 4,
+        "effective": 0,
+        "redundant": [
+          "ev-form-incident-type",
+          "ev-form-missing-repair-estimate",
+          "ev-image-front-bumper-clear",
+          "C-03"
+        ],
+        "decisive_uncited": [],
+        "what_would_change": []
+      },
+      {
+        "claim_id": "CLM-SYN-003",
+        "route": "fraud_review",
+        "cited": 9,
+        "effective": 5,
+        "redundant": [
+          "ev-form-declared-amount",
+          "ev-pdf-estimate-date",
+          "C-01",
+          "C-04"
+        ],
+        "decisive_uncited": [],
+        "what_would_change": [
+          "Sans ev-form-incident-date : undetermined / human_review, risque unknown.",
+          "Sans ev-form-incident-type : undetermined / human_review, risque unknown.",
+          "Sans ev-policy-coverage : undetermined / human_review, risque unknown.",
+          "Sans ev-pdf-estimate-amount : undetermined / human_review, risque unknown.",
+          "Sans ev-image-left-side-damage : undetermined / human_review, risque unknown."
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-004",
+        "route": "automatic",
+        "cited": 4,
+        "effective": 4,
+        "redundant": [],
+        "decisive_uncited": [],
+        "what_would_change": [
+          "Sans ev-form-incident-date : undetermined / human_review, risque unknown.",
+          "Sans ev-form-incident-type : undetermined / human_review, risque unknown.",
+          "Sans ev-policy-coverage : undetermined / human_review, risque unknown.",
+          "Sans C-02 : undetermined / human_review, risque high."
+        ]
+      }
+    ]
+  },
+  "duplicate_detection_official4": [
+    {
+      "claim_id": "CLM-SYN-001",
+      "decision": "covered",
+      "route": "automatic",
+      "fraud_score": 0.05,
+      "duplicates": []
+    },
+    {
+      "claim_id": "CLM-SYN-002",
+      "decision": "undetermined",
+      "route": "human_review",
+      "fraud_score": 0.05,
+      "duplicates": []
+    },
+    {
+      "claim_id": "CLM-SYN-003",
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "fraud_score": 0.9012,
+      "duplicates": [
+        {
+          "file": "damage-left-side.svg",
+          "sha256": "03aa8c99f0cdc1b5",
+          "previously_seen_in": [
+            "CLM-SYN-001"
+          ]
+        },
+        {
+          "file": "repair-estimate.txt",
+          "sha256": "490d89f63885bc42",
+          "previously_seen_in": [
+            "CLM-SYN-001"
+          ]
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-SYN-004",
+      "decision": "not_covered",
+      "route": "automatic",
+      "fraud_score": 0.7492,
+      "duplicates": [
+        {
+          "file": "repair-estimate.txt",
+          "sha256": "490d89f63885bc42",
+          "previously_seen_in": [
+            "CLM-SYN-001",
+            "CLM-SYN-003"
+          ]
+        }
+      ]
+    }
+  ],
   "demo": {
     "claim_id": "CLM-DEMO-001",
     "decision": "covered",
@@ -951,6 +1114,7 @@
     "eligible": 1550.0,
     "citations": [
       "ev-form-incident-date",
+      "ev-form-incident-type",
       "ev-pdf-estimate-amount",
       "ev-policy-coverage",
       "ev-policy-deductible",
@@ -1180,9 +1344,9 @@
           "roc_auc": 0.9279,
           "pr_auc": 0.9243,
           "brier": 0.1004,
-          "expected_cost_per_claim": 318.64,
+          "expected_cost_per_claim": 319.07,
           "recall_any_review": 0.9,
-          "false_review_rate_honest": 0.2714,
+          "false_review_rate_honest": 0.2857,
           "tp": 41,
           "fp": 0,
           "fn": 29,
@@ -1222,16 +1386,16 @@
     }
   },
   "all_runs_ops": {
-    "n": 433,
-    "latency_ms_mean": 1.76,
-    "latency_ms_p50": 1.43,
-    "latency_ms_p95": 4.27,
-    "latency_ms_max": 6.02,
+    "n": 439,
+    "latency_ms_mean": 3.17,
+    "latency_ms_p50": 2.72,
+    "latency_ms_p95": 6.64,
+    "latency_ms_max": 13.39,
     "agent_non_ok_rate": {
-      "document_agent": "6/427 (1.4%)",
-      "form_agent": "6/427 (1.4%)",
-      "image_agent": "29/427 (6.8%)",
-      "policy_agent": "12/427 (2.8%)"
+      "document_agent": "6/433 (1.4%)",
+      "form_agent": "6/433 (1.4%)",
+      "image_agent": "29/433 (6.7%)",
+      "policy_agent": "12/433 (2.8%)"
     },
     "error_state_counts": {
       "needs_human_review": 248,
@@ -1241,21 +1405,21 @@
       "invalid_input": 12
     },
     "citation_existing_rate": 1.0,
-    "citation_supporting_rate": 0.9977,
+    "citation_supporting_rate": 0.9983,
     "evidence_store_schema_errors": 0,
     "regenerated_outputs": 18,
     "malformed_outputs_rejected": 6,
     "invented_citations_rejected": 6,
     "cost_eur_per_claim_default_offline": {
       "api_cost": 0.0,
-      "compute_cost": 2e-08,
+      "compute_cost": 4e-08,
       "assumption": "0.05 EUR per vCPU-hour"
     },
     "cost_eur_per_claim_if_llm_arbiter_enabled": {
-      "est_input_tokens": 2003,
-      "eur": 0.00601,
+      "est_input_tokens": 2007,
+      "eur": 0.00602,
       "assumption": "3.0 EUR per 1M tokens, tokens ~= len(EvidenceStore JSON)/4 + 400"
     }
   },
-  "bench_wall_time_s": 7.4
+  "bench_wall_time_s": 13.3
 }
