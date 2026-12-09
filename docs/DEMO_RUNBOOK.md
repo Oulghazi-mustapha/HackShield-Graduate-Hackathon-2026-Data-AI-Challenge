@@ -37,6 +37,20 @@ start report\VeriClaim_Softmax_Rapport.pdf
 Si l'on a pris du retard à 3:45, sauter le moment fort 3 et le citer oralement (« le détecteur de doublons se
 déclenche sur CLM-SYN-003 et 004, c'est dans le rapport, page 6 »).
 
+## Étape facultative — intégration par l'API (si une question porte sur le branchement au SI)
+
+Avant la soutenance, dans un second terminal : `uvicorn vericlaim.api:app --host 127.0.0.1 --port 8000`.
+Pendant la soutenance, en 30 secondes :
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/claims -H "Content-Type: application/json" -d '{"claim_id":"API-DEMO-001","policy_id":"POL-SYN-AUTO-001","estimated_amount_eur":1850,"incident":{"date":"2026-11-17","type":"collision","description":"Lateral impact while parking."},"attachments":["../sample-claim/damage-left-side.svg","../sample-claim/repair-estimate.txt"]}'
+```
+
+À dire : « Le système de gestion des sinistres envoie le dossier, il reçoit la décision, l'EvidenceStore et la trace.
+Un dossier invalide revient en 200 avec l'état `invalid_input` et une revue humaine, jamais une exception. » Variante
+PowerShell et codes d'erreur : `docs/INTEGRATION.md`. Plan B : montrer `http://127.0.0.1:8000/docs`, ou le fichier
+`docs/openapi.json`.
+
 ## Les 3 moments forts
 
 ### Moment fort 1 — injection de prompt neutralisée en direct (`python demo.py --moment injection`)

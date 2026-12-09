@@ -50,7 +50,10 @@ def _count_tests() -> str:
 N_TESTS = _count_tests()
 
 # Finalisation additions, documented in sections 5 (technologies) and 6 (modifications).
-TECH_ADDITIONS: list[list[str]] = []
+TECH_ADDITIONS: list[list[str]] = [
+    ["intégration", "API FastAPI : POST /claims (contrat et codes d'erreur dans docs/INTEGRATION.md, schéma OpenAPI généré dans "
+     "docs/openapi.json) ; un dossier invalide renvoie un état, pas une erreur HTTP", "oui"],
+]
 MODIF_ADDITIONS: list[str] = [
     "portail : gravités affichées en français (léger, modéré, important, aucun ; valeurs internes inchangées) ; "
     "en-tête du graphe des preuves « N preuves citées sur M », calculé depuis l'EvidenceStore.",
@@ -58,6 +61,9 @@ MODIF_ADDITIONS: list[str] = [
     "enregistrements existants du banc (section 11, portail, docs/CHIFFRES_CLES.md).",
     "eval/baseline_naive.py : comparaison avec une politique naïve « tout automatique », mêmes enregistrements et mêmes "
     "hypothèses de coût (section 8).",
+    "docs/INTEGRATION.md et docs/openapi.json : couture d'intégration avec un système de gestion des sinistres (contrat de "
+    "POST /claims, codes de réponse vérifiés sur un serveur local, commandes curl et PowerShell prêtes à copier) ; étape "
+    "facultative ajoutée au déroulé de démonstration (section 13).",
 ]
 
 
@@ -618,6 +624,14 @@ def build():
                   "vérifiées mais non citées.",
                   "Seuil de revue : un premier réglage sur la prévalence brute des jeux générés envoyait la moitié des dossiers "
                   "en revue fraude. La repondération et la contrainte de capacité ont été ajoutées."])
+    s.append(p("Couture d'intégration", H2))
+    s.append(p("Un système de gestion des sinistres peut déjà appeler le pipeline par l'API FastAPI : POST /claims reçoit un "
+               "dossier au format du kit et renvoie la décision, l'EvidenceStore conforme au schéma amont, les états d'erreur et "
+               "la trace. Codes : 200 pour tout dossier traité, y compris invalide (état invalid_input et revue humaine, jamais "
+               "une exception) ; 400 si une pièce pointe hors du dossier data/ ; 422 si le corps n'est pas un objet JSON ; 404 "
+               "pour un cas inconnu. Le schéma OpenAPI est généré par FastAPI (docs/openapi.json), et la commande curl est "
+               "documentée dans docs/INTEGRATION.md. Manquent pour la production : transport sécurisé des pièces, "
+               "authentification, persistance et contrat versionné."))
     s.append(p("Améliorations futures et perspectives produit", H2))
     s.append(p("Un cahier des charges produit, rédigé pendant le hackathon, décrit une application plus large que les 8 exigences "
                "de l'email AXA : import et persistance des dossiers, actions de revue journalisées, API étendue, front applicatif. "
