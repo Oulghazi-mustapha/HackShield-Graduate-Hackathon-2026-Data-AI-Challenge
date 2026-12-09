@@ -9,7 +9,7 @@ décision, citations et score de fraude → cas dégradé**. Les trois moments f
 ```powershell
 cd HackShield-Graduate-Hackathon-2026-Data-AI-Challenge
 .venv\Scripts\activate
-python -m pytest                    # doit afficher "54 passed" ; garder le terminal ouvert
+python -m pytest                    # doit afficher "61 passed" ; garder le terminal ouvert
 python -m vericlaim.portal          # régénère results/portal/index.html
 start results\portal\index.html     # ouvrir le portail dans le navigateur, onglet prêt sur CLM-SYN-001
 start report\VeriClaim_Softmax_Rapport.pdf
@@ -35,7 +35,7 @@ start report\VeriClaim_Softmax_Rapport.pdf
 | 6:30–7:00 | Limites et conclusion | PDF, page « 12. Limites » | — | Données synthétiques : une partie des scores mesure la cohérence interne. Agent image limité aux SVG du kit. Finir par 2 des 5 phrases ci-dessous. |
 
 Si l'on a pris du retard à 3:45, sauter le moment fort 3 et le citer oralement (« le détecteur de doublons se
-déclenche sur CLM-SYN-003 et 004, c'est dans le rapport, page 6 »).
+déclenche sur CLM-SYN-003 et 004, c'est dans le rapport, page 7 »).
 
 ## Étape facultative — intégration par l'API (si une question porte sur le branchement au SI)
 
@@ -105,7 +105,7 @@ Pannes probables et parade :
 * **`python` introuvable ou mauvais environnement** : `.venv\Scripts\python demo.py ...` ; sinon plan B.
 * **Portail vide** : il manque `data/generated` (le portail montre alors les cas fournis uniquement, c'est suffisant) ; sinon ouvrir les PNG.
 * **Accents mal affichés dans le terminal** : les sorties sont en ASCII, rien à faire.
-* **Pas de machine** : le PDF (pages 5 à 9) et les PNG couvrent toute la démonstration.
+* **Pas de machine** : le PDF (pages 5 à 11) et les PNG couvrent toute la démonstration.
 
 Pour régénérer les sorties enregistrées après une modification :
 
