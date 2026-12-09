@@ -269,6 +269,9 @@ def main() -> None:
         rec["fraud_risk_match"] = rec["fraud_risk"] == e["fraud_risk"]
         rec["eligible_expected"] = 1550 if c.claim_id == "CLM-SYN-001" else None
         official.append(rec)
+    ex = orch.run(load_dataset(DATASET)[0])
+    example = {k: v for k, v in ex.decision.model_dump(mode="json").items()}
+    (RESULTS / "example-decision.json").write_text(json.dumps(example, indent=2, ensure_ascii=False), encoding="utf-8")
     demo = [summarise_run(orch.run(load_sample_claim(ROOT / "data" / "sample-claim", DATASET / "policies.json")), None, orch)]
     test = run_generated(orch, "dev", "test")
     control = run_generated(orch, "control", None)

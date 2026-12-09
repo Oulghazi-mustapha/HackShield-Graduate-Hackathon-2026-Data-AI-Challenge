@@ -105,9 +105,9 @@ vue 1.0, zone 0.9718, gravite 0.8789 (a une classe pres 1.0), low_quality P=1.0 
 
 ## Exploitation (toutes executions)
 
-latence moyenne 3.18 ms, p50 1.68 ms, p95 10.07 ms, max 23.52 ms ; erreurs de schema EvidenceStore : 0 ; sorties regenerees : 18 ; citations inventees rejetees : 6 ; sorties malformees rejetees : 6.
+latence moyenne 3.6 ms, p50 1.53 ms, p95 14.31 ms, max 46.05 ms ; erreurs de schema EvidenceStore : 0 ; sorties regenerees : 18 ; citations inventees rejetees : 6 ; sorties malformees rejetees : 6.
 
-Cout par dossier (chemin par defaut hors ligne) : API 0.0 EUR, calcul 4e-08 EUR (0.05 EUR per vCPU-hour). Si l'arbitre LLM optionnel etait active : ~2003 tokens, ~0.00601 EUR (3.0 EUR per 1M tokens, tokens ~= len(EvidenceStore JSON)/4 + 400).
+Cout par dossier (chemin par defaut hors ligne) : API 0.0 EUR, calcul 5e-08 EUR (0.05 EUR per vCPU-hour). Si l'arbitre LLM optionnel etait active : ~2003 tokens, ~0.00601 EUR (3.0 EUR per 1M tokens, tokens ~= len(EvidenceStore JSON)/4 + 400).
 
 | agent | taux non-ok |
 | --- | --- |

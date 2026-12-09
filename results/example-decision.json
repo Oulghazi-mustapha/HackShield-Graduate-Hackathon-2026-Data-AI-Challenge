@@ -1,0 +1,54 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.05,
+  "fraud_risk": "low",
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550.0,
+  "citations": [
+    "ev-form-incident-date",
+    "ev-pdf-estimate-amount",
+    "ev-policy-coverage",
+    "ev-policy-deductible",
+    "ev-policy-window",
+    "ev-image-left-side-damage",
+    "C-01",
+    "C-05"
+  ],
+  "confidence": 0.9,
+  "needs_human_review": false,
+  "explanation": "Collision couverte (C-01). Le montant eligible est le devis de 1850 EUR moins la franchise de 300 EUR, soit 1550 EUR (C-05).",
+  "reasoning_steps": [
+    {
+      "step": "input_sufficiency",
+      "result": "ok"
+    },
+    {
+      "step": "coverage_eligibility",
+      "result": "eligible",
+      "clause": "C-01"
+    },
+    {
+      "step": "evidence_completeness",
+      "result": "complete"
+    },
+    {
+      "step": "fraud_review",
+      "result": "not_triggered",
+      "score": 0.05,
+      "risk": "low"
+    },
+    {
+      "step": "coverage_amount",
+      "estimate_eur": 1850.0,
+      "deductible_eur": 300.0,
+      "eligible_eur": 1550.0,
+      "route": "automatic",
+      "review_reasons": []
+    }
+  ],
+  "error_states": [],
+  "decided_by": "rule-arbiter",
+  "disclaimer": "Prototype de recherche sur donnees synthetiques : ceci n'est pas une decision d'assurance reelle. Un signal de fraude n'est pas une preuve de fraude (C-04)."
+}

@@ -1,5 +1,5 @@
 {
-  "generated_at_unix": 1796825311,
+  "generated_at_unix": 1796825531,
   "protocol": {
     "official4": "4 provided cases vs expected-results.json (dev labels, visible; not used for tuning)",
     "test": "generated dev pool, held-out 20% stratified split (seed 2026/13) never used for tuning",
@@ -236,10 +236,10 @@
     },
     "ops": {
       "n": 120,
-      "latency_ms_mean": 1.39,
-      "latency_ms_p50": 1.37,
-      "latency_ms_p95": 2.01,
-      "latency_ms_max": 2.26,
+      "latency_ms_mean": 1.34,
+      "latency_ms_p50": 1.36,
+      "latency_ms_p95": 1.9,
+      "latency_ms_max": 2.16,
       "agent_non_ok_rate": {
         "document_agent": "0/120 (0.0%)",
         "form_agent": "0/120 (0.0%)",
@@ -425,10 +425,10 @@
     },
     "ops": {
       "n": 200,
-      "latency_ms_mean": 1.88,
-      "latency_ms_p50": 1.44,
-      "latency_ms_p95": 4.43,
-      "latency_ms_max": 7.46,
+      "latency_ms_mean": 1.69,
+      "latency_ms_p50": 1.22,
+      "latency_ms_p95": 4.65,
+      "latency_ms_max": 7.29,
       "agent_non_ok_rate": {
         "document_agent": "0/200 (0.0%)",
         "form_agent": "0/200 (0.0%)",
@@ -448,7 +448,7 @@
       "invented_citations_rejected": 0,
       "cost_eur_per_claim_default_offline": {
         "api_cost": 0.0,
-        "compute_cost": 3e-08,
+        "compute_cost": 2e-08,
         "assumption": "0.05 EUR per vCPU-hour"
       },
       "cost_eur_per_claim_if_llm_arbiter_enabled": {
@@ -894,10 +894,10 @@
     ],
     "ops": {
       "n": 108,
-      "latency_ms_mean": 7.67,
-      "latency_ms_p50": 7.4,
-      "latency_ms_p95": 13.2,
-      "latency_ms_max": 23.52,
+      "latency_ms_mean": 9.73,
+      "latency_ms_p50": 7.82,
+      "latency_ms_p95": 24.62,
+      "latency_ms_max": 46.05,
       "agent_non_ok_rate": {
         "document_agent": "6/102 (5.9%)",
         "form_agent": "6/102 (5.9%)",
@@ -919,7 +919,7 @@
       "invented_citations_rejected": 6,
       "cost_eur_per_claim_default_offline": {
         "api_cost": 0.0,
-        "compute_cost": 1.1e-07,
+        "compute_cost": 1.4e-07,
         "assumption": "0.05 EUR per vCPU-hour"
       },
       "cost_eur_per_claim_if_llm_arbiter_enabled": {
@@ -1208,10 +1208,10 @@
   },
   "all_runs_ops": {
     "n": 433,
-    "latency_ms_mean": 3.18,
-    "latency_ms_p50": 1.68,
-    "latency_ms_p95": 10.07,
-    "latency_ms_max": 23.52,
+    "latency_ms_mean": 3.6,
+    "latency_ms_p50": 1.53,
+    "latency_ms_p95": 14.31,
+    "latency_ms_max": 46.05,
     "agent_non_ok_rate": {
       "document_agent": "6/427 (1.4%)",
       "form_agent": "6/427 (1.4%)",
@@ -1233,7 +1233,7 @@
     "invented_citations_rejected": 6,
     "cost_eur_per_claim_default_offline": {
       "api_cost": 0.0,
-      "compute_cost": 4e-08,
+      "compute_cost": 5e-08,
       "assumption": "0.05 EUR per vCPU-hour"
     },
     "cost_eur_per_claim_if_llm_arbiter_enabled": {
@@ -1242,5 +1242,5 @@
       "assumption": "3.0 EUR per 1M tokens, tokens ~= len(EvidenceStore JSON)/4 + 400"
     }
   },
-  "bench_wall_time_s": 14.1
+  "bench_wall_time_s": 13.9
 }
