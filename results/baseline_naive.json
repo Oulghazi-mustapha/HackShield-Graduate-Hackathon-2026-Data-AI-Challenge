@@ -1,0 +1,62 @@
+{
+  "cost_assumptions_eur": {
+    "fraud_paid_automatically": 2000.0,
+    "human_review": 60.0,
+    "fraud_review": 150.0,
+    "honest_customer_friction": 100.0,
+    "human_catch_rate": 0.5
+  },
+  "target_prevalence": 0.1,
+  "population": "claims with a defined fraud label for costs; incomplete claims counted separately",
+  "source": "results/records/{test,control}.jsonl",
+  "test": {
+    "n": 120,
+    "naive_all_automatic": {
+      "frauds_paid_automatically": 38,
+      "frauds_total": 38,
+      "honest_sent_to_review": 0,
+      "honest_total": 65,
+      "incomplete_settled_without_evidence": 17,
+      "incomplete_total": 17,
+      "review_rate": 0.0,
+      "expected_cost_per_claim_eur": 737.86,
+      "expected_cost_per_claim_eur_at_target_prevalence": 200.0
+    },
+    "veriClaim_routing": {
+      "frauds_paid_automatically": 4,
+      "frauds_total": 38,
+      "honest_sent_to_review": 8,
+      "honest_total": 65,
+      "incomplete_settled_without_evidence": 0,
+      "incomplete_total": 17,
+      "review_rate": 0.4917,
+      "expected_cost_per_claim_eur": 160.19,
+      "expected_cost_per_claim_eur_at_target_prevalence": 50.93
+    }
+  },
+  "control": {
+    "n": 200,
+    "naive_all_automatic": {
+      "frauds_paid_automatically": 70,
+      "frauds_total": 70,
+      "honest_sent_to_review": 0,
+      "honest_total": 105,
+      "incomplete_settled_without_evidence": 25,
+      "incomplete_total": 25,
+      "review_rate": 0.0,
+      "expected_cost_per_claim_eur": 800.0,
+      "expected_cost_per_claim_eur_at_target_prevalence": 200.0
+    },
+    "veriClaim_routing": {
+      "frauds_paid_automatically": 5,
+      "frauds_total": 70,
+      "honest_sent_to_review": 30,
+      "honest_total": 105,
+      "incomplete_settled_without_evidence": 0,
+      "incomplete_total": 25,
+      "review_rate": 0.6,
+      "expected_cost_per_claim_eur": 145.49,
+      "expected_cost_per_claim_eur_at_target_prevalence": 64.16
+    }
+  }
+}

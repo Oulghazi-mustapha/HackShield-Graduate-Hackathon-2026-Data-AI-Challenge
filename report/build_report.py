@@ -28,6 +28,7 @@ M = json.loads((RES / "metrics.json").read_text(encoding="utf-8"))
 FM = json.loads((RES / "fraud_model.json").read_text(encoding="utf-8"))
 IM = json.loads((RES / "image_eval.json").read_text(encoding="utf-8"))
 FLOW = json.loads((RES / "flow_metrics.json").read_text(encoding="utf-8")) if (RES / "flow_metrics.json").exists() else None
+NAIVE = json.loads((RES / "baseline_naive.json").read_text(encoding="utf-8")) if (RES / "baseline_naive.json").exists() else None
 TEAM = json.loads((ROOT / "report" / "team.json").read_text(encoding="utf-8"))
 REC = {n: [json.loads(x) for x in (RES / "records" / f"{n}.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
        for n in ("official4", "test", "control", "perturbations")}
@@ -55,6 +56,8 @@ MODIF_ADDITIONS: list[str] = [
     "en-tête du graphe des preuves « N preuves citées sur M », calculé depuis l'EvidenceStore.",
     "eval/flow_metrics.py : taux de décision automatique sur flux propre (dossiers honnêtes et complets), calculé depuis les "
     "enregistrements existants du banc (section 11, portail, docs/CHIFFRES_CLES.md).",
+    "eval/baseline_naive.py : comparaison avec une politique naïve « tout automatique », mêmes enregistrements et mêmes "
+    "hypothèses de coût (section 8).",
 ]
 
 
@@ -309,6 +312,28 @@ def build():
                      " ".join(c["citations"]), f"{c['exp_decision']} / {c['exp_route']} / {c['exp_fraud_risk']}"])
     s.append(table(rows, [2 * cm, 1.8 * cm, 1.8 * cm, 1.2 * cm, 1.1 * cm, 1.2 * cm, 5.2 * cm, 2.7 * cm], font=7))
     s.append(p(f"Les 4 cas sont tous conformes (décision, route, risque, clauses requises) : <b>{M['official4']['all_match']}</b>."))
+    if NAIVE:
+        s.append(p("Baseline naïve : tout décider automatiquement", H2))
+        eur = lambda v: f"{v:.2f} EUR".replace(".", ",")  # noqa: E731
+        rows = [["mesure", "naïve, test", "VeriClaim, test", "naïve, contrôle", "VeriClaim, contrôle"]]
+        def cells(key, fmt=str):
+            return [fmt(NAIVE[sp][pol][key]) for sp in ("test", "control") for pol in ("naive_all_automatic", "veriClaim_routing")]
+        def tot(key, total):
+            return [f"{NAIVE[sp][pol][key]}/{NAIVE[sp][pol][total]}" for sp in ("test", "control") for pol in ("naive_all_automatic", "veriClaim_routing")]
+        for lab, vals in (("fraudes payées automatiquement", tot("frauds_paid_automatically", "frauds_total")),
+                          ("dossiers incomplets tranchés sans preuve suffisante", tot("incomplete_settled_without_evidence", "incomplete_total")),
+                          ("dossiers honnêtes envoyés en revue", tot("honest_sent_to_review", "honest_total")),
+                          ("taux de revue", cells("review_rate", lambda v: f"{v * 100:.1f} %".replace(".", ","))),
+                          ("coût attendu par dossier (prévalence du jeu)", cells("expected_cost_per_claim_eur", eur)),
+                          ("coût attendu par dossier (prévalence 10 %)", cells("expected_cost_per_claim_eur_at_target_prevalence", eur))):
+            rows.append([lab, vals[0], vals[1], vals[2], vals[3]])
+        s.append(table(rows, [5.6 * cm, 2.7 * cm, 2.9 * cm, 2.9 * cm, 2.9 * cm], font=7))
+        ca = NAIVE["cost_assumptions_eur"]
+        s.append(p(f"Mêmes enregistrements du banc et mêmes hypothèses de coût que pour le choix du seuil (fraude payée "
+                   f"{ca['fraud_paid_automatically']:g} EUR, revue humaine {ca['human_review']:g} EUR, enquête {ca['fraud_review']:g} EUR, "
+                   f"friction {ca['honest_customer_friction']:g} EUR). La politique naïve n'envoie personne en revue mais paie toutes "
+                   "les fraudes et tranche les dossiers incomplets sans preuve ; ces derniers n'ont pas de prix dans le modèle de coût "
+                   "et sont seulement comptés. Source : results/baseline_naive.json (eval/baseline_naive.py).", SM))
     s.append(p("Extraction et preuves (exact match contre la vérité terrain)", H2))
     rows = [["champ", "test", "contrôle"]] + [[k, v, ctl["extraction"].get(k)] for k, v in tst["extraction"].items()
                                               if k != "estimate_amount_and_date_by_template"]
