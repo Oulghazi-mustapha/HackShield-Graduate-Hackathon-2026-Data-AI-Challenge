@@ -48,6 +48,7 @@ def run_payload(run: RunResult, expected: dict | None = None, group: str = "") -
         "trace": [{"step": t.step, "status": t.status, "detail": t.detail, "state": t.error_state.value if t.error_state else None,
                    "attempt": t.attempt, "ms": round(t.duration_ms, 2)} for t in run.trace],
         "letter": run.letter, "latency_ms": round(run.latency_ms, 2), "error_states": run.error_states,
+        "counterfactual": run.counterfactual,
     }
 
 
@@ -59,11 +60,14 @@ def collect(include_generated: bool = True) -> tuple[list[dict], dict]:
     runs = []
     for c in load_dataset(ds):
         e = expected[c.claim_id]
-        runs.append(run_payload(orch.run(c), {"decision": e["coverage_decision"], "route": e["route"],
+        rr = orch.run(c)
+        orch.explain(rr)
+        runs.append(run_payload(rr, {"decision": e["coverage_decision"], "route": e["route"],
                                               "fraud_risk": e["fraud_risk"], "citations": e["required_citations"]},
                                 "cas fournis"))
-    runs.append(run_payload(orch.run(load_sample_claim(ROOT / "data" / "sample-claim", ds / "policies.json")), None,
-                            "cas fournis"))
+    demo = orch.run(load_sample_claim(ROOT / "data" / "sample-claim", ds / "policies.json"))
+    orch.explain(demo)
+    runs.append(run_payload(demo, None, "cas fournis"))
     hal = Orchestrator(arbiter=HallucinatingArbiter(), parallel=False).run(load_dataset(ds)[0])
     p = run_payload(hal, None, "pannes injectees")
     p["claim_id"] = hal.claim_id + " (citation inventee rejetee)"
@@ -77,6 +81,7 @@ def collect(include_generated: bool = True) -> tuple[list[dict], dict]:
             if splits.get(lab["claim_id"]) != "test":
                 continue
             r = orch.run(load_sample_claim(gen / lab["claim_id"], gen / "policies.json"))
+            orch.explain(r)
             runs.append(run_payload(r, {"decision": lab["decision"], "route": lab["route"], "scenario": lab["scenario"],
                                         "fraud": lab["fraud"], "citations": lab["required_citations"]}, "test genere"))
     meta = {"thresholds": orch.thresholds, "n": len(runs)}
@@ -193,6 +198,15 @@ function waterfall(run){
     <span>methode : ${esc(run.fraud.method)}${run.fraud.evaluable?'':' - non evaluable : risque <b>unknown</b>'}</span></div>
     <p class="notice">Agregation noisy-OR : chaque signal ajoute w&middot;(1 - score courant). Un score est une priorite de revue, jamais une preuve de fraude (C-04).</p>`;
 }
+function cfCard(r){
+  const cf=r.counterfactual; if(!cf) return '';
+  const items = cf.what_would_change_the_decision.length ? cf.what_would_change_the_decision.map(s=>`<li>${linkify(s, r)}</li>`).join('')
+    : '<li class="muted">Aucune preuve ne change seule la decision.</li>';
+  return `<div class="card"><h2>Ce qui changerait la decision (ablation leave-one-out)</h2><ul style="margin:0 0 8px 18px;padding:0">${items}</ul>
+   <div>Citations effectives : <b>${cf.n_cited_effective} / ${cf.n_cited}</b>${cf.redundant_citations.length?` - redondantes (chacune non suffisante seule a changer l'issue) : ${cf.redundant_citations.map(c=>citeBtn(c,r)).join(' ')}`:''}
+   ${cf.decisive_uncited.length?` - <span class="badge b-bad">decisives non citees</span> ${cf.decisive_uncited.map(c=>citeBtn(c,r)).join(' ')}`:''}</div>
+   <p class="notice" style="margin-top:6px">On retire une preuve de l'EvidenceStore et on rejoue coherence, RAG, fraude et arbitre (sans relire aucune piece brute).</p></div>`;
+}
 function show(i){
   current=i; list(); const r=RUNS[i], d=r.decision;
   const clauses=r.evidences.filter(e=>e.kind==='clause'), evs=r.evidences.filter(e=>e.kind!=='clause');
@@ -209,6 +223,7 @@ function show(i){
   <div class="card"><h2>Decision et citations</h2><p class="expl">${linkify(d.explanation, r)}</p>
    <div>Citations : ${d.citations.map(c=>citeBtn(c,r)).join(' ')}</div>
    <p class="notice" style="margin-top:8px">Cliquer une citation surligne la preuve ou la clause correspondante. ${esc(d.disclaimer)}</p></div>
+  ${cfCard(r)}
   <div class="card"><h2>Etapes de l'arbitre (ordre fixe)</h2><div class="steps">${steps}</div></div>
   <div class="card"><h2>Cascade du score de fraude</h2>${waterfall(r)}</div>
   <div class="card"><h2>Coherence : ${esc(r.consistency.status)}</h2>${r.consistency.issues.length? r.consistency.issues.map(x=>`<div class="issue"><span class="badge ${x.severity==='material'?'b-bad':'b-warn'}">${esc(x.severity)}</span> <b class="mono">${esc(x.code)}</b> ${esc(x.message)}<br>${x.evidence_ids.map(e=>citeBtn(e,r)).join(' ')}</div>`).join('') : '<p class="muted">Aucune incoherence detectee.</p>'}</div>

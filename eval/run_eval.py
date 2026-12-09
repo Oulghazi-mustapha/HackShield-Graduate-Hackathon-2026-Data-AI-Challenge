@@ -61,6 +61,11 @@ def summarise_run(r, lab: dict | None, orch) -> dict:
            "schema_errors": r.schema_errors, "citation_rejections": r.citation_rejections,
            "evaluable": r.store.fraud.evaluable, "signals": [s["code"] for s in r.store.fraud.signal_details],
            "tokens_if_llm": r.est_llm_tokens}
+    cf = r.counterfactual
+    if cf:
+        rec.update({"cf_cited": cf["n_cited"], "cf_effective": cf["n_cited_effective"],
+                    "cf_redundant": cf["redundant_citations"], "cf_decisive_uncited": cf["decisive_uncited"],
+                    "cf_sentences": cf["what_would_change_the_decision"]})
     if lab:
         rec.update({"exp_decision": lab["decision"], "exp_route": lab["route"], "fraud_label": lab.get("fraud"),
                     "scenario": lab.get("scenario"), "required_citations": lab.get("required_citations", [])})
@@ -199,14 +204,39 @@ def ops_metrics(recs: list[dict]) -> dict:
                 "assumption": f"{LLM_EUR_PER_1M_TOKENS} EUR per 1M tokens, tokens ~= len(EvidenceStore JSON)/4 + 400"}}
 
 
-def run_generated(orch, set_name: str, split: str | None) -> list[dict]:
+def run_generated(orch, set_name: str, split: str | None, explain: bool = False) -> list[dict]:
     recs = []
     for lab in load_labels(set_name):
         if split and lab["split"] != split:
             continue
         r = orch.run(load_sample_claim(Path(lab["dir"]), Path(lab["policies"])))
+        if explain:
+            orch.explain(r)
         recs.append(summarise_run(r, lab, orch))
     return recs
+
+
+def counterfactual_metrics(recs: list[dict]) -> dict:
+    rs = [r for r in recs if "cf_cited" in r and r["cf_cited"]]
+    if not rs:
+        return {}
+
+    def rate(xs):
+        c = sum(x["cf_cited"] for x in xs)
+        return round(sum(x["cf_effective"] for x in xs) / c, 4) if c else None
+    auto = [r for r in rs if r["route"] == "automatic"]
+    rev = [r for r in rs if r["route"] != "automatic"]
+    return {"n_decisions": len(rs),
+            "effective_support_rate_all": rate(rs),
+            "effective_support_rate_automatic": rate(auto),
+            "effective_support_rate_review_routes": rate(rev),
+            "decisions_with_decisive_uncited_evidence": sum(bool(r["cf_decisive_uncited"]) for r in rs),
+            "decisive_uncited_kinds": dict(Counter(x.split("-")[1] if x.startswith("ev-") else "clause"
+                                                   for r in rs for x in r["cf_decisive_uncited"])),
+            "note": ("leave-one-out: a citation is effective if removing it alone changes (decision, route, eligible "
+                     "amount, fraud risk). On review routes, removing evidence can only push further towards review, "
+                     "and independent contradictions are individually redundant: a low rate there means robustness, "
+                     "not unsupported citations.")}
 
 
 def run_perturbations(policies_dataset: dict) -> tuple[list[dict], list[dict]]:
@@ -267,6 +297,7 @@ def main() -> None:
     for c in load_dataset(DATASET):
         e = expected[c.claim_id]
         r = orch.run(c)
+        orch.explain(r)
         rec = summarise_run(r, {"decision": e["coverage_decision"], "route": e["route"], "scenario": "official",
                                 "fraud": {"low": 0, "high": 1}.get(e["fraud_risk"]),
                                 "required_citations": e["required_citations"]}, orch)
@@ -278,8 +309,19 @@ def main() -> None:
     example = {k: v for k, v in ex.decision.model_dump(mode="json").items()}
     (RESULTS / "example-decision.json").write_text(json.dumps(example, indent=2, ensure_ascii=False), encoding="utf-8")
     demo = [summarise_run(orch.run(load_sample_claim(ROOT / "data" / "sample-claim", DATASET / "policies.json")), None, orch)]
-    test = run_generated(orch, "dev", "test")
-    control = run_generated(orch, "control", None)
+    test = run_generated(orch, "dev", "test", explain=True)
+    control = run_generated(orch, "control", None, explain=True)
+    # duplicate detection on the provided cases, processed in file order with a shared history
+    from vericlaim.history import ClaimHistory
+    horch = Orchestrator(parallel=False, history=ClaimHistory())
+    duplicates = []
+    for c in load_dataset(DATASET):
+        r = horch.run(c)
+        duplicates.append({"claim_id": c.claim_id, "decision": r.decision.decision, "route": r.decision.route,
+                           "fraud_score": r.decision.fraud_score,
+                           "duplicates": [{"file": e.attributes["file"], "sha256": e.attributes["sha256"][:16],
+                                           "previously_seen_in": e.attributes["previously_seen_in"]}
+                                          for e in r.store.by_kind("duplicate_attachment")]})
     pert, pert_table = run_perturbations(load_policies(DATASET / "policies.json"))
     gbm = Orchestrator(parallel=False, fraud_backend="gbm") if (ROOT / "models" / "fraud_gbm.txt").exists() else None
     test_gbm = run_generated(gbm, "dev", "test") if gbm else []
@@ -327,6 +369,13 @@ def main() -> None:
                           "table": pert_table, "ops": ops_metrics(pert),
                           "failures": [{k: r[k] for k in ("claim_id", "perturbation", "decision", "route", "error_states")}
                                        for r in pert if not r["pass"]][:10]},
+        "counterfactual": {"official4": counterfactual_metrics(official), "test": counterfactual_metrics(test),
+                           "control": counterfactual_metrics(control),
+                           "official4_details": [{"claim_id": r["claim_id"], "route": r["route"], "cited": r["cf_cited"],
+                                                  "effective": r["cf_effective"], "redundant": r["cf_redundant"],
+                                                  "decisive_uncited": r["cf_decisive_uncited"],
+                                                  "what_would_change": r["cf_sentences"]} for r in official]},
+        "duplicate_detection_official4": duplicates,
         "demo": {k: demo[0][k] for k in ("claim_id", "decision", "route", "fraud_risk", "eligible", "citations", "error_states")},
         "image_agent": image,
         "fraud_model_comparison": {k: fraud_model.get(k) for k in ("population_sizes", "chosen_model", "thresholds",
@@ -382,6 +431,20 @@ def write_markdown(m: dict) -> None:
     L += ["", "## Extraction (exact match vs verite terrain)", "", _row("champ", "test", "controle"), _row("---", "---", "---")]
     for k in m["test"]["extraction"]:
         L.append(_row(k, m["test"]["extraction"][k], m["control"]["extraction"].get(k)))
+    cf = m.get("counterfactual") or {}
+    if cf:
+        L += ["", "## Contrefactuels (ablation leave-one-out)", "", _row("metrique", "4 cas", "test", "controle"), _row("---", "---", "---", "---")]
+        for k in ("effective_support_rate_all", "effective_support_rate_automatic", "effective_support_rate_review_routes",
+                  "decisions_with_decisive_uncited_evidence"):
+            L.append(_row(k, cf["official4"].get(k), cf["test"].get(k), cf["control"].get(k)))
+        L += ["", cf["test"].get("note", "")]
+    dd = m.get("duplicate_detection_official4") or []
+    if dd:
+        L += ["", "## Detection de doublons (4 cas fournis, ordre du fichier, historique partage)", "",
+              _row("cas", "doublons", "decision"), _row("---", "---", "---")]
+        for d in dd:
+            L.append(_row(d["claim_id"], "; ".join(f"{x['file']} (deja vu dans {', '.join(x['previously_seen_in'])})" for x in d["duplicates"]) or "-",
+                          f"{d['decision']}/{d['route']}"))
     im = m.get("image_agent") or {}
     if im:
         L += ["", "## Agent image (variantes SVG generees)", "",

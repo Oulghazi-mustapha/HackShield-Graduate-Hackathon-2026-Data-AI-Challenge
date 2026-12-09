@@ -55,6 +55,7 @@ class RunResult:
     citation_rejections: int
     retrieval_log: list[dict] = field(default_factory=list)
     est_llm_tokens: int = 0
+    counterfactual: dict | None = None
 
     @property
     def error_states(self) -> list[str]:
@@ -82,6 +83,7 @@ class RunResult:
             "citation_rejections": self.citation_rejections,
             "retrieval_log": self.retrieval_log,
             "est_llm_tokens_if_enabled": self.est_llm_tokens,
+            "counterfactual": self.counterfactual,
         }
 
     def save(self, out_dir: Path | str) -> Path:
@@ -260,6 +262,12 @@ class Orchestrator:
         est_tokens = len(json.dumps(store.to_contract())) // 4 + 400
         return RunResult(claim.claim_id, store, decision, trace, letter, agent_status, latency, attempts, regen,
                          schema_err, cit_rej, retrieval_log, est_tokens)
+
+    def explain(self, run: RunResult) -> dict:
+        """Leave-one-out counterfactual over the run's EvidenceStore (no raw file is read)."""
+        from .counterfactual import explain
+        run.counterfactual = explain(run.store, run.decision, self.index, self.thresholds, self.gbm)
+        return run.counterfactual
 
     # ------------------------------------------------------------------------------
     def _arbitrate(self, store: EvidenceStore, trace: list[TraceEvent]):

@@ -31,6 +31,7 @@ from .fraud import risk_level
 from .models import Decision, ErrorState, EvidenceStore
 
 AUTO_CONFIDENCE_MIN = 0.70
+SEVERITY_RANK = {"none": 0, "minor": 1, "moderate": 2, "severe": 3}
 
 
 class RuleArbiter:
@@ -94,7 +95,7 @@ def decide(store: EvidenceStore, thresholds: dict) -> Decision:
     if peril == "mechanical_failure":
         steps.append({"step": "coverage_eligibility", "result": "excluded", "clause": "C-02"})
         if "C-02" in clauses:
-            return mk("not_covered", "automatic", [peril_ev.evidence_id, cov.evidence_id, "C-02"],
+            return mk("not_covered", "automatic", [inc.evidence_id, peril_ev.evidence_id, cov.evidence_id, "C-02"],
                       "Panne mecanique sans collision assuree : exclue de la garantie collision (C-02). "
                       "Aucune indemnisation n'etant en jeu, aucune revue fraude n'est ouverte (risque 'low' = "
                       f"aucune exposition financiere) ; le score brut {fraud.score:.2f} et ses signaux "
@@ -107,7 +108,7 @@ def decide(store: EvidenceStore, thresholds: dict) -> Decision:
     if peril == "collision" and "collision_damage" not in coverage:
         steps.append({"step": "coverage_eligibility", "result": "guarantee_absent", "clause": "C-01"})
         if "C-01" in clauses:
-            return mk("not_covered", "automatic", [peril_ev.evidence_id, cov.evidence_id, "C-01"],
+            return mk("not_covered", "automatic", [inc.evidence_id, peril_ev.evidence_id, cov.evidence_id, "C-01"],
                       f"La police ne comporte pas la garantie collision (garanties : {', '.join(coverage) or 'aucune'}) ; "
                       "la condition de C-01 n'est pas remplie.", conf_of([peril_ev.evidence_id, cov.evidence_id]),
                       fraud_risk="low")
@@ -118,7 +119,8 @@ def decide(store: EvidenceStore, thresholds: dict) -> Decision:
         if not (lo <= d <= hi):
             steps.append({"step": "coverage_eligibility", "result": "outside_window", "clause": "C-01"})
             if "C-01" in clauses:
-                return mk("not_covered", "automatic", [inc.evidence_id, win.evidence_id, "C-01"],
+                return mk("not_covered", "automatic", [inc.evidence_id, win.evidence_id, peril_ev.evidence_id,
+                                                       cov.evidence_id, "C-01"],
                           f"Le sinistre du {d} est hors de la periode de validite de la police ({lo} - {hi}) : "
                           "C-01 ne s'applique pas.", conf_of([inc.evidence_id, win.evidence_id]), fraud_risk="low")
             return mk("undetermined", "human_review", [inc.evidence_id, win.evidence_id],
@@ -143,8 +145,9 @@ def decide(store: EvidenceStore, thresholds: dict) -> Decision:
         if not usable_imgs:
             why.append("aucune photo exploitable du dommage")
         iq = [e.attributes.get("quality") for e in store.by_kind("image_quality")]
-        extra = ([ErrorState.LOW_QUALITY] if "low_quality" in iq else []) +                 ([ErrorState.EXTRACTION_FAILED] if {"extraction_failed", "unavailable"} & set(iq)
-                 or store.by_kind("document_quality") else [])
+        extra = [ErrorState.LOW_QUALITY] if "low_quality" in iq else []
+        if {"extraction_failed", "unavailable"} & set(iq) or store.by_kind("document_quality"):
+            extra.append(ErrorState.EXTRACTION_FAILED)
         observed = [i["message"] for i in material]
         txt = ("Preuves insuffisantes (" + " ; ".join(why) + "). Conformement a C-03, une piece manquante ne "
                "prouve pas une fraude mais impose une revue humaine ; le risque de fraude est 'unknown' (non evalue), "
@@ -163,6 +166,9 @@ def decide(store: EvidenceStore, thresholds: dict) -> Decision:
                       "material_issues": [i["code"] for i in material]})
         ids = signal_ids + [eid for i in material for eid in i["evidence_ids"]]
         lines = [s["explanation"] for s in fraud.signal_details] or [i["message"] for i in material]
+        # cite the gates passed before the fraud step: date/peril/policy (eligibility) and estimate/photo (completeness)
+        top_img = max(usable_imgs, key=lambda e: SEVERITY_RANK.get(e.attributes.get("severity"), 0))
+        ids = [inc.evidence_id, peril_ev.evidence_id, cov.evidence_id, est.evidence_id, top_img.evidence_id] + ids
         return mk("undetermined", "fraud_review", ids + cl("C-01", "C-04"),
                   "Contradictions materielles detectees : " + " ".join(lines) +
                   f" Score de priorite fraude {fraud.score:.2f}. Conformement a C-04, ces signaux imposent une revue "
@@ -175,12 +181,13 @@ def decide(store: EvidenceStore, thresholds: dict) -> Decision:
     amount = float(est.attributes["amount_eur"])
     damaged = sorted([e for e in usable_imgs if e.attributes.get("severity") != "none"],
                      key=lambda e: -e.confidence)
-    cite = [inc.evidence_id, est.evidence_id, cov.evidence_id] + ([ded.evidence_id] if ded else []) \
+    cite = [inc.evidence_id, peril_ev.evidence_id, est.evidence_id, cov.evidence_id] + ([ded.evidence_id] if ded else []) \
         + ([win.evidence_id] if win else []) + ([damaged[0].evidence_id] if damaged else []) + cl("C-01", "C-05")
     conf = conf_of([c for c in cite if c.startswith("ev-")])
     reasons_review = []
     if risk == "medium":
         reasons_review.append(f"risque fraude moyen (score {fraud.score:.2f})")
+        cite += signal_ids  # the signals that motivate the review are cited too
     if not cov.attributes.get("verified_in_register", True):
         reasons_review.append("police non retrouvee dans le referentiel (police en ligne non verifiee)")
     if win is None:
