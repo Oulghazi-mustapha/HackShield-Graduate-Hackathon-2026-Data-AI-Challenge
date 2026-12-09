@@ -8,10 +8,12 @@ lightgbm>=4.0
 matplotlib>=3.8
 reportlab>=4.0
 pytest>=8.0
+fastapi>=0.110   # optional HTTP API (vericlaim/api.py); installed so that its 3 tests run
+httpx>=0.27      # test client for the API tests
 # Optional backends (NOT needed for tests/demo; enabled via env vars, see README)
 # pypdf          -> real PDF estimates
 # transformers   -> VERICLAIM_USE_ZEROSHOT=1 (facebook/bart-large-mnli)
 # sentence-transformers -> VERICLAIM_USE_DENSE=1 (BAAI/bge-small-en-v1.5)
 # litellm        -> VERICLAIM_LLM_MODEL=... (LLM arbiter / letter, optional)
 # ultralytics    -> VERICLAIM_USE_VISION=1 + VERICLAIM_VISION_WEIGHTS=...
-# fastapi uvicorn httpx -> optional HTTP API: uvicorn vericlaim.api:app (tests skip it when absent)
+# uvicorn        -> only to serve the API: uvicorn vericlaim.api:app
