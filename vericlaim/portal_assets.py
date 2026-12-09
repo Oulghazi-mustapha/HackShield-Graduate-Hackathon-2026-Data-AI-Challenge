@@ -673,7 +673,8 @@ function viewEval(){
    <div class="tile"><div class="l">Latence moy · p95</div><div class="v">${fx(O.latency_ms_mean,1)} ms</div><div class="s">p95 ${fx(O.latency_ms_p95,1)} ms</div></div>
    <div class="tile"><div class="l">Coût API / dossier</div><div class="v">${eur(O.api_cost)}</div><div class="s">chemin par défaut hors ligne</div></div>
    <div class="tile"><div class="l">Perturbations conformes</div><div class="v">${Math.round(PT.pass_rate*PT.n_runs)}/${PT.n_runs}</div><div class="s">${PT.table.length} types de pannes</div></div>
-   <div class="tile"><div class="l">Revue (humaine + fraude)</div><div class="v">${pct(T.human_or_fraud_review_rate)}</div><div class="s">test · contrôle ${pct(C.human_or_fraud_review_rate)}</div></div></div>
+   <div class="tile"><div class="l">Revue (humaine + fraude)</div><div class="v">${pct(T.human_or_fraud_review_rate)}</div><div class="s">banc adversarial · test ; contrôle ${pct(C.human_or_fraud_review_rate)}</div></div>
+   ${MET.flow? `<div class="tile"><div class="l">Automatique sur flux propre</div><div class="v lime">${pct(MET.flow.test.clean_flow.automatic_rate)}</div><div class="s">dossiers honnêtes et complets, test (${MET.flow.test.clean_flow.n_automatic}/${MET.flow.test.clean_flow.n}) · contrôle ${pct(MET.flow.control.clean_flow.automatic_rate)}</div></div>`:''}</div>
   <div class="card" style="margin-top:22px"><h3>Attendu vs obtenu · cas fournis</h3><table><thead><tr><th>cas</th><th>attendu</th><th>obtenu</th><th>citations</th><th>verdict</th></tr></thead><tbody>
    ${MET.official4.map(c=>{ const pass=c.decision===c.exp_decision&&c.route===c.exp_route&&c.fraud_risk===c.exp_fraud_risk; const i=RUNS.findIndex(r=>r.claim_id===c.claim_id);
      return `<tr><td class="mono">${i>=0?`<a data-go="claim|${i}" style="cursor:pointer;text-decoration:underline">${esc(c.claim_id)}</a>`:esc(c.claim_id)}</td><td>${esc(c.exp_decision)} · ${esc(c.exp_route)} · ${esc(c.exp_fraud_risk)}</td>

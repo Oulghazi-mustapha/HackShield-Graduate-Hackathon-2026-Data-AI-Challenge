@@ -1,0 +1,104 @@
+{
+  "definition": "The bench is deliberately adversarial (fraud scenarios, missing pieces, unusable photos). This\nscript answers: on honest and complete claims only, which share is decided automatically?",
+  "source": "results/records/{test,control}.jsonl",
+  "test": {
+    "clean_flow": {
+      "n": 65,
+      "n_automatic": 57,
+      "automatic_rate": 0.8769,
+      "by_scenario": {
+        "clean_covered": {
+          "automatic": 28,
+          "n": 29
+        },
+        "mechanical_excluded": {
+          "automatic": 8,
+          "n": 8
+        },
+        "no_collision_guarantee": {
+          "automatic": 6,
+          "n": 6
+        },
+        "noisy_honest": {
+          "automatic": 11,
+          "n": 11
+        },
+        "other_peril": {
+          "automatic": 0,
+          "n": 4
+        },
+        "outside_window": {
+          "automatic": 4,
+          "n": 4
+        },
+        "unregistered_policy": {
+          "automatic": 0,
+          "n": 3
+        }
+      }
+    },
+    "strict_clean_covered": {
+      "n": 29,
+      "n_automatic": 28,
+      "automatic_rate": 0.9655,
+      "by_scenario": {
+        "clean_covered": {
+          "automatic": 28,
+          "n": 29
+        }
+      }
+    },
+    "all_claims_review_rate": 0.4917,
+    "share_of_bench_that_is_clean": 0.5417
+  },
+  "control": {
+    "clean_flow": {
+      "n": 105,
+      "n_automatic": 75,
+      "automatic_rate": 0.7143,
+      "by_scenario": {
+        "clean_covered": {
+          "automatic": 38,
+          "n": 41
+        },
+        "mechanical_excluded": {
+          "automatic": 18,
+          "n": 18
+        },
+        "no_collision_guarantee": {
+          "automatic": 3,
+          "n": 3
+        },
+        "noisy_honest": {
+          "automatic": 10,
+          "n": 21
+        },
+        "other_peril": {
+          "automatic": 0,
+          "n": 8
+        },
+        "outside_window": {
+          "automatic": 6,
+          "n": 6
+        },
+        "unregistered_policy": {
+          "automatic": 0,
+          "n": 8
+        }
+      }
+    },
+    "strict_clean_covered": {
+      "n": 41,
+      "n_automatic": 38,
+      "automatic_rate": 0.9268,
+      "by_scenario": {
+        "clean_covered": {
+          "automatic": 38,
+          "n": 41
+        }
+      }
+    },
+    "all_claims_review_rate": 0.6,
+    "share_of_bench_that_is_clean": 0.525
+  }
+}

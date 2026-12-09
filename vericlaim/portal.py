@@ -211,6 +211,10 @@ def run_payload(run: RunResult, expected: dict | None = None, group: str = "", c
     }
 
 
+def _read_json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
 def _metrics_summary() -> dict | None:
     """Figures for the evaluation view, read from the bench output (never computed here)."""
     p = ROOT / "results" / "metrics.json"
@@ -232,6 +236,7 @@ def _metrics_summary() -> dict | None:
         "perturbations": {"n_runs": m["perturbations"]["n_runs"], "pass_rate": m["perturbations"]["pass_rate"],
                           "table": m["perturbations"]["table"]},
         "counterfactual_auto": (m.get("counterfactual") or {}).get("test", {}).get("effective_support_rate_automatic"),
+        "flow": _read_json(ROOT / "results" / "flow_metrics.json"),
         "source": "results/metrics.json (eval/run_eval.py)",
     }
 

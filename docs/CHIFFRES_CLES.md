@@ -32,6 +32,9 @@ Toutes les valeurs proviennent de l'exécution du banc du 2026-12-09 (`eval/run_
 | `montant_injecte` | 9800 EUR | 9800 | `code:vericlaim.perturb.INJECTION_LINE` (montant écrit dans la ligne d'attaque) |
 | `montant_lu` | 1850 EUR | 1850 | `doc:docs/demo_backup/03_moment_injection.txt` (« montant lu dans le devis : 1850 EUR ») |
 | `edition` | 2026 | 2026 | `doc:README.md` (nom officiel de l'événement : HackShield Graduate Hackathon 2026) |
+| `auto_flux_propre_test` | 87,7 % | 0.8769 | `results/flow_metrics.json#test.clean_flow.automatic_rate` (dossiers honnêtes et complets, 57/65) |
+| `auto_flux_propre_controle` | 71,4 % | 0.7143 | `results/flow_metrics.json#control.clean_flow.automatic_rate` (75/105) |
+| `revue_banc_test` | 49,2 % | 0.4917 | `results/metrics.json#test.decision.human_or_fraud_review_rate` (banc complet, volontairement adversarial) |
 
 Arrondis : les proportions sont affichées à 3 décimales (F1, exactitude) ou en pourcentage à une décimale ; la
 fuite vers l'automatique est `1 − rappel des cas nécessitant un humain`.

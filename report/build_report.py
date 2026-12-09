@@ -27,6 +27,7 @@ OUT = ROOT / "report" / "VeriClaim_Softmax_Rapport.pdf"
 M = json.loads((RES / "metrics.json").read_text(encoding="utf-8"))
 FM = json.loads((RES / "fraud_model.json").read_text(encoding="utf-8"))
 IM = json.loads((RES / "image_eval.json").read_text(encoding="utf-8"))
+FLOW = json.loads((RES / "flow_metrics.json").read_text(encoding="utf-8")) if (RES / "flow_metrics.json").exists() else None
 TEAM = json.loads((ROOT / "report" / "team.json").read_text(encoding="utf-8"))
 REC = {n: [json.loads(x) for x in (RES / "records" / f"{n}.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
        for n in ("official4", "test", "control", "perturbations")}
@@ -52,6 +53,8 @@ TECH_ADDITIONS: list[list[str]] = []
 MODIF_ADDITIONS: list[str] = [
     "portail : gravités affichées en français (léger, modéré, important, aucun ; valeurs internes inchangées) ; "
     "en-tête du graphe des preuves « N preuves citées sur M », calculé depuis l'EvidenceStore.",
+    "eval/flow_metrics.py : taux de décision automatique sur flux propre (dossiers honnêtes et complets), calculé depuis les "
+    "enregistrements existants du banc (section 11, portail, docs/CHIFFRES_CLES.md).",
 ]
 
 
@@ -520,6 +523,22 @@ def build():
         fr.append([k, tst["fraud"][k], ctl["fraud"][k]])
     s.append(Spacer(1, 4))
     s.append(table(fr, [8.5 * cm, 4.2 * cm, 4.3 * cm]))
+    if FLOW:
+        s.append(p("Taux d'automatisation sur flux propre", H2))
+        rows = [["jeu", "revue sur tout le banc", "automatique sur flux propre", "automatique, collision couverte propre"]]
+        for sp, lab in (("test", "test"), ("control", "contrôle")):
+            c, k = FLOW[sp]["clean_flow"], FLOW[sp]["strict_clean_covered"]
+            fr = lambda v: f"{v * 100:.1f} %".replace(".", ",")  # noqa: E731 - French typography, as in CHIFFRES_CLES
+            rows.append([lab, fr(FLOW[sp]['all_claims_review_rate']),
+                         f"{fr(c['automatic_rate'])} ({c['n_automatic']}/{c['n']})",
+                         f"{fr(k['automatic_rate'])} ({k['n_automatic']}/{k['n']})"])
+        s.append(table(rows, [2.2 * cm, 4.2 * cm, 5.3 * cm, 5.3 * cm]))
+        s.append(p("Le taux de revue élevé vient d'un banc volontairement adversarial (fraudes, pièces manquantes, photos "
+                   "inexploitables). Sur un flux propre (dossiers honnêtes et complets, hors perturbations), la grande majorité "
+                   "est décidée automatiquement. Les renvois restants sont voulus : péril sans clause applicable, police absente du "
+                   "référentiel, et, sur le contrôle décalé, dossiers honnêtes dont les prix gonflés déclenchent des signaux. "
+                   "Détail par scénario : " + "; ".join(f"{k} {v['automatic']}/{v['n']}" for k, v in FLOW["test"]["clean_flow"]["by_scenario"].items())
+                   + " (test). Source : results/flow_metrics.json (eval/flow_metrics.py, lu depuis les enregistrements du banc, sans le relancer).", SM))
     s += fig("route_confusion.png", 16, "Matrices de confusion du routage (attendu en ligne, prédit en colonne).")
     s.append(p("Taux de revue élevé : c'est une conséquence des seuils choisis par coût (une fraude payée coûte bien plus "
                "qu'une revue) et de la composition des jeux générés, riches en cas ambigus. Exactitude jointe par scénario "
