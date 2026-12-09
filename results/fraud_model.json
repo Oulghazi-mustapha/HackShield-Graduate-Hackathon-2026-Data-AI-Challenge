@@ -60,14 +60,16 @@
   },
   "thresholds": {
     "rules": {
-      "t_low": 0.075,
-      "t_review": 0.15,
-      "val_expected_cost": 126.75
+      "t_low": 0.15,
+      "t_review": 0.25,
+      "val_expected_cost": 58.093,
+      "val_fraud_review_rate": 0.1447
     },
     "gbm": {
       "t_low": 0.125,
-      "t_review": 0.125,
-      "val_expected_cost": 79.125
+      "t_review": 0.525,
+      "val_expected_cost": 33.833,
+      "val_fraud_review_rate": 0.1121
     },
     "rules_default": {
       "t_low": 0.25,
@@ -86,377 +88,772 @@
       {
         "t_review": 0.05,
         "best_t_low": 0.05,
-        "cost": 205.0
+        "cost": 240.0,
+        "fraud_review_rate": 1.0
       },
       {
         "t_review": 0.075,
         "best_t_low": 0.075,
-        "cost": 127.25
+        "cost": 80.071,
+        "fraud_review_rate": 0.3222
       },
       {
         "t_review": 0.1,
         "best_t_low": 0.075,
-        "cost": 127.25
+        "cost": 80.071,
+        "fraud_review_rate": 0.3222
       },
       {
         "t_review": 0.125,
         "best_t_low": 0.075,
-        "cost": 127.25
+        "cost": 80.071,
+        "fraud_review_rate": 0.3222
       },
       {
         "t_review": 0.15,
-        "best_t_low": 0.075,
-        "cost": 126.75
+        "best_t_low": 0.15,
+        "cost": 59.641,
+        "fraud_review_rate": 0.2172
       },
       {
         "t_review": 0.175,
-        "best_t_low": 0.075,
-        "cost": 126.75
+        "best_t_low": 0.15,
+        "cost": 59.641,
+        "fraud_review_rate": 0.2172
       },
       {
         "t_review": 0.2,
-        "best_t_low": 0.075,
-        "cost": 126.75
+        "best_t_low": 0.15,
+        "cost": 59.641,
+        "fraud_review_rate": 0.2172
       },
       {
         "t_review": 0.225,
-        "best_t_low": 0.075,
-        "cost": 126.75
+        "best_t_low": 0.15,
+        "cost": 59.641,
+        "fraud_review_rate": 0.2172
       },
       {
         "t_review": 0.25,
-        "best_t_low": 0.075,
-        "cost": 165.125
+        "best_t_low": 0.15,
+        "cost": 58.093,
+        "fraud_review_rate": 0.1447
       },
       {
         "t_review": 0.275,
-        "best_t_low": 0.075,
-        "cost": 165.125
+        "best_t_low": 0.15,
+        "cost": 58.093,
+        "fraud_review_rate": 0.1447
       },
       {
         "t_review": 0.3,
-        "best_t_low": 0.075,
-        "cost": 196.875
+        "best_t_low": 0.15,
+        "cost": 61.79,
+        "fraud_review_rate": 0.1159
       },
       {
         "t_review": 0.325,
-        "best_t_low": 0.075,
-        "cost": 205.875
+        "best_t_low": 0.15,
+        "cost": 60.432,
+        "fraud_review_rate": 0.0927
       },
       {
         "t_review": 0.35,
-        "best_t_low": 0.075,
-        "cost": 205.875
+        "best_t_low": 0.15,
+        "cost": 60.432,
+        "fraud_review_rate": 0.0927
       },
       {
         "t_review": 0.375,
-        "best_t_low": 0.075,
-        "cost": 214.875
+        "best_t_low": 0.15,
+        "cost": 59.073,
+        "fraud_review_rate": 0.0694
       },
       {
         "t_review": 0.4,
-        "best_t_low": 0.075,
-        "cost": 214.875
+        "best_t_low": 0.15,
+        "cost": 59.073,
+        "fraud_review_rate": 0.0694
       },
       {
         "t_review": 0.425,
-        "best_t_low": 0.075,
-        "cost": 214.875
+        "best_t_low": 0.15,
+        "cost": 59.073,
+        "fraud_review_rate": 0.0694
       },
       {
         "t_review": 0.45,
-        "best_t_low": 0.075,
-        "cost": 214.875
+        "best_t_low": 0.15,
+        "cost": 59.073,
+        "fraud_review_rate": 0.0694
       },
       {
         "t_review": 0.475,
-        "best_t_low": 0.075,
-        "cost": 214.875
+        "best_t_low": 0.15,
+        "cost": 59.073,
+        "fraud_review_rate": 0.0694
       },
       {
         "t_review": 0.5,
-        "best_t_low": 0.075,
-        "cost": 214.875
+        "best_t_low": 0.15,
+        "cost": 59.073,
+        "fraud_review_rate": 0.0694
       },
       {
         "t_review": 0.525,
-        "best_t_low": 0.075,
-        "cost": 214.875
+        "best_t_low": 0.15,
+        "cost": 59.073,
+        "fraud_review_rate": 0.0694
       },
       {
         "t_review": 0.55,
-        "best_t_low": 0.075,
-        "cost": 214.875
+        "best_t_low": 0.15,
+        "cost": 59.073,
+        "fraud_review_rate": 0.0694
       },
       {
         "t_review": 0.575,
-        "best_t_low": 0.075,
-        "cost": 214.875
+        "best_t_low": 0.15,
+        "cost": 59.073,
+        "fraud_review_rate": 0.0694
       },
       {
         "t_review": 0.6,
-        "best_t_low": 0.075,
-        "cost": 214.875
+        "best_t_low": 0.15,
+        "cost": 59.073,
+        "fraud_review_rate": 0.0694
       },
       {
         "t_review": 0.625,
-        "best_t_low": 0.075,
-        "cost": 214.875
+        "best_t_low": 0.15,
+        "cost": 59.073,
+        "fraud_review_rate": 0.0694
       },
       {
         "t_review": 0.65,
-        "best_t_low": 0.075,
-        "cost": 214.875
+        "best_t_low": 0.15,
+        "cost": 59.073,
+        "fraud_review_rate": 0.0694
       },
       {
         "t_review": 0.675,
-        "best_t_low": 0.075,
-        "cost": 214.875
+        "best_t_low": 0.15,
+        "cost": 59.073,
+        "fraud_review_rate": 0.0694
       },
       {
         "t_review": 0.7,
-        "best_t_low": 0.075,
-        "cost": 214.875
+        "best_t_low": 0.15,
+        "cost": 59.073,
+        "fraud_review_rate": 0.0694
       },
       {
         "t_review": 0.725,
-        "best_t_low": 0.075,
-        "cost": 214.875
+        "best_t_low": 0.15,
+        "cost": 59.073,
+        "fraud_review_rate": 0.0694
       },
       {
         "t_review": 0.75,
-        "best_t_low": 0.075,
-        "cost": 214.875
+        "best_t_low": 0.15,
+        "cost": 59.073,
+        "fraud_review_rate": 0.0694
       },
       {
         "t_review": 0.775,
-        "best_t_low": 0.075,
-        "cost": 214.875
+        "best_t_low": 0.15,
+        "cost": 59.073,
+        "fraud_review_rate": 0.0694
       },
       {
         "t_review": 0.8,
-        "best_t_low": 0.075,
-        "cost": 214.875
+        "best_t_low": 0.15,
+        "cost": 59.073,
+        "fraud_review_rate": 0.0694
       },
       {
         "t_review": 0.825,
-        "best_t_low": 0.075,
-        "cost": 214.875
+        "best_t_low": 0.15,
+        "cost": 59.073,
+        "fraud_review_rate": 0.0694
       },
       {
         "t_review": 0.85,
-        "best_t_low": 0.075,
-        "cost": 214.875
+        "best_t_low": 0.15,
+        "cost": 59.073,
+        "fraud_review_rate": 0.0694
       },
       {
         "t_review": 0.875,
-        "best_t_low": 0.075,
-        "cost": 214.875
+        "best_t_low": 0.15,
+        "cost": 59.073,
+        "fraud_review_rate": 0.0694
       },
       {
         "t_review": 0.9,
-        "best_t_low": 0.075,
-        "cost": 214.875
+        "best_t_low": 0.15,
+        "cost": 59.073,
+        "fraud_review_rate": 0.0694
       },
       {
         "t_review": 0.925,
-        "best_t_low": 0.075,
-        "cost": 214.875
+        "best_t_low": 0.15,
+        "cost": 59.073,
+        "fraud_review_rate": 0.0694
       },
       {
         "t_review": 0.95,
-        "best_t_low": 0.075,
-        "cost": 214.875
+        "best_t_low": 0.15,
+        "cost": 59.073,
+        "fraud_review_rate": 0.0694
       }
     ],
     "gbm": [
       {
         "t_review": 0.05,
         "best_t_low": 0.05,
-        "cost": 101.0
+        "cost": 69.818,
+        "fraud_review_rate": 0.3045
       },
       {
         "t_review": 0.075,
         "best_t_low": 0.075,
-        "cost": 97.875
+        "cost": 64.705,
+        "fraud_review_rate": 0.2841
       },
       {
         "t_review": 0.1,
         "best_t_low": 0.1,
-        "cost": 91.625
+        "cost": 54.477,
+        "fraud_review_rate": 0.2432
       },
       {
         "t_review": 0.125,
         "best_t_low": 0.125,
-        "cost": 79.125
+        "cost": 34.023,
+        "fraud_review_rate": 0.1614
       },
       {
         "t_review": 0.15,
         "best_t_low": 0.125,
-        "cost": 79.125
+        "cost": 34.023,
+        "fraud_review_rate": 0.1614
       },
       {
         "t_review": 0.175,
         "best_t_low": 0.125,
-        "cost": 101.875
+        "cost": 39.078,
+        "fraud_review_rate": 0.1558
       },
       {
         "t_review": 0.2,
         "best_t_low": 0.125,
-        "cost": 113.25
+        "cost": 41.606,
+        "fraud_review_rate": 0.153
       },
       {
         "t_review": 0.225,
         "best_t_low": 0.125,
-        "cost": 113.25
+        "cost": 41.606,
+        "fraud_review_rate": 0.153
       },
       {
         "t_review": 0.25,
         "best_t_low": 0.125,
-        "cost": 113.25
+        "cost": 41.606,
+        "fraud_review_rate": 0.153
       },
       {
         "t_review": 0.275,
         "best_t_low": 0.125,
-        "cost": 113.25
+        "cost": 41.606,
+        "fraud_review_rate": 0.153
       },
       {
         "t_review": 0.3,
         "best_t_low": 0.125,
-        "cost": 113.25
+        "cost": 41.606,
+        "fraud_review_rate": 0.153
       },
       {
         "t_review": 0.325,
         "best_t_low": 0.125,
-        "cost": 113.25
+        "cost": 41.606,
+        "fraud_review_rate": 0.153
       },
       {
         "t_review": 0.35,
         "best_t_low": 0.125,
-        "cost": 113.25
+        "cost": 41.606,
+        "fraud_review_rate": 0.153
       },
       {
         "t_review": 0.375,
         "best_t_low": 0.125,
-        "cost": 110.875
+        "cost": 37.72,
+        "fraud_review_rate": 0.1326
       },
       {
         "t_review": 0.4,
         "best_t_low": 0.125,
-        "cost": 110.875
+        "cost": 37.72,
+        "fraud_review_rate": 0.1326
       },
       {
         "t_review": 0.425,
         "best_t_low": 0.125,
-        "cost": 110.875
+        "cost": 37.72,
+        "fraud_review_rate": 0.1326
       },
       {
         "t_review": 0.45,
         "best_t_low": 0.125,
-        "cost": 110.875
+        "cost": 37.72,
+        "fraud_review_rate": 0.1326
       },
       {
         "t_review": 0.475,
         "best_t_low": 0.125,
-        "cost": 110.875
+        "cost": 37.72,
+        "fraud_review_rate": 0.1326
       },
       {
         "t_review": 0.5,
         "best_t_low": 0.125,
-        "cost": 110.875
+        "cost": 37.72,
+        "fraud_review_rate": 0.1326
       },
       {
         "t_review": 0.525,
         "best_t_low": 0.125,
-        "cost": 108.5
+        "cost": 33.833,
+        "fraud_review_rate": 0.1121
       },
       {
         "t_review": 0.55,
         "best_t_low": 0.125,
-        "cost": 108.5
+        "cost": 33.833,
+        "fraud_review_rate": 0.1121
       },
       {
         "t_review": 0.575,
         "best_t_low": 0.125,
-        "cost": 108.5
+        "cost": 33.833,
+        "fraud_review_rate": 0.1121
       },
       {
         "t_review": 0.6,
         "best_t_low": 0.125,
-        "cost": 108.5
+        "cost": 33.833,
+        "fraud_review_rate": 0.1121
       },
       {
         "t_review": 0.625,
         "best_t_low": 0.125,
-        "cost": 108.5
+        "cost": 33.833,
+        "fraud_review_rate": 0.1121
       },
       {
         "t_review": 0.65,
         "best_t_low": 0.125,
-        "cost": 108.5
+        "cost": 33.833,
+        "fraud_review_rate": 0.1121
       },
       {
         "t_review": 0.675,
         "best_t_low": 0.125,
-        "cost": 108.5
+        "cost": 33.833,
+        "fraud_review_rate": 0.1121
       },
       {
         "t_review": 0.7,
         "best_t_low": 0.125,
-        "cost": 108.5
+        "cost": 33.833,
+        "fraud_review_rate": 0.1121
       },
       {
         "t_review": 0.725,
         "best_t_low": 0.125,
-        "cost": 108.5
+        "cost": 33.833,
+        "fraud_review_rate": 0.1121
       },
       {
         "t_review": 0.75,
         "best_t_low": 0.125,
-        "cost": 119.875
+        "cost": 36.361,
+        "fraud_review_rate": 0.1093
       },
       {
         "t_review": 0.775,
         "best_t_low": 0.125,
-        "cost": 131.25
+        "cost": 38.889,
+        "fraud_review_rate": 0.1066
       },
       {
         "t_review": 0.8,
         "best_t_low": 0.125,
-        "cost": 131.25
+        "cost": 38.889,
+        "fraud_review_rate": 0.1066
       },
       {
         "t_review": 0.825,
         "best_t_low": 0.125,
-        "cost": 131.25
+        "cost": 38.889,
+        "fraud_review_rate": 0.1066
       },
       {
         "t_review": 0.85,
         "best_t_low": 0.125,
-        "cost": 142.625
+        "cost": 41.417,
+        "fraud_review_rate": 0.1038
       },
       {
         "t_review": 0.875,
         "best_t_low": 0.125,
-        "cost": 142.625
+        "cost": 41.417,
+        "fraud_review_rate": 0.1038
       },
       {
         "t_review": 0.9,
         "best_t_low": 0.125,
-        "cost": 142.625
+        "cost": 41.417,
+        "fraud_review_rate": 0.1038
       },
       {
         "t_review": 0.925,
         "best_t_low": 0.125,
-        "cost": 176.75
+        "cost": 49.0,
+        "fraud_review_rate": 0.0955
       },
       {
         "t_review": 0.95,
         "best_t_low": 0.125,
-        "cost": 188.125
+        "cost": 51.528,
+        "fraud_review_rate": 0.0927
+      }
+    ],
+    "rules_raw_prevalence": [
+      {
+        "t_review": 0.05,
+        "best_t_low": 0.05,
+        "cost": 205.0,
+        "fraud_review_rate": 1.0
+      },
+      {
+        "t_review": 0.075,
+        "best_t_low": 0.075,
+        "cost": 127.25,
+        "fraud_review_rate": 0.575
+      },
+      {
+        "t_review": 0.1,
+        "best_t_low": 0.075,
+        "cost": 127.25,
+        "fraud_review_rate": 0.575
+      },
+      {
+        "t_review": 0.125,
+        "best_t_low": 0.075,
+        "cost": 127.25,
+        "fraud_review_rate": 0.575
+      },
+      {
+        "t_review": 0.15,
+        "best_t_low": 0.075,
+        "cost": 126.75,
+        "fraud_review_rate": 0.5
+      },
+      {
+        "t_review": 0.175,
+        "best_t_low": 0.075,
+        "cost": 126.75,
+        "fraud_review_rate": 0.5
+      },
+      {
+        "t_review": 0.2,
+        "best_t_low": 0.075,
+        "cost": 126.75,
+        "fraud_review_rate": 0.5
+      },
+      {
+        "t_review": 0.225,
+        "best_t_low": 0.075,
+        "cost": 126.75,
+        "fraud_review_rate": 0.5
+      },
+      {
+        "t_review": 0.25,
+        "best_t_low": 0.075,
+        "cost": 165.125,
+        "fraud_review_rate": 0.4125
+      },
+      {
+        "t_review": 0.275,
+        "best_t_low": 0.075,
+        "cost": 165.125,
+        "fraud_review_rate": 0.4125
+      },
+      {
+        "t_review": 0.3,
+        "best_t_low": 0.075,
+        "cost": 196.875,
+        "fraud_review_rate": 0.3625
+      },
+      {
+        "t_review": 0.325,
+        "best_t_low": 0.075,
+        "cost": 205.875,
+        "fraud_review_rate": 0.3375
+      },
+      {
+        "t_review": 0.35,
+        "best_t_low": 0.075,
+        "cost": 205.875,
+        "fraud_review_rate": 0.3375
+      },
+      {
+        "t_review": 0.375,
+        "best_t_low": 0.075,
+        "cost": 214.875,
+        "fraud_review_rate": 0.3125
+      },
+      {
+        "t_review": 0.4,
+        "best_t_low": 0.075,
+        "cost": 214.875,
+        "fraud_review_rate": 0.3125
+      },
+      {
+        "t_review": 0.425,
+        "best_t_low": 0.075,
+        "cost": 214.875,
+        "fraud_review_rate": 0.3125
+      },
+      {
+        "t_review": 0.45,
+        "best_t_low": 0.075,
+        "cost": 214.875,
+        "fraud_review_rate": 0.3125
+      },
+      {
+        "t_review": 0.475,
+        "best_t_low": 0.075,
+        "cost": 214.875,
+        "fraud_review_rate": 0.3125
+      },
+      {
+        "t_review": 0.5,
+        "best_t_low": 0.075,
+        "cost": 214.875,
+        "fraud_review_rate": 0.3125
+      },
+      {
+        "t_review": 0.525,
+        "best_t_low": 0.075,
+        "cost": 214.875,
+        "fraud_review_rate": 0.3125
+      },
+      {
+        "t_review": 0.55,
+        "best_t_low": 0.075,
+        "cost": 214.875,
+        "fraud_review_rate": 0.3125
+      },
+      {
+        "t_review": 0.575,
+        "best_t_low": 0.075,
+        "cost": 214.875,
+        "fraud_review_rate": 0.3125
+      },
+      {
+        "t_review": 0.6,
+        "best_t_low": 0.075,
+        "cost": 214.875,
+        "fraud_review_rate": 0.3125
+      },
+      {
+        "t_review": 0.625,
+        "best_t_low": 0.075,
+        "cost": 214.875,
+        "fraud_review_rate": 0.3125
+      },
+      {
+        "t_review": 0.65,
+        "best_t_low": 0.075,
+        "cost": 214.875,
+        "fraud_review_rate": 0.3125
+      },
+      {
+        "t_review": 0.675,
+        "best_t_low": 0.075,
+        "cost": 214.875,
+        "fraud_review_rate": 0.3125
+      },
+      {
+        "t_review": 0.7,
+        "best_t_low": 0.075,
+        "cost": 214.875,
+        "fraud_review_rate": 0.3125
+      },
+      {
+        "t_review": 0.725,
+        "best_t_low": 0.075,
+        "cost": 214.875,
+        "fraud_review_rate": 0.3125
+      },
+      {
+        "t_review": 0.75,
+        "best_t_low": 0.075,
+        "cost": 214.875,
+        "fraud_review_rate": 0.3125
+      },
+      {
+        "t_review": 0.775,
+        "best_t_low": 0.075,
+        "cost": 214.875,
+        "fraud_review_rate": 0.3125
+      },
+      {
+        "t_review": 0.8,
+        "best_t_low": 0.075,
+        "cost": 214.875,
+        "fraud_review_rate": 0.3125
+      },
+      {
+        "t_review": 0.825,
+        "best_t_low": 0.075,
+        "cost": 214.875,
+        "fraud_review_rate": 0.3125
+      },
+      {
+        "t_review": 0.85,
+        "best_t_low": 0.075,
+        "cost": 214.875,
+        "fraud_review_rate": 0.3125
+      },
+      {
+        "t_review": 0.875,
+        "best_t_low": 0.075,
+        "cost": 214.875,
+        "fraud_review_rate": 0.3125
+      },
+      {
+        "t_review": 0.9,
+        "best_t_low": 0.075,
+        "cost": 214.875,
+        "fraud_review_rate": 0.3125
+      },
+      {
+        "t_review": 0.925,
+        "best_t_low": 0.075,
+        "cost": 214.875,
+        "fraud_review_rate": 0.3125
+      },
+      {
+        "t_review": 0.95,
+        "best_t_low": 0.075,
+        "cost": 214.875,
+        "fraud_review_rate": 0.3125
       }
     ]
   },
+  "threshold_policy": {
+    "target_prevalence": 0.1,
+    "max_fraud_review_rate": 0.25,
+    "rules_raw_prevalence_thresholds": {
+      "t_low": 0.075,
+      "t_review": 0.15,
+      "val_expected_cost": 126.75,
+      "val_fraud_review_rate": 0.5
+    },
+    "val_raw_prevalence": 0.45
+  },
+  "threshold_sensitivity_rules": [
+    {
+      "cost_fraud_paid_eur": 500,
+      "target_prevalence": 0.05,
+      "t_low": 0.375,
+      "t_review": 0.375,
+      "val_fraud_review_rate_weighted": 0.0347
+    },
+    {
+      "cost_fraud_paid_eur": 500,
+      "target_prevalence": 0.1,
+      "t_low": 0.375,
+      "t_review": 0.375,
+      "val_fraud_review_rate_weighted": 0.0694
+    },
+    {
+      "cost_fraud_paid_eur": 500,
+      "target_prevalence": 0.2,
+      "t_low": 0.15,
+      "t_review": 0.375,
+      "val_fraud_review_rate_weighted": 0.1389
+    },
+    {
+      "cost_fraud_paid_eur": 1000,
+      "target_prevalence": 0.05,
+      "t_low": 0.375,
+      "t_review": 0.375,
+      "val_fraud_review_rate_weighted": 0.0347
+    },
+    {
+      "cost_fraud_paid_eur": 1000,
+      "target_prevalence": 0.1,
+      "t_low": 0.15,
+      "t_review": 0.375,
+      "val_fraud_review_rate_weighted": 0.0694
+    },
+    {
+      "cost_fraud_paid_eur": 1000,
+      "target_prevalence": 0.2,
+      "t_low": 0.15,
+      "t_review": 0.25,
+      "val_fraud_review_rate_weighted": 0.2212
+    },
+    {
+      "cost_fraud_paid_eur": 2000,
+      "target_prevalence": 0.05,
+      "t_low": 0.15,
+      "t_review": 0.375,
+      "val_fraud_review_rate_weighted": 0.0347
+    },
+    {
+      "cost_fraud_paid_eur": 2000,
+      "target_prevalence": 0.1,
+      "t_low": 0.15,
+      "t_review": 0.25,
+      "val_fraud_review_rate_weighted": 0.1447
+    },
+    {
+      "cost_fraud_paid_eur": 2000,
+      "target_prevalence": 0.2,
+      "t_low": 0.15,
+      "t_review": 0.25,
+      "val_fraud_review_rate_weighted": 0.2212
+    },
+    {
+      "cost_fraud_paid_eur": 4000,
+      "target_prevalence": 0.05,
+      "t_low": 0.15,
+      "t_review": 0.25,
+      "val_fraud_review_rate_weighted": 0.1064
+    },
+    {
+      "cost_fraud_paid_eur": 4000,
+      "target_prevalence": 0.1,
+      "t_low": 0.15,
+      "t_review": 0.15,
+      "val_fraud_review_rate_weighted": 0.2172
+    },
+    {
+      "cost_fraud_paid_eur": 4000,
+      "target_prevalence": 0.2,
+      "t_low": 0.075,
+      "t_review": 0.25,
+      "val_fraud_review_rate_weighted": 0.2212
+    }
+  ],
   "eval": {
     "test": {
       "rules_default_thresholds": {
@@ -480,53 +877,62 @@
           "automatic": 46,
           "human_review": 8,
           "fraud_review": 27
-        }
+        },
+        "fraud_review_rate_raw": 0.3333,
+        "fraud_review_rate_at_target_prevalence": 0.0711,
+        "expected_cost_at_target_prevalence": 63.68
       },
       "rules_tuned": {
         "n": 81,
         "n_pos": 38,
-        "tp": 34,
+        "tp": 31,
         "fp": 1,
-        "fn": 4,
+        "fn": 7,
         "tn": 42,
-        "precision": 0.9714,
-        "recall": 0.8947,
-        "f1": 0.9315,
+        "precision": 0.9688,
+        "recall": 0.8158,
+        "f1": 0.8857,
         "roc_auc": 0.9498,
         "pr_auc": 0.9514,
         "brier": 0.0629,
         "score_roc_auc_raw": 0.9498,
-        "recall_any_review": 0.9211,
-        "false_review_rate_honest": 0.2326,
-        "expected_cost_per_claim": 159.88,
+        "recall_any_review": 0.8947,
+        "false_review_rate_honest": 0.093,
+        "expected_cost_per_claim": 200.74,
         "route_counts": {
-          "automatic": 36,
-          "human_review": 10,
-          "fraud_review": 35
-        }
+          "automatic": 43,
+          "human_review": 6,
+          "fraud_review": 32
+        },
+        "fraud_review_rate_raw": 0.3951,
+        "fraud_review_rate_at_target_prevalence": 0.1025,
+        "expected_cost_at_target_prevalence": 50.66
       },
       "gbm_tuned": {
         "n": 81,
         "n_pos": 38,
-        "tp": 38,
-        "fp": 5,
-        "fn": 0,
-        "tn": 38,
-        "precision": 0.8837,
-        "recall": 1.0,
-        "f1": 0.9383,
+        "tp": 33,
+        "fp": 0,
+        "fn": 5,
+        "tn": 43,
+        "precision": 1.0,
+        "recall": 0.8684,
+        "f1": 0.9296,
         "roc_auc": 0.989,
         "pr_auc": 0.9883,
         "brier": 0.0458,
         "score_roc_auc_raw": 0.989,
         "recall_any_review": 1.0,
         "false_review_rate_honest": 0.186,
-        "expected_cost_per_claim": 88.02,
+        "expected_cost_per_claim": 132.47,
         "route_counts": {
           "automatic": 35,
-          "human_review": 3,
-          "fraud_review": 43
-        }
+          "human_review": 13,
+          "fraud_review": 33
+        },
+        "fraud_review_rate_raw": 0.4074,
+        "fraud_review_rate_at_target_prevalence": 0.0868,
+        "expected_cost_at_target_prevalence": 37.02
       },
       "logreg_score_only": {
         "n": 81,
@@ -548,19 +954,19 @@
           "fraud_backdated_estimate": "7/7",
           "fraud_inflated_claim": "10/10",
           "fraud_no_visible_damage": "4/4",
-          "fraud_subtle": "7/11",
+          "fraud_subtle": "4/11",
           "fraud_zone_mismatch": "6/6",
           "noisy_honest": "0/11",
           "unregistered_policy": "0/3"
         },
         "gbm_tuned": {
-          "clean_covered": "3/29",
+          "clean_covered": "0/29",
           "fraud_backdated_estimate": "7/7",
           "fraud_inflated_claim": "10/10",
           "fraud_no_visible_damage": "4/4",
-          "fraud_subtle": "11/11",
+          "fraud_subtle": "6/11",
           "fraud_zone_mismatch": "6/6",
-          "noisy_honest": "2/11",
+          "noisy_honest": "0/11",
           "unregistered_policy": "0/3"
         }
       },
@@ -576,6 +982,15 @@
           }
         ],
         "false_negatives": [
+          {
+            "claim_id": "CLM-GEN-0202",
+            "scenario": "fraud_subtle",
+            "score": 0.24,
+            "route": "human_review",
+            "signals": [
+              "amount_inflation_moderate"
+            ]
+          },
           {
             "claim_id": "CLM-GEN-0207",
             "scenario": "fraud_subtle",
@@ -596,15 +1011,6 @@
             "score": 0.05,
             "route": "automatic",
             "signals": []
-          },
-          {
-            "claim_id": "CLM-GEN-0570",
-            "scenario": "fraud_subtle",
-            "score": 0.145,
-            "route": "human_review",
-            "signals": [
-              "early_policy_claim"
-            ]
           }
         ]
       }
@@ -631,53 +1037,62 @@
           "automatic": 58,
           "human_review": 41,
           "fraud_review": 41
-        }
+        },
+        "fraud_review_rate_raw": 0.2929,
+        "fraud_review_rate_at_target_prevalence": 0.0586,
+        "expected_cost_at_target_prevalence": 76.76
       },
       "rules_tuned": {
         "n": 140,
         "n_pos": 70,
-        "tp": 65,
-        "fp": 14,
-        "fn": 5,
-        "tn": 56,
-        "precision": 0.8228,
-        "recall": 0.9286,
-        "f1": 0.8725,
+        "tp": 63,
+        "fp": 11,
+        "fn": 7,
+        "tn": 59,
+        "precision": 0.8514,
+        "recall": 0.9,
+        "f1": 0.875,
         "roc_auc": 0.9279,
         "pr_auc": 0.9243,
         "brier": 0.1004,
         "score_roc_auc_raw": 0.9279,
-        "recall_any_review": 0.9429,
-        "false_review_rate_honest": 0.4,
-        "expected_cost_per_claim": 165.36,
+        "recall_any_review": 0.9286,
+        "false_review_rate_honest": 0.3143,
+        "expected_cost_per_claim": 178.43,
         "route_counts": {
-          "automatic": 46,
-          "human_review": 15,
-          "fraud_review": 79
-        }
+          "automatic": 53,
+          "human_review": 13,
+          "fraud_review": 74
+        },
+        "fraud_review_rate_raw": 0.5286,
+        "fraud_review_rate_at_target_prevalence": 0.2314,
+        "expected_cost_at_target_prevalence": 74.66
       },
       "gbm_tuned": {
         "n": 140,
         "n_pos": 70,
-        "tp": 67,
-        "fp": 23,
-        "fn": 3,
-        "tn": 47,
-        "precision": 0.7444,
-        "recall": 0.9571,
-        "f1": 0.8375,
+        "tp": 65,
+        "fp": 17,
+        "fn": 5,
+        "tn": 53,
+        "precision": 0.7927,
+        "recall": 0.9286,
+        "f1": 0.8553,
         "roc_auc": 0.9308,
         "pr_auc": 0.9295,
         "brier": 0.1235,
         "score_roc_auc_raw": 0.9308,
         "recall_any_review": 0.9571,
         "false_review_rate_honest": 0.4429,
-        "expected_cost_per_claim": 159.14,
+        "expected_cost_per_claim": 164.0,
         "route_counts": {
           "automatic": 42,
-          "human_review": 8,
-          "fraud_review": 90
-        }
+          "human_review": 16,
+          "fraud_review": 82
+        },
+        "fraud_review_rate_raw": 0.5857,
+        "fraud_review_rate_at_target_prevalence": 0.3114,
+        "expected_cost_at_target_prevalence": 90.97
       },
       "logreg_score_only": {
         "n": 140,
@@ -699,19 +1114,19 @@
           "fraud_backdated_estimate": "8/8",
           "fraud_inflated_claim": "16/16",
           "fraud_no_visible_damage": "9/9",
-          "fraud_subtle": "24/29",
+          "fraud_subtle": "22/29",
           "fraud_zone_mismatch": "8/8",
-          "noisy_honest": "11/21",
+          "noisy_honest": "8/21",
           "unregistered_policy": "0/8"
         },
         "gbm_tuned": {
-          "clean_covered": "8/41",
+          "clean_covered": "4/41",
           "fraud_backdated_estimate": "8/8",
           "fraud_inflated_claim": "16/16",
           "fraud_no_visible_damage": "9/9",
-          "fraud_subtle": "26/29",
+          "fraud_subtle": "24/29",
           "fraud_zone_mismatch": "8/8",
-          "noisy_honest": "15/21",
+          "noisy_honest": "13/21",
           "unregistered_policy": "0/8"
         }
       },
@@ -761,6 +1176,15 @@
             "signals": []
           },
           {
+            "claim_id": "CLM-CTL-0054",
+            "scenario": "fraud_subtle",
+            "score": 0.24,
+            "route": "human_review",
+            "signals": [
+              "amount_inflation_moderate"
+            ]
+          },
+          {
             "claim_id": "CLM-CTL-0088",
             "scenario": "fraud_subtle",
             "score": 0.05,
@@ -771,17 +1195,10 @@
             "claim_id": "CLM-CTL-0095",
             "scenario": "fraud_subtle",
             "score": 0.145,
-            "route": "human_review",
+            "route": "automatic",
             "signals": [
               "early_policy_claim"
             ]
-          },
-          {
-            "claim_id": "CLM-CTL-0100",
-            "scenario": "fraud_subtle",
-            "score": 0.05,
-            "route": "automatic",
-            "signals": []
           }
         ]
       }
@@ -808,53 +1225,62 @@
           "automatic": 44,
           "human_review": 11,
           "fraud_review": 25
-        }
+        },
+        "fraud_review_rate_raw": 0.3125,
+        "fraud_review_rate_at_target_prevalence": 0.0694,
+        "expected_cost_at_target_prevalence": 65.84
       },
       "rules_tuned": {
         "n": 80,
         "n_pos": 36,
-        "tp": 34,
-        "fp": 6,
-        "fn": 2,
-        "tn": 38,
-        "precision": 0.85,
-        "recall": 0.9444,
-        "f1": 0.8947,
+        "tp": 30,
+        "fp": 3,
+        "fn": 6,
+        "tn": 41,
+        "precision": 0.9091,
+        "recall": 0.8333,
+        "f1": 0.8696,
         "roc_auc": 0.9586,
         "pr_auc": 0.9494,
         "brier": 0.0733,
         "score_roc_auc_raw": 0.9586,
-        "recall_any_review": 0.9722,
-        "false_review_rate_honest": 0.3182,
-        "expected_cost_per_claim": 126.75,
+        "recall_any_review": 0.9444,
+        "false_review_rate_honest": 0.2045,
+        "expected_cost_per_claim": 173.12,
         "route_counts": {
-          "automatic": 31,
-          "human_review": 9,
-          "fraud_review": 40
-        }
+          "automatic": 37,
+          "human_review": 10,
+          "fraud_review": 33
+        },
+        "fraud_review_rate_raw": 0.4125,
+        "fraud_review_rate_at_target_prevalence": 0.1447,
+        "expected_cost_at_target_prevalence": 58.09
       },
       "gbm_tuned": {
         "n": 80,
         "n_pos": 36,
-        "tp": 36,
-        "fp": 3,
-        "fn": 0,
-        "tn": 41,
-        "precision": 0.9231,
-        "recall": 1.0,
-        "f1": 0.96,
+        "tp": 33,
+        "fp": 1,
+        "fn": 3,
+        "tn": 43,
+        "precision": 0.9706,
+        "recall": 0.9167,
+        "f1": 0.9429,
         "roc_auc": 0.988,
         "pr_auc": 0.9839,
         "brier": 0.0459,
         "score_roc_auc_raw": 0.988,
         "recall_any_review": 1.0,
         "false_review_rate_honest": 0.1364,
-        "expected_cost_per_claim": 79.12,
+        "expected_cost_per_claim": 108.5,
         "route_counts": {
           "automatic": 38,
-          "human_review": 3,
-          "fraud_review": 39
-        }
+          "human_review": 8,
+          "fraud_review": 34
+        },
+        "fraud_review_rate_raw": 0.425,
+        "fraud_review_rate_at_target_prevalence": 0.1121,
+        "expected_cost_at_target_prevalence": 33.83
       },
       "logreg_score_only": {
         "n": 80,
@@ -876,48 +1302,30 @@
           "fraud_backdated_estimate": "7/7",
           "fraud_inflated_claim": "9/9",
           "fraud_no_visible_damage": "3/3",
-          "fraud_subtle": "9/11",
+          "fraud_subtle": "5/11",
           "fraud_zone_mismatch": "6/6",
-          "noisy_honest": "5/12",
+          "noisy_honest": "2/12",
           "unregistered_policy": "0/3"
         },
         "gbm_tuned": {
-          "clean_covered": "1/29",
+          "clean_covered": "0/29",
           "fraud_backdated_estimate": "7/7",
           "fraud_inflated_claim": "9/9",
           "fraud_no_visible_damage": "3/3",
-          "fraud_subtle": "11/11",
+          "fraud_subtle": "8/11",
           "fraud_zone_mismatch": "6/6",
-          "noisy_honest": "2/12",
+          "noisy_honest": "1/12",
           "unregistered_policy": "0/3"
         }
       },
       "error_examples_rules_tuned": {
         "false_positives": [
           {
-            "claim_id": "CLM-GEN-0012",
-            "scenario": "noisy_honest",
-            "score": 0.2305,
-            "signals": [
-              "late_declaration",
-              "early_policy_claim"
-            ]
-          },
-          {
             "claim_id": "CLM-GEN-0072",
             "scenario": "noisy_honest",
             "score": 0.316,
             "signals": [
               "amount_inflation_moderate",
-              "early_policy_claim"
-            ]
-          },
-          {
-            "claim_id": "CLM-GEN-0128",
-            "scenario": "noisy_honest",
-            "score": 0.2305,
-            "signals": [
-              "late_declaration",
               "early_policy_claim"
             ]
           },
@@ -929,24 +1337,52 @@
               "amount_implausible_for_damage",
               "early_policy_claim"
             ]
+          },
+          {
+            "claim_id": "CLM-GEN-0492",
+            "scenario": "clean_covered",
+            "score": 0.2875,
+            "signals": [
+              "amount_implausible_for_damage"
+            ]
           }
         ],
         "false_negatives": [
           {
+            "claim_id": "CLM-GEN-0088",
+            "scenario": "fraud_subtle",
+            "score": 0.24,
+            "route": "human_review",
+            "signals": [
+              "amount_inflation_moderate"
+            ]
+          },
+          {
             "claim_id": "CLM-GEN-0178",
             "scenario": "fraud_subtle",
             "score": 0.145,
-            "route": "human_review",
+            "route": "automatic",
             "signals": [
               "early_policy_claim"
             ]
           },
           {
-            "claim_id": "CLM-GEN-0559",
+            "claim_id": "CLM-GEN-0365",
             "scenario": "fraud_subtle",
-            "score": 0.05,
-            "route": "automatic",
-            "signals": []
+            "score": 0.24,
+            "route": "human_review",
+            "signals": [
+              "amount_inflation_moderate"
+            ]
+          },
+          {
+            "claim_id": "CLM-GEN-0406",
+            "scenario": "fraud_subtle",
+            "score": 0.24,
+            "route": "human_review",
+            "signals": [
+              "amount_inflation_moderate"
+            ]
           }
         ]
       }

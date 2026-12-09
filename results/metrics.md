@@ -17,18 +17,18 @@ Tous conformes : **True**
 
 | metrique | test (n=120) | controle (n=200) |
 | --- | --- | --- |
-| decision_accuracy | 0.9583 | 0.905 |
-| route_accuracy | 0.9083 | 0.875 |
-| joint_accuracy | 0.9083 | 0.875 |
-| automatic_route_precision | 0.9444 | 0.9452 |
-| review_route_precision | 0.8939 | 0.8425 |
-| review_recall_cases_needing_human | 0.9516 | 0.964 |
-| fraud_review_recall | 0.8947 | 0.9286 |
-| human_or_fraud_review_rate | 0.55 | 0.635 |
-| abstention_rate_undetermined | 0.4667 | 0.56 |
+| decision_accuracy | 0.9333 | 0.91 |
+| route_accuracy | 0.9333 | 0.895 |
+| joint_accuracy | 0.9333 | 0.895 |
+| automatic_route_precision | 0.9344 | 0.9375 |
+| review_route_precision | 0.9831 | 0.8833 |
+| review_recall_cases_needing_human | 0.9355 | 0.955 |
+| fraud_review_recall | 0.8158 | 0.9 |
+| human_or_fraud_review_rate | 0.4917 | 0.6 |
+| abstention_rate_undetermined | 0.4417 | 0.535 |
 | decisions_without_valid_citation_rate | 0.0 | 0.0 |
-| required_clause_citation_recall | 0.9245 | 0.8359 |
-| eligible_amount_exact_match | 42/42 | 56/56 |
+| required_clause_citation_recall | 0.9245 | 0.8473 |
+| eligible_amount_exact_match | 42/42 | 59/59 |
 
 ## Fraude (systeme complet, positif = route fraud_review)
 
@@ -36,29 +36,31 @@ Tous conformes : **True**
 | --- | --- | --- |
 | n | 103 | 175 |
 | n_fraud | 38 | 70 |
-| tp | 34 | 65 |
-| fp | 1 | 14 |
-| fn | 4 | 5 |
-| tn | 64 | 91 |
-| precision | 0.9714 | 0.8228 |
-| recall | 0.8947 | 0.9286 |
-| f1 | 0.9315 | 0.8725 |
+| tp | 31 | 63 |
+| fp | 1 | 11 |
+| fn | 7 | 7 |
+| tn | 64 | 94 |
+| precision | 0.9688 | 0.8514 |
+| recall | 0.8158 | 0.9 |
+| f1 | 0.8857 | 0.875 |
+| fraud_review_share_all_claims | 0.2667 | 0.37 |
+| fraud_review_share_at_10pct_prevalence | 0.0954 | 0.1843 |
 | fraud_risk_unknown_when_label_undefined | 17/17 | 25/25 |
 | score_quantiles_honest | [0.05, 0.05, 0.145] | [0.05, 0.05, 0.287] |
 | score_quantiles_fraud | [0.212, 0.383, 0.573] | [0.283, 0.383, 0.573] |
 
 ## Modele entraine (GBM) vs regles explicables (population evaluable)
 
-Seuils choisis sur VAL par cout attendu : regles {'t_low': 0.075, 't_review': 0.15, 'val_expected_cost': 126.75}, GBM {'t_low': 0.125, 't_review': 0.125, 'val_expected_cost': 79.125}.
+Seuils choisis sur VAL par cout attendu : regles {'t_low': 0.15, 't_review': 0.25, 'val_expected_cost': 58.093, 'val_fraud_review_rate': 0.1447}, GBM {'t_low': 0.125, 't_review': 0.525, 'val_expected_cost': 33.833, 'val_fraud_review_rate': 0.1121}.
 
 | jeu | systeme | precision | rappel | F1 | ROC-AUC | Brier | cout EUR/dossier |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | test | rules_default_thresholds | 1.0 | 0.7105 | 0.8308 | 0.9498 | 0.0629 | 278.15 |
-| test | rules_tuned | 0.9714 | 0.8947 | 0.9315 | 0.9498 | 0.0629 | 159.88 |
-| test | gbm_tuned | 0.8837 | 1.0 | 0.9383 | 0.989 | 0.0458 | 88.02 |
+| test | rules_tuned | 0.9688 | 0.8158 | 0.8857 | 0.9498 | 0.0629 | 200.74 |
+| test | gbm_tuned | 1.0 | 0.8684 | 0.9296 | 0.989 | 0.0458 | 132.47 |
 | control | rules_default_thresholds | 1.0 | 0.5857 | 0.7387 | 0.9279 | 0.1004 | 318.64 |
-| control | rules_tuned | 0.8228 | 0.9286 | 0.8725 | 0.9279 | 0.1004 | 165.36 |
-| control | gbm_tuned | 0.7444 | 0.9571 | 0.8375 | 0.9308 | 0.1235 | 159.14 |
+| control | rules_tuned | 0.8514 | 0.9 | 0.875 | 0.9279 | 0.1004 | 178.43 |
+| control | gbm_tuned | 0.7927 | 0.9286 | 0.8553 | 0.9308 | 0.1235 | 164.0 |
 
 ## Extraction (exact match vs verite terrain)
 
@@ -105,9 +107,9 @@ vue 1.0, zone 0.9718, gravite 0.8789 (a une classe pres 1.0), low_quality P=1.0 
 
 ## Exploitation (toutes executions)
 
-latence moyenne 3.6 ms, p50 1.53 ms, p95 14.31 ms, max 46.05 ms ; erreurs de schema EvidenceStore : 0 ; sorties regenerees : 18 ; citations inventees rejetees : 6 ; sorties malformees rejetees : 6.
+latence moyenne 1.76 ms, p50 1.43 ms, p95 4.27 ms, max 6.02 ms ; erreurs de schema EvidenceStore : 0 ; sorties regenerees : 18 ; citations inventees rejetees : 6 ; sorties malformees rejetees : 6.
 
-Cout par dossier (chemin par defaut hors ligne) : API 0.0 EUR, calcul 5e-08 EUR (0.05 EUR per vCPU-hour). Si l'arbitre LLM optionnel etait active : ~2003 tokens, ~0.00601 EUR (3.0 EUR per 1M tokens, tokens ~= len(EvidenceStore JSON)/4 + 400).
+Cout par dossier (chemin par defaut hors ligne) : API 0.0 EUR, calcul 2e-08 EUR (0.05 EUR per vCPU-hour). Si l'arbitre LLM optionnel etait active : ~2003 tokens, ~0.00601 EUR (3.0 EUR per 1M tokens, tokens ~= len(EvidenceStore JSON)/4 + 400).
 
 | agent | taux non-ok |
 | --- | --- |

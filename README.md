@@ -155,7 +155,9 @@ Si un backend demandé est indisponible, la chaîne ne plante pas : l'état est 
 * Bandes de coût par gravité (`zones.COST_BANDS_EUR`) : hypothèse synthétique, également utilisée par le générateur.
 * Le contrat ne couvre que collision/panne : vol, bris de glace -> revue humaine (aucune clause applicable).
 * Les coûts du calcul du seuil (2000 EUR par fraude payée, 60 EUR de revue, 150 EUR d'enquête) sont des hypothèses
-  documentées, qui servent à classer des points de fonctionnement et non de chiffres actuariels.
+  documentées, qui servent à classer des points de fonctionnement et non de chiffres actuariels. Les seuils sont réglés
+  après repondération à 10 % de fraudes (les jeux générés en contiennent bien plus par construction), avec au plus
+  25 % de dossiers en revue fraude.
 * Non mesuré : performance sur vraies photos et vrais PDF scannés, dérive temporelle, fraude organisée multi-dossiers,
   qualité rédactionnelle des lettres.
 

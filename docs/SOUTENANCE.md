@@ -67,11 +67,18 @@ règles ont un meilleur F1 et un meilleur Brier, et le GBM produit plus de faux 
 explicables signal par signal, avec des ids de preuves. Le GBM reste disponible en option et garde les signaux des
 règles comme explication.
 
-**Pourquoi des seuils si bas (t_review = 0,15) ?**
-Ils ne sont pas fixés à la main : ils minimisent le coût attendu sur val, avec des hypothèses documentées (une
-fraude payée coûte bien plus cher qu'une revue). Avec les seuils par défaut 0,25/0,50, le rappel sur le test tombe
-à 0,71 et le coût attendu est plus élevé (voir `results/fraud_model.json`). C'est un choix métier assumé : plus de
-revues, moins de fraudes payées.
+**Comment avez-vous choisi t_review = 0,25 ?**
+Il n'est pas fixé à la main : il minimise le coût attendu sur le split de validation. Les hypothèses sont
+documentées : une fraude payée automatiquement coûte 2000 EUR ; une revue généraliste 60 EUR (elle détecte la
+moitié des fraudes) ; une enquête fraude 150 EUR, plus 100 EUR de friction pour un assuré honnête.
+Un premier réglage sur la prévalence brute des jeux générés (~45 % de fraudes, voulu pour avoir assez de positifs)
+donnait t_review = 0,15 et 50 % des dossiers en revue fraude : irréaliste en exploitation. Nous avons donc
+repondéré val à une prévalence cible de 10 % (hypothèse) et imposé une capacité maximale de 25 % de revues fraude.
+Résultat : t_low = 0,15, t_review = 0,25. Avec ces seuils, la part de revue fraude à 10 % de prévalence est
+d'environ 10 % sur le test et reste sous 25 % sur le contrôle décalé. Le GBM, lui, dépasse la capacité sur le
+contrôle. L'analyse de sensibilité (coût d'une fraude de 500 à 4000 EUR, prévalence de 5 à 20 %) garde t_review
+entre 0,25 et 0,375, sauf dans le cas le plus pessimiste. Tout est dans `results/fraud_model.json` et dans la
+section 10 du rapport.
 
 **Que se passe-t-il avec une photo floue, une limite de débit, une sortie mal formée ?**
 Ce sont trois pannes, avec trois réponses. Photo floue : `low_quality`, pas de retry, revue humaine (C-03).

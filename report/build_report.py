@@ -328,7 +328,48 @@ def build():
                f"les seuils par défaut (0,25 / 0,50), le rappel sur le test n'est que de {ev['test']['rules_default_thresholds']['recall']}."))
     s.append(p("Score des règles : c'est une priorité de revue, pas une probabilité. Son Brier est calculé après une calibration "
                "Platt apprise sur train, uniquement pour la comparaison.", SM))
-    s += fig("fraud_cost_curve.png", 11, "Coût attendu moyen sur val en fonction de t_review (meilleur t_low pour chaque t_review).")
+    tp_ = FM["threshold_policy"]
+    ca = FM["cost_assumptions_eur"]
+    s.append(p("Justification du seuil de revue fraude", H2))
+    s.append(p(f"<b>Hypothèses de coût</b> (ordres de grandeur documentés, à remplacer par des données métier) : fraude payée "
+               f"automatiquement {ca['fraud_paid_automatically']} EUR ; revue humaine généraliste {ca['human_review']} EUR, qui "
+               f"détecte {ca['human_catch_rate']:.0%} des fraudes ; enquête fraude {ca['fraud_review']} EUR, plus "
+               f"{ca['honest_customer_friction']} EUR de friction quand l'assuré est honnête. "
+               f"<b>Correction de prévalence.</b> Les jeux générés contiennent beaucoup de fraudes par construction : "
+               f"{tp_['val_raw_prevalence']:.0%} de la population fraude de val. Un premier réglage sur cette prévalence brute donnait "
+               f"t_review = {tp_['rules_raw_prevalence_thresholds']['t_review']}, ce qui envoyait "
+               f"{tp_['rules_raw_prevalence_thresholds']['val_fraud_review_rate']:.0%} des dossiers en revue fraude : un seuil "
+               f"opérationnellement irréaliste. Les seuils retenus minimisent le coût attendu après repondération à une "
+               f"prévalence cible de {tp_['target_prevalence']:.0%} (hypothèse), sous la contrainte de capacité : au plus "
+               f"{tp_['max_fraud_review_rate']:.0%} de dossiers en revue fraude. Résultat pour les règles : t_low = "
+               f"{th['rules']['t_low']}, t_review = {th['rules']['t_review']}."))
+    rows = [["jeu", "système", "part en revue fraude (prévalence du jeu)", "part en revue fraude (prévalence 10 %)",
+             "coût EUR/dossier (prévalence 10 %)"]]
+    for split in ("test", "control"):
+        for sysn in ("rules_default_thresholds", "rules_tuned", "gbm_tuned"):
+            v = ev[split][sysn]
+            rows.append([split, sysn, v["fraud_review_rate_raw"], v["fraud_review_rate_at_target_prevalence"],
+                         v["expected_cost_at_target_prevalence"]])
+    s.append(table(rows, [1.6 * cm, 3.8 * cm, 3.9 * cm, 3.9 * cm, 3.8 * cm], font=7))
+    rc_rate = ev["control"]["rules_tuned"]["fraud_review_rate_at_target_prevalence"]
+    gc_rate = ev["control"]["gbm_tuned"]["fraud_review_rate_at_target_prevalence"]
+    s.append(p(f"Sur le jeu de contrôle décalé, à la prévalence cible, les règles envoient {rc_rate:.1%} des dossiers en revue "
+               f"fraude ({'sous' if rc_rate <= tp_['max_fraud_review_rate'] else 'AU-DESSUS de'} la capacité de "
+               f"{tp_['max_fraud_review_rate']:.0%}), contre {gc_rate:.1%} pour le GBM. La hausse de prix de 20 % y gonfle les "
+               "faux positifs. En proportion brute, la part paraît bien plus élevée, mais ce chiffre reflète la prévalence "
+               "artificielle du jeu, pas une charge réelle."))
+    sens = FM["threshold_sensitivity_rules"]
+    preva = sorted({x["target_prevalence"] for x in sens})
+    rows = [["coût d'une fraude payée"] + [f"prévalence {q:.0%}" for q in preva]]
+    for cfn in sorted({x["cost_fraud_paid_eur"] for x in sens}):
+        rows.append([f"{cfn} EUR"] + [next(f"t_review {x['t_review']} / revue {x['val_fraud_review_rate_weighted']:.0%}"
+                                          for x in sens if x["cost_fraud_paid_eur"] == cfn and x["target_prevalence"] == q)
+                                     for q in preva])
+    s.append(p("Sensibilité du seuil retenu (règles, val, capacité 25 %) :", SM))
+    s.append(table(rows, [4 * cm, 4.3 * cm, 4.3 * cm, 4.4 * cm], font=7))
+    s += fig("fraud_cost_curve.png", 16, "Gauche : coût attendu sur val selon t_review, à la prévalence 10 % (trait plein) et "
+             "à la prévalence brute du jeu (pointillé). Droite : part envoyée en revue fraude et capacité de 25 %. Les "
+             "verticales marquent les seuils retenus.")
     s += fig("fraud_calibration.png", 16, "Courbes de calibration (test et contrôle) et scores de Brier.")
     s += fig("fraud_score_distribution.png", 16, "Distribution des scores par classe sur le test, avec les seuils retenus.")
     s += fig("fraud_feature_importance.png", 10, "Importance des variables du GBM (gain).")

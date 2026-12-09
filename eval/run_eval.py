@@ -141,7 +141,12 @@ def fraud_metrics(recs: list[dict]) -> dict:
            for r in lab if r["fraud_label"] == 0 and r["route"] == "fraud_review"][:4]
     fns = [{"claim_id": r["claim_id"], "scenario": r["scenario"], "score": r["fraud_score"], "route": r["route"],
             "signals": r["signals"]} for r in lab if r["fraud_label"] == 1 and r["route"] != "fraud_review"][:4]
+    from eval.common import TARGET_PREVALENCE, prevalence_weights
+    w = prevalence_weights(list(y), TARGET_PREVALENCE)
+    rate_w = sum(wi for wi, fl in zip(w, f) if fl) / sum(w)
     return {"definition": "positive = routed to fraud_review; population = claims with a defined fraud label (all routes)",
+            "fraud_review_share_all_claims": round(sum(r["route"] == "fraud_review" for r in recs) / len(recs), 4),
+            "fraud_review_share_at_10pct_prevalence": round(rate_w, 4),
             "n": len(lab), "n_fraud": int(y.sum()), "tp": tp, "fp": fp, "fn": fn, "tn": tn,
             "precision": round(p, 4), "recall": round(rc, 4), "f1": round(2 * p * rc / (p + rc), 4) if p + rc else 0.0,
             "fraud_risk_unknown_when_label_undefined": f"{sum(r['fraud_risk'] == 'unknown' for r in unk)}/{len(unk)}",
@@ -361,7 +366,8 @@ def write_markdown(m: dict) -> None:
               "eligible_amount_exact_match"):
         L.append(_row(k, m["test"]["decision"][k], m["control"]["decision"][k]))
     L += ["", "## Fraude (systeme complet, positif = route fraud_review)", "", _row("metrique", "test", "controle"), _row("---", "---", "---")]
-    for k in ("n", "n_fraud", "tp", "fp", "fn", "tn", "precision", "recall", "f1", "fraud_risk_unknown_when_label_undefined",
+    for k in ("n", "n_fraud", "tp", "fp", "fn", "tn", "precision", "recall", "f1", "fraud_review_share_all_claims",
+              "fraud_review_share_at_10pct_prevalence", "fraud_risk_unknown_when_label_undefined",
               "score_quantiles_honest", "score_quantiles_fraud"):
         L.append(_row(k, m["test"]["fraud"][k], m["control"]["fraud"][k]))
     fm = m.get("fraud_model_comparison")

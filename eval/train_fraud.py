@@ -23,7 +23,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from eval.common import FIG, RESULTS, ROOT, load_labels, reroute, route_cost, run_labelled  # noqa: E402
+from eval import common as C  # noqa: E402
+from eval.common import FIG, RESULTS, ROOT, load_labels, prevalence_weights, reroute, route_cost, run_labelled  # noqa: E402
 from vericlaim.fraud import DEFAULT_THRESHOLDS  # noqa: E402
 from vericlaim.orchestrator import Orchestrator  # noqa: E402
 
@@ -59,21 +60,41 @@ def _metrics(y, s, flagged):
     return out
 
 
-def tune_thresholds(recs, scores):
-    """Grid-search (t_low, t_review) minimising mean expected cost (val only)."""
+def tune_thresholds(recs, scores, target=None, max_rate=None, c_fn=None):
+    """Grid-search (t_low, t_review) minimising expected cost on VAL.
+
+    target: re-weight to this fraud prevalence (None = raw val prevalence);
+    max_rate: capacity constraint on the (re-weighted) share routed to fraud_review;
+    c_fn: override of the cost of a fraud paid automatically (sensitivity analysis)."""
+    ys = [r["lab"]["fraud"] for r in recs]
+    w = prevalence_weights(ys, target) if target else [1.0] * len(ys)
+    W = sum(w)
+    old_fn = C.C_FN_AUTO
+    if c_fn is not None:
+        C.C_FN_AUTO = c_fn
     best, curve = None, []
     grid = [round(x, 3) for x in np.arange(0.05, 0.96, 0.025)]
-    for t_review in grid:
-        row_best = None
-        for t_low in [g for g in grid if g <= t_review]:
-            th = {"t_low": t_low, "t_review": t_review}
-            cost = np.mean([route_cost(r["lab"]["fraud"], reroute(r, th, s)) for r, s in zip(recs, scores)])
-            if row_best is None or cost < row_best[0] - 1e-9:
-                row_best = (cost, t_low)
-            if best is None or cost < best[0] - 1e-9:
-                best = (cost, t_low, t_review)
-        curve.append({"t_review": t_review, "best_t_low": row_best[1], "cost": round(float(row_best[0]), 3)})
-    return {"t_low": best[1], "t_review": best[2], "val_expected_cost": round(float(best[0]), 3)}, curve
+    routes_cache = {}
+    try:
+        for t_review in grid:
+            row_best = None
+            for t_low in [g for g in grid if g <= t_review]:
+                th = {"t_low": t_low, "t_review": t_review}
+                routes = [reroute(r, th, s) for r, s in zip(recs, scores)]
+                routes_cache[(t_low, t_review)] = routes
+                cost = sum(wi * C.route_cost(y, rt) for wi, y, rt in zip(w, ys, routes)) / W
+                rate = sum(wi for wi, rt in zip(w, routes) if rt == "fraud_review") / W
+                feasible = max_rate is None or rate <= max_rate + 1e-9
+                if row_best is None or cost < row_best[0] - 1e-9:
+                    row_best = (cost, t_low, rate)
+                if feasible and (best is None or cost < best[0] - 1e-9):
+                    best = (cost, t_low, t_review, rate)
+            curve.append({"t_review": t_review, "best_t_low": row_best[1], "cost": round(float(row_best[0]), 3),
+                          "fraud_review_rate": round(float(row_best[2]), 4)})
+    finally:
+        C.C_FN_AUTO = old_fn
+    return {"t_low": best[1], "t_review": best[2], "val_expected_cost": round(float(best[0]), 3),
+            "val_fraud_review_rate": round(float(best[3]), 4)}, curve
 
 
 def main() -> None:
@@ -123,8 +144,16 @@ def main() -> None:
     rule_cal = {k: rule_platt.predict_proba(rule_s[k].reshape(-1, 1))[:, 1] for k in sets}
 
     # ---- thresholds by expected cost on VAL --------------------------------------------
-    th_rules, curve_rules = tune_thresholds(sets["val"], rule_s["val"])
-    th_gbm, curve_gbm = tune_thresholds(sets["val"], gbm_s["val"])
+    # raw-prevalence tuning (previous version, kept for the record) vs operational tuning
+    th_rules_raw, curve_rules_raw = tune_thresholds(sets["val"], rule_s["val"])
+    th_rules, curve_rules = tune_thresholds(sets["val"], rule_s["val"], C.TARGET_PREVALENCE, C.MAX_FRAUD_REVIEW_RATE)
+    th_gbm, curve_gbm = tune_thresholds(sets["val"], gbm_s["val"], C.TARGET_PREVALENCE, C.MAX_FRAUD_REVIEW_RATE)
+    sensitivity = []
+    for c_fn in (500, 1000, 2000, 4000):
+        for tgt in (0.05, 0.10, 0.20):
+            t, _ = tune_thresholds(sets["val"], rule_s["val"], tgt, C.MAX_FRAUD_REVIEW_RATE, c_fn=c_fn)
+            sensitivity.append({"cost_fraud_paid_eur": c_fn, "target_prevalence": tgt, "t_low": t["t_low"],
+                                "t_review": t["t_review"], "val_fraud_review_rate_weighted": t["val_fraud_review_rate"]})
     th_rules_default = {"t_low": DEFAULT_THRESHOLDS["t_low"], "t_review": DEFAULT_THRESHOLDS["t_review"]}
     print("thresholds rules", th_rules, "gbm", th_gbm)
 
@@ -135,7 +164,11 @@ def main() -> None:
               "thresholds": {"rules": th_rules, "gbm": th_gbm, "rules_default": th_rules_default},
               "cost_assumptions_eur": {"fraud_paid_automatically": 2000, "human_review": 60, "fraud_review": 150,
                                        "honest_customer_friction": 100, "human_catch_rate": 0.5},
-              "cost_curve_val": {"rules": curve_rules, "gbm": curve_gbm}, "eval": {}}
+              "cost_curve_val": {"rules": curve_rules, "gbm": curve_gbm, "rules_raw_prevalence": curve_rules_raw},
+              "threshold_policy": {"target_prevalence": C.TARGET_PREVALENCE, "max_fraud_review_rate": C.MAX_FRAUD_REVIEW_RATE,
+                                   "rules_raw_prevalence_thresholds": th_rules_raw,
+                                   "val_raw_prevalence": round(float(y["val"].mean()), 4)},
+              "threshold_sensitivity_rules": sensitivity, "eval": {}}
     for split in ("test", "control", "val"):
         res = {}
         for sysname, scores, th in (("rules_default_thresholds", rule_s, th_rules_default), ("rules_tuned", rule_s, th_rules),
@@ -150,6 +183,10 @@ def main() -> None:
             m["false_review_rate_honest"] = round(float(np.mean([a for a, t in zip(any_review, y[split]) if t == 0])), 4)
             m["expected_cost_per_claim"] = round(float(np.mean([route_cost(int(t), rt) for t, rt in zip(y[split], routes)])), 2)
             m["route_counts"] = {k: routes.count(k) for k in ("automatic", "human_review", "fraud_review")}
+            wts = prevalence_weights(list(y[split]))
+            m["fraud_review_rate_raw"] = round(float(np.mean(flagged)), 4)
+            m["fraud_review_rate_at_target_prevalence"] = round(float(sum(w for w, fl in zip(wts, flagged) if fl) / sum(wts)), 4)
+            m["expected_cost_at_target_prevalence"] = round(float(sum(w * route_cost(int(t), rt) for w, t, rt in zip(wts, y[split], routes)) / sum(wts)), 2)
             res[sysname] = m
         res["logreg_score_only"] = {k: v for k, v in _metrics(y[split], lr_s[split], lr_s[split] >= 0.5).items()}
         # per-scenario recall (fraud_review) for tuned systems
@@ -190,8 +227,8 @@ def main() -> None:
         "platt": {"a": float(platt.coef_[0][0]), "b": float(platt.intercept_[0])},
         "trained_on": "data/generated/dev split=train (seed 2026)", "n_train": int(len(y["train"]))}, indent=2), encoding="utf-8")
     (MODELS / "thresholds.json").write_text(json.dumps({
-        "rules": {**th_rules, "source": "expected-cost minimisation on generated VAL split"},
-        "gbm": {**th_gbm, "source": "expected-cost minimisation on generated VAL split"}}, indent=2), encoding="utf-8")
+        "rules": {**th_rules, "source": "expected-cost minimisation on generated VAL split, re-weighted to 10 % fraud prevalence, fraud-review rate <= 25 %"},
+        "gbm": {**th_gbm, "source": "expected-cost minimisation on generated VAL split, re-weighted to 10 % fraud prevalence, fraud-review rate <= 25 %"}}, indent=2), encoding="utf-8")
     (RESULTS / "fraud_model.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
 
     _figures(sets, y, rule_s, rule_cal, gbm_s, th_rules, th_gbm, curve_rules, curve_gbm, report)
@@ -221,15 +258,28 @@ def _figures(sets, y, rule_s, rule_cal, gbm_s, th_rules, th_gbm, curve_rules, cu
     fig.savefig(FIG / "fraud_calibration.png", dpi=130)
     plt.close(fig)
 
-    fig, ax = plt.subplots(figsize=(6, 3.6))
-    ax.plot([c["t_review"] for c in curve_rules], [c["cost"] for c in curve_rules], c=BLUE, label="regles")
-    ax.plot([c["t_review"] for c in curve_gbm], [c["cost"] for c in curve_gbm], c=ORANGE, label="GBM")
+    raw = report["cost_curve_val"]["rules_raw_prevalence"]
+    cap = report["threshold_policy"]["max_fraud_review_rate"]
+    fig, axes = plt.subplots(1, 2, figsize=(11, 3.8))
+    ax = axes[0]
+    ax.plot([c["t_review"] for c in curve_rules], [c["cost"] for c in curve_rules], c=BLUE, label="regles (prevalence 10 %)")
+    ax.plot([c["t_review"] for c in curve_gbm], [c["cost"] for c in curve_gbm], c=ORANGE, label="GBM (prevalence 10 %)")
+    ax.plot([c["t_review"] for c in raw], [c["cost"] for c in raw], c=BLUE, ls=":", label="regles (prevalence brute val)")
     ax.axvline(th_rules["t_review"], c=BLUE, ls="--", lw=1)
     ax.axvline(th_gbm["t_review"], c=ORANGE, ls="--", lw=1)
     ax.set_xlabel("seuil de revue fraude t_review")
     ax.set_ylabel("cout attendu moyen (EUR/dossier, val)")
-    ax.set_title("Choix du seuil par courbe de cout attendu (validation)")
-    ax.legend(frameon=False)
+    ax.set_title("Cout attendu (val)")
+    ax.legend(frameon=False, fontsize=8)
+    ax = axes[1]
+    ax.plot([c["t_review"] for c in curve_rules], [c["fraud_review_rate"] for c in curve_rules], c=BLUE, label="regles")
+    ax.plot([c["t_review"] for c in curve_gbm], [c["fraud_review_rate"] for c in curve_gbm], c=ORANGE, label="GBM")
+    ax.axhline(cap, c="k", ls="--", lw=1, label=f"capacite max {cap:.0%}")
+    ax.axvline(th_rules["t_review"], c=BLUE, ls="--", lw=1)
+    ax.set_xlabel("seuil de revue fraude t_review")
+    ax.set_ylabel("part envoyee en revue fraude")
+    ax.set_title("Taux de revue fraude (val, prevalence 10 %)")
+    ax.legend(frameon=False, fontsize=8)
     fig.tight_layout()
     fig.savefig(FIG / "fraud_cost_curve.png", dpi=130)
     plt.close(fig)

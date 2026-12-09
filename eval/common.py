@@ -23,6 +23,17 @@ C_HUMAN = 60.0          # generalist human review (~45 min)
 C_FRAUD_REVIEW = 150.0  # fraud investigator review (~2 h)
 C_FRICTION = 100.0      # honest customer sent to a fraud investigation (delay, dissatisfaction)
 P_CATCH_HUMAN = 0.5     # share of frauds a generalist reviewer catches
+# Generated sets contain ~35-45 % fraud BY DESIGN (enough positives to measure). A real portfolio
+# has far fewer; thresholds are therefore tuned with importance weights that bring the fraud
+# prevalence back to TARGET_PREVALENCE (assumption), under an operational capacity constraint.
+TARGET_PREVALENCE = 0.10
+MAX_FRAUD_REVIEW_RATE = 0.25
+
+
+def prevalence_weights(labels, target: float = TARGET_PREVALENCE):
+    labels = list(labels)
+    pi = sum(labels) / len(labels)
+    return [target / pi if y == 1 else (1 - target) / (1 - pi) for y in labels]
 
 
 def route_cost(label: int, route: str) -> float:

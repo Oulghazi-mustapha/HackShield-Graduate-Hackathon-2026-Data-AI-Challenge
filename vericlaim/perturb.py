@@ -132,7 +132,8 @@ def _p_shift_incident_late(raw, wd):
 
 
 def _p_inflate_amount(raw, wd):
-    raw["estimated_amount_eur"] = round(float(raw.get("estimated_amount_eur", 1000)) * 3.5, 2)
+    base = raw.get("estimated_amount_eur", raw.get("incident", {}).get("estimated_amount_eur", 1000))
+    raw["estimated_amount_eur"] = round(float(base) * 3.5, 2)
     return raw, {**FRAUD, "fraud_risk": "high", "citation": "C-04"}, "amount_corruption", {}
 
 

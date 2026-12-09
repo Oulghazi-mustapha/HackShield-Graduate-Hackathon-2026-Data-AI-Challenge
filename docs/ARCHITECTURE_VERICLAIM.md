@@ -88,8 +88,9 @@ des preuves déclencheuses :
 | déclaration tardive (> 30 j) | 0,10 |
 | sinistre < 30 j après la prise d'effet | 0,10 |
 
-Les seuils `t_low` / `t_review` sont choisis par **minimisation du coût attendu sur le split de validation**
-(`eval/train_fraud.py`, `models/thresholds.json`). Toute contradiction matérielle impose `fraud_review`
+Les seuils `t_low` / `t_review` sont choisis par **minimisation du coût attendu sur le split de validation**,
+repondéré à une prévalence de fraude cible de 10 % et sous une contrainte de capacité (au plus 25 % de dossiers en
+revue fraude) : voir `eval/train_fraud.py`, `models/thresholds.json` et la section 10 du rapport. Toute contradiction matérielle impose `fraud_review`
 indépendamment du score, conformément à C-04.
 
 GBM (option) : LightGBM sur 23 variables extraites de l'EvidenceStore (`fraud.extract_features`), calibration
