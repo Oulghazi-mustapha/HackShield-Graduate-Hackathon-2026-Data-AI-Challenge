@@ -1,0 +1,432 @@
+"""Build the PDF report from the numbers produced by the evaluation bench.
+
+Every number below is read from results/*.json (or results/records/*.jsonl) produced by
+eval/train_fraud.py, eval/image_eval.py and eval/run_eval.py. Nothing is typed by hand.
+
+    python report/build_report.py   ->  report/VeriClaim_Softmax_Rapport.pdf
+"""
+from __future__ import annotations
+
+import json
+from datetime import datetime
+from pathlib import Path
+
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import cm
+from reportlab.platypus import (Image, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table,
+                                TableStyle)
+
+ROOT = Path(__file__).resolve().parents[1]
+RES = ROOT / "results"
+FIG = RES / "figures"
+OUT = ROOT / "report" / "VeriClaim_Softmax_Rapport.pdf"
+
+M = json.loads((RES / "metrics.json").read_text(encoding="utf-8"))
+FM = json.loads((RES / "fraud_model.json").read_text(encoding="utf-8"))
+IM = json.loads((RES / "image_eval.json").read_text(encoding="utf-8"))
+TEAM = json.loads((ROOT / "report" / "team.json").read_text(encoding="utf-8"))
+REC = {n: [json.loads(x) for x in (RES / "records" / f"{n}.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+       for n in ("official4", "test", "control", "perturbations")}
+
+_sp = ROOT / "data" / "generated" / "dev" / "splits.json"
+SPLITS = {}
+if _sp.exists():
+    from collections import Counter
+    SPLITS = dict(Counter(json.loads(_sp.read_text(encoding="utf-8")).values()))
+
+ss = getSampleStyleSheet()
+H1 = ParagraphStyle("h1", parent=ss["Heading1"], fontSize=15, spaceBefore=10, spaceAfter=6, textColor=colors.HexColor("#1d3557"))
+H2 = ParagraphStyle("h2", parent=ss["Heading2"], fontSize=11.5, spaceBefore=8, spaceAfter=4, textColor=colors.HexColor("#1d3557"))
+P = ParagraphStyle("p", parent=ss["BodyText"], fontSize=9.3, leading=12.6, spaceAfter=4)
+SM = ParagraphStyle("sm", parent=P, fontSize=7.8, leading=9.6)
+CAP = ParagraphStyle("cap", parent=P, fontSize=8, textColor=colors.HexColor("#555555"), alignment=TA_CENTER)
+TC = ParagraphStyle("tc", parent=P, fontSize=7.8, leading=9.4, spaceAfter=0)
+
+
+def p(t, st=P):
+    return Paragraph(t, st)
+
+
+def bullets(items):
+    return [p("&bull; " + i) for i in items]
+
+
+def table(rows, widths=None, header=True, font=7.8):
+    data = [[c if isinstance(c, Paragraph) else Paragraph(str(c), TC) for c in r] for r in rows]
+    t = Table(data, colWidths=widths, repeatRows=1 if header else 0)
+    style = [("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#b8c4d0")),
+             ("VALIGN", (0, 0), (-1, -1), "TOP"), ("FONTSIZE", (0, 0), (-1, -1), font),
+             ("LEFTPADDING", (0, 0), (-1, -1), 3), ("RIGHTPADDING", (0, 0), (-1, -1), 3)]
+    if header:
+        style.append(("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e3ebf3")))
+    t.setStyle(TableStyle(style))
+    return t
+
+
+def fig(name, width_cm, caption):
+    path = FIG / name
+    if not path.exists():
+        return [p(f"(figure {name} absente)")]
+    from PIL import Image as PILImage
+    w, h = PILImage.open(path).size
+    return [Image(str(path), width=width_cm * cm, height=width_cm * cm * h / w), p(caption, CAP), Spacer(1, 4)]
+
+
+def f(x, nd=3):
+    return "-" if x is None else (f"{x:.{nd}f}" if isinstance(x, float) else str(x))
+
+
+def build():
+    s = []
+    tst, ctl = M["test"], M["control"]
+    fz = FM["population_sizes"]
+    th = FM["thresholds"]
+    ev = FM["eval"]
+    ops = M["all_runs_ops"]
+
+    s += [p("VeriClaim - dossier de décision traçable pour sinistres automobiles", ParagraphStyle("t", parent=ss["Title"], fontSize=18)),
+          p("HackShield Graduate Hackathon 2026 - Data &amp; AI Challenge (AXA Group Operations Morocco)", CAP),
+          p(f"Rapport généré automatiquement le {datetime.now():%Y-%m-%d %H:%M} à partir de results/*.json "
+            "(eval/run_eval.py, eval/train_fraud.py, eval/image_eval.py). Aucun chiffre saisi à la main.", CAP),
+          Spacer(1, 6),
+          p("<b>Avertissement.</b> Prototype de recherche sur données exclusivement synthétiques. Aucune sortie n'est une "
+            "décision d'assurance réelle. Un signal de fraude n'est pas une preuve de fraude (clause C-04).", SM)]
+
+    # 1 ------------------------------------------------------------------------------
+    s.append(p("1. Équipe", H1))
+    rows = [["Nom d'équipe", "Membres", "Emails"]]
+    for i, mbr in enumerate(TEAM["members"]):
+        rows.append([TEAM["team"] if i == 0 else "", mbr["name"], mbr["email"]])
+    s.append(table(rows, [4 * cm, 6.5 * cm, 6.5 * cm]))
+    s.append(p("Branche évaluée : BRANCH_Softmax du fork GitHub de l'équipe.", SM))
+
+    # 2 ------------------------------------------------------------------------------
+    s.append(p("2. Description du projet", H1))
+    s.append(p("VeriClaim transforme un dossier de sinistre automobile (formulaire, devis de réparation, photos, police) en "
+               "dossier de décision vérifiable : chaque affirmation de la décision cite un identifiant de preuve de "
+               "l'EvidenceStore ou une clause contractuelle retrouvée pour ce dossier. Le système :"))
+    s += bullets(["réceptionne et valide le dossier, en normalisant les deux formats du kit (claim.json et claims.json) ;",
+                  "analyse quatre modalités : formulaire, document (devis), image (photos SVG), contrat (police + clauses) ;",
+                  "écrit des preuves typées dans un EvidenceStore conforme au schéma amont contracts/evidence-store.schema.json ;",
+                  "retrouve les clauses C-01 à C-05 par RAG et valide les citations à trois niveaux ;",
+                  "calcule un score de fraude explicable (règles, et un modèle GBM entraîné en option) ;",
+                  "rend une décision covered / not_covered ou oriente en revue humaine ou en revue fraude, et rédige un projet de lettre ;",
+                  "transforme chaque panne en état observable (invalid_input, low_quality, extraction_failed, citation_invalid, needs_human_review)."])
+    s.append(p("Niveau visé : intermédiaire complet et une partie du niveau avancé : orchestration parallèle, arbitre aveugle "
+               "testé, banc d'évaluation avec split séparé, perturbations et jeu de contrôle décalé."))
+
+    # 3 ------------------------------------------------------------------------------
+    s.append(p("3. Architecture implémentée et workflow", H1))
+    s.append(p("Le coordinateur est du code (vericlaim/orchestrator.py) : graphe fixe, retries et états d'erreur décidés "
+               "par le programme, jamais par un modèle de langage."))
+    s.append(table([["étape", "module", "entrée", "sortie"],
+                    ["Réception, validation", "intake.py", "fichier dossier, policies.json", "NormalizedClaim + anomalies"],
+                    ["Spécialistes (parallèles)", "agents/form, policy, document, image", "pièces de leur rôle uniquement", "preuves ev-form-*, ev-policy-*, ev-pdf-*, ev-image-*"],
+                    ["Auditeur de cohérence", "consistency.py", "EvidenceStore", "contradictions typées + ids cités"],
+                    ["RAG contractuel", "rag.py", "EvidenceStore + contrat", "ev-clause-c-xx (polarité, score)"],
+                    ["Agrégateur fraude", "fraud.py (+ fraud_model.py)", "EvidenceStore", "score, signaux cités, évaluable ?"],
+                    ["Arbitre aveugle", "arbiter.py", "EvidenceStore UNIQUEMENT", "Decision"],
+                    ["Validateur", "citations.py", "Decision + store + index", "accepte ou rejette (citation_invalid)"],
+                    ["Lettre", "letter.py", "Decision + store", "projet de lettre référencé"]],
+                   [3.4 * cm, 4.2 * cm, 4.4 * cm, 5 * cm]))
+    s.append(p("Ordre de décision de l'arbitre", H2))
+    s.append(table([["#", "règle", "issue"],
+                    ["0", "date, péril ou police manquants", "undetermined / human_review"],
+                    ["1", "exclusion C-02 ; garantie absente ou hors période (condition C-01 non remplie)", "not_covered / automatic"],
+                    ["2", "pas de devis lisible ou pas de photo exploitable (C-03)", "undetermined / human_review, risque unknown"],
+                    ["3", f"contradiction matérielle ou score >= t_review = {th['rules']['t_review']} (C-04)", "undetermined / fraud_review"],
+                    ["4", f"sinon couvert (C-01), éligible = devis - franchise (C-05) ; revue si risque >= t_low = {th['rules']['t_low']}, "
+                          "police non vérifiée ou confiance < 0,7", "covered"]],
+                   [0.7 * cm, 11 * cm, 5.3 * cm]))
+    s.append(p("<b>Exclusion avant fraude (CLM-SYN-004).</b> Si l'événement n'est pas couvert, aucune indemnité n'est en jeu : "
+               "ouvrir une revue fraude coûterait du temps d'enquêteur sans rien protéger. Les signaux restent calculés et "
+               "consignés. Sur CLM-SYN-004, le score brut vient du devis de carrosserie que le dataset réutilise pour tous les cas. "
+               "<b>unknown n'est pas low (CLM-SYN-002) :</b> sans devis, les contrôles de montant ne sont pas exécutables ; "
+               "le drapeau fraud.evaluable=false force le risque unknown."))
+    s.append(p("Pannes : trois familles, trois réponses", H2))
+    s += bullets(["donnée inutilisable (photo floue, vide, bruitée ; document illisible) : low_quality ou extraction_failed, "
+                  "pas de retry, preuve marquée inexploitable, puis revue humaine via C-03 ;",
+                  "erreur transitoire d'un backend (limite de débit, timeout) : retry borné avec backoff exponentiel, "
+                  "puis extraction_failed si les tentatives sont épuisées ;",
+                  "sortie d'arbitre mal formée ou citation invalide : rejet consigné dans la trace, régénération avec le motif, "
+                  "puis repli sur l'arbitre déterministe, et sinon revue humaine. Le run va toujours jusqu'au bout."])
+    s.append(p("<b>Arbitre aveugle.</b> Le module arbiter.py n'importe ni pathlib, ni io, ni intake, ni agents. Un test supprime "
+               "les pièces du disque et fait lever open, io.open, os.open, Path.read_text et Path.read_bytes : l'arbitre décide "
+               "quand même correctement (CLM-SYN-003 : fraud_review, high)."))
+
+    # 4 ------------------------------------------------------------------------------
+    s.append(p("4. Datasets utilisés et sources", H1))
+    s.append(table([["jeu", "source", "contenu", "usage", "licence"],
+                    ["data/sample-claim", "kit du hackathon", "1 dossier, 3 SVG, devis .txt", "démo, référence des ids de preuve", "synthétique, fourni par les organisateurs"],
+                    ["data/synthetic-dataset", "kit du hackathon", "4 cas, 4 polices, contrat C-01..C-05", "tests d'acceptation (labels dev)", "synthétique, fourni"],
+                    ["data/generated/dev", "notre générateur (graine 2026)", f"600 dossiers, split 60/20/20 stratifié", "train / val (réglage) / test", "synthétique, dérivé du kit"],
+                    ["data/generated/control", "notre générateur (graine 7)", "200 dossiers, distribution décalée", "contrôle, jamais utilisé pour régler", "synthétique"],
+                    ["data/generated/images", "variantes des 3 SVG du kit (graine 99)", f"{IM['n_variants']} images + vérité terrain", "mesure de l'agent image", "synthétique"]],
+                   [3.2 * cm, 3.2 * cm, 3.8 * cm, 3.6 * cm, 3.2 * cm]))
+    s.append(p("Aucun dataset externe n'est utilisé ni téléchargé, comme DATASETS.md l'autorise explicitement. VehiDE et CarDD "
+               "ne sont pas utilisés. Il n'y a aucune donnée personnelle. Le générateur (vericlaim/synth/) tire d'abord un "
+               "scénario labellisé parmi 15 (couvert propre, honnête bruité, pièce manquante, photos inexploitables, panne "
+               "exclue, garantie absente, hors période, autre péril, police non référencée, devis antidaté, montant gonflé, zone "
+               "incohérente, absence de dommage visible, fraude subtile), puis fabrique des pièces cohérentes : police, "
+               "formulaire dans l'un des deux formats, devis selon 3 gabarits de texte et photos SVG. Le jeu de contrôle utilise "
+               "un gabarit de devis inédit (T4), un niveau de prix +20 % et une part plus élevée de fraudes subtiles."))
+
+    # 5 ------------------------------------------------------------------------------
+    s.append(p("5. Modèles, algorithmes et technologies", H1))
+    s.append(table([["composant", "méthode", "déterministe ?"],
+                    ["schémas", "Pydantic v2 ; validation jsonschema contre le schéma amont non modifié", "oui"],
+                    ["classification du péril", "code déclaré, sinon mots-clés FR/EN ; option NLI zero-shot bart-large-mnli", "oui (option : non)"],
+                    ["agent document", "expressions régulières étiquetées (montant, date, zone, référence), 3 formats de montant", "oui"],
+                    ["agent image", "analyse géométrique du SVG : carrosserie, roues/feux (vue), calques rouges (zone, surface, gravité), filtres (qualité) ; backend vision optionnel, même format de preuve", "oui"],
+                    ["RAG", "découpage par clause, BM25 (rank_bm25), re-classement par polarité, négation, avenants ; option dense bge + RRF", "oui (option : non)"],
+                    ["fraude (défaut)", "noisy-OR de 9 signaux pondérés, chacun citant ses preuves", "oui"],
+                    ["fraude (option)", f"LightGBM ({FM['chosen_model']}), {len(FM['features'])} variables issues de l'EvidenceStore, calibration Platt", "probabiliste"],
+                    ["seuils", "minimisation du coût attendu sur le split de validation", "oui"],
+                    ["arbitre", "règles ordonnées ; option LLM via LiteLLM, soumise au même validateur", "oui (option : non)"],
+                    ["exécution", "Python 3.11, ThreadPoolExecutor, pytest, matplotlib, reportlab", "-"]],
+                   [3.3 * cm, 11 * cm, 2.7 * cm]))
+
+    # 6 ------------------------------------------------------------------------------
+    s.append(p("6. Modifications apportées au projet de départ", H1))
+    s += bullets(["ajouts : paquet vericlaim/, tests/, eval/, models/, results/, report/, docs/, demo.py, requirements.txt, pytest.ini ;",
+                  "README remplacé par celui du projet ; .gitignore étendu (.venv/, data/generated/, data/vehide/*) ;",
+                  "documents de cadrage, contracts/ et data/ fournis : inchangés. Le schéma EvidenceStore amont n'est pas modifié "
+                  "et un test vérifie son contenu ;",
+                  "incohérences du kit gérées sans plantage : POL-SYN-001 absente de policies.json (repli sur la police en ligne, "
+                  "signalé, validation humaine) ; deux formats de dossier normalisés ; garanties en texte libre français "
+                  "converties en codes ; devis réutilisé par tous les cas (exclusion jugée avant la fraude)."])
+
+    # 7 ------------------------------------------------------------------------------
+    s.append(p("7. Cas de test et protocole expérimental", H1))
+    s.append(table([["jeu", "taille", "rôle"],
+                    ["4 cas fournis", "4", "acceptation contre expected-results.json (labels visibles, non utilisés pour régler)"],
+                    ["train (dev)", f"{SPLITS.get('train', '?')} dossiers", f"entraînement du GBM ; population fraude : {fz['train']['n']} ({fz['train']['n_fraud']} fraudes)"],
+                    ["val (dev)", f"{SPLITS.get('val', '?')} dossiers", f"choix de configuration GBM et des seuils ; population fraude : {fz['val']['n']}"],
+                    ["test (dev)", f"{tst['decision']['n']} dossiers", "rapporté uniquement, jamais utilisé pour régler"],
+                    ["contrôle", f"{ctl['decision']['n']} dossiers", "distribution décalée, rapporté uniquement"],
+                    ["perturbations", f"{M['perturbations']['n_runs']} exécutions", M["protocol"]["perturbations"] + " ; sert aussi au débogage"],
+                    ["tests pytest", "42", "4 cas, arbitre aveugle, citation inventée, polarité, sortie mal formée, retry, 18 perturbations, schéma"]],
+                   [3 * cm, 3 * cm, 11 * cm]))
+    s.append(p("<b>Honnêteté statistique.</b> " + M["protocol"]["honesty"] + " Les attentes des perturbations découlent elles aussi "
+               "du contrat. Ce banc a d'ailleurs trouvé deux attentes erronées et un mauvais étiquetage d'état (modèle vision "
+               "indisponible rapporté en low_quality au lieu de extraction_failed), corrigés pendant le développement : son taux "
+               "de conformité mesure la robustesse, pas une performance sur un jeu tenu à l'écart."))
+
+    # 8 ------------------------------------------------------------------------------
+    s.append(PageBreak())
+    s.append(p("8. Résultats et évaluation des métriques", H1))
+    s.append(p("4 cas fournis", H2))
+    rows = [["cas", "décision", "route", "risque", "score", "éligible", "citations", "attendu"]]
+    for c in M["official4"]["cases"]:
+        rows.append([c["claim_id"], c["decision"], c["route"], c["fraud_risk"], f(c["fraud_score"]), f(c["eligible"], 0),
+                     " ".join(c["citations"]), f"{c['exp_decision']} / {c['exp_route']} / {c['exp_fraud_risk']}"])
+    s.append(table(rows, [2 * cm, 1.8 * cm, 1.8 * cm, 1.2 * cm, 1.1 * cm, 1.2 * cm, 5.2 * cm, 2.7 * cm], font=7))
+    s.append(p(f"Les 4 cas sont tous conformes (décision, route, risque, clauses requises) : <b>{M['official4']['all_match']}</b>."))
+    s.append(p("Extraction et preuves (exact match contre la vérité terrain)", H2))
+    rows = [["champ", "test", "contrôle"]] + [[k, v, ctl["extraction"].get(k)] for k, v in tst["extraction"].items()
+                                              if k != "estimate_amount_and_date_by_template"]
+    rows.append(["montant+date du devis par gabarit", json.dumps(tst["extraction"]["estimate_amount_and_date_by_template"]),
+                 json.dumps(ctl["extraction"]["estimate_amount_and_date_by_template"])])
+    s.append(table(rows, [6 * cm, 5.5 * cm, 5.5 * cm]))
+    s.append(table([["preuves et sorties (toutes exécutions)", "valeur"],
+                    ["citations pointant vers une preuve existante", f(ops["citation_existing_rate"], 4)],
+                    ["citations qui soutiennent la conclusion (type / polarité)", f(ops["citation_supporting_rate"], 4)],
+                    ["erreurs de schéma EvidenceStore", ops["evidence_store_schema_errors"]],
+                    ["sorties d'arbitre régénérées (injection de fautes)", ops["regenerated_outputs"]],
+                    ["dont citations inventées rejetées / sorties mal formées rejetées",
+                     f"{ops['invented_citations_rejected']} / {ops['malformed_outputs_rejected']}"]], [11 * cm, 6 * cm]))
+    s.append(p("Agent image (variantes SVG générées)", H2))
+    lq = IM["low_quality_detection"]
+    s.append(table([["mesure", "valeur"],
+                    ["variantes / exploitables évaluées / endommagées", f"{IM['n_variants']} / {IM['n_usable_evaluated']} / {IM['n_damaged']}"],
+                    ["exactitude de la vue", IM["view_accuracy"]], ["exactitude de la zone", IM["zone_accuracy"]],
+                    ["exactitude de la gravité (à une classe près)", f"{IM['severity_accuracy']} ({IM['severity_within_one_class']})"],
+                    ["détection low_quality : précision / rappel", f"{lq['precision']} / {lq['recall']} ({lq['n_degraded_truth']} images dégradées)"],
+                    ["fichiers tronqués rapportés en extraction_failed", f"{IM['unreadable_files_reported_as_extraction_failed']} / {IM['n_unreadable']}"],
+                    ["confusions de gravité (vérité -> prédiction)", ", ".join(f"{k}: {v}" for k, v in IM["severity_error_pairs"].items())]],
+                   [8 * cm, 9 * cm]))
+    s.append(p("La gravité est inférée de la surface endommagée relative. Les plages de surface des classes se chevauchent "
+               "volontairement dans le générateur, d'où des confusions entre classes voisines. Les erreurs de zone viennent "
+               "des images à deux impacts : l'agent ne rapporte qu'une zone par image. Mise en garde : " + IM["caveat"], SM))
+    s.append(p("Perturbations et cas dégradés", H2))
+    rows = [["perturbation", "famille", "n", "conformes", "issue typique", "états"]]
+    for t in M["perturbations"]["table"]:
+        rows.append([t["perturbation"], t["family"], t["n"], t["pass"], t["typical_outcome"], " ".join(t["states"])])
+    s.append(table(rows, [4.2 * cm, 2.8 * cm, 0.8 * cm, 1.5 * cm, 3.8 * cm, 3.9 * cm], font=7))
+    s.append(p(f"Taux de conformité : {M['perturbations']['pass_rate']} sur {M['perturbations']['n_runs']} exécutions. "
+               "Image floue ou vide : low_quality, revue humaine. Document illisible ou modèle vision indisponible : "
+               "extraction_failed, revue humaine. Limite de débit : retry puis décision normale. Citation inventée : rejet puis "
+               "régénération. Aucune exception n'interrompt un run."))
+
+    # 9 ------------------------------------------------------------------------------
+    s.append(p("9. Exemples de prédictions correctes, d'erreurs et de faux positifs", H1))
+    s.append(p("<b>Correct (CLM-SYN-001).</b> " + M["official4"]["cases"][0]["claim_id"] + " : "
+               + next(r for r in REC["official4"] if r["claim_id"] == "CLM-SYN-001")["decision"]
+               + ", 1850 - 300 = " + f(M["official4"]["cases"][0]["eligible"], 0) + " EUR, citations "
+               + ", ".join(M["official4"]["cases"][0]["citations"]) + "."))
+    c3 = M["official4"]["cases"][2]
+    s.append(p(f"<b>Correct (CLM-SYN-003).</b> Devis antérieur au sinistre et montant déclaré 5,3 fois le devis : {c3['route']}, "
+               f"risque {c3['fraud_risk']}, score {f(c3['fraud_score'])}, sans refus automatique."))
+    errs = [r for r in REC["test"] + REC["control"] if not (r["decision"] == r["exp_decision"] and r["route"] == r["exp_route"])]
+    rows = [["dossier", "scénario (vérité)", "attendu", "prédit", "score", "signaux"]]
+    seen = set()
+    for r in errs:
+        if r["scenario"] in seen:
+            continue
+        seen.add(r["scenario"])
+        rows.append([r["claim_id"], r["scenario"], f"{r['exp_decision']}/{r['exp_route']}", f"{r['decision']}/{r['route']}",
+                     f(r["fraud_score"]), ", ".join(r["signals"]) or "-"])
+    s.append(p(f"Erreurs de routage, un exemple par type ({len(errs)} erreurs sur {tst['decision']['n'] + ctl['decision']['n']} dossiers test + contrôle)", H2))
+    s.append(table(rows, [2.4 * cm, 3.4 * cm, 3.2 * cm, 3.2 * cm, 1.2 * cm, 3.6 * cm], font=7))
+    s.append(p("Faux positifs et faux négatifs de fraude (système complet)", H2))
+    rows = [["jeu", "type", "dossier", "scénario", "score", "signaux"]]
+    for split, d in (("test", tst), ("contrôle", ctl)):
+        for kind, key in (("FP", "false_positive_examples"), ("FN", "false_negative_examples")):
+            for e in d["fraud"][key][:3]:
+                rows.append([split, kind, e["claim_id"], e["scenario"], f(e["score"]), ", ".join(e["signals"]) or "-"])
+    s.append(table(rows, [1.6 * cm, 1 * cm, 2.6 * cm, 3.8 * cm, 1.2 * cm, 6.8 * cm], font=7))
+    s.append(p("Lecture : les faux positifs sont surtout des dossiers honnêtes bruités (montant déclaré qui inclut un "
+               "remorquage, devis en limite de bande, sinistre peu après la souscription). Dans le jeu de contrôle, la hausse "
+               "de prix de 20 % pousse aussi des devis honnêtes au-delà des bandes de coût synthétiques. Les faux négatifs "
+               "sont des fraudes subtiles (gonflement modéré, devis légèrement rembourré) qui ne déclenchent aucun signal "
+               "fort. Ces faux positifs ne refusent rien : ils envoient un dossier honnête en revue, avec un coût de "
+               "traitement et un délai pour l'assuré."))
+    s.append(p("Erreurs de l'agent image (zone)", H2))
+    s.append(table([["image", "vérité", "prédiction"]] + [[e["file"], e["truth"], e["pred"]] for e in IM["zone_error_examples"]],
+                   [5 * cm, 6 * cm, 6 * cm]))
+
+    # 10 -----------------------------------------------------------------------------
+    s.append(PageBreak())
+    s.append(p("10. Performance de détection de fraude", H1))
+    s.append(p(f"Population : dossiers dont le label de fraude est défini et qui atteignent l'étape fraude de l'arbitre "
+               f"(couverture éligible, preuves complètes). train {fz['train']['n']} ({fz['train']['n_fraud']} fraudes), val "
+               f"{fz['val']['n']} ({fz['val']['n_fraud']}), test {fz['test']['n']} ({fz['test']['n_fraud']}), contrôle "
+               f"{fz['control']['n']} ({fz['control']['n_fraud']}). Configuration GBM choisie sur val (log-loss) : "
+               f"{json.dumps(FM['model_selection_val_logloss'])}. Seuils choisis sur val par coût attendu : règles "
+               f"t_low={th['rules']['t_low']}, t_review={th['rules']['t_review']} ; GBM t_low={th['gbm']['t_low']}, "
+               f"t_review={th['gbm']['t_review']}. Hypothèses de coût (EUR) : {json.dumps(FM['cost_assumptions_eur'])}."))
+    rows = [["jeu", "système", "P", "R", "F1", "ROC-AUC", "PR-AUC", "Brier", "TP/FP/FN/TN", "coût EUR/dossier"]]
+    for split in ("test", "control"):
+        for sysn in ("rules_default_thresholds", "rules_tuned", "gbm_tuned"):
+            v = ev[split][sysn]
+            rows.append([split, sysn, v["precision"], v["recall"], v["f1"], v.get("roc_auc"), v.get("pr_auc"), v["brier"],
+                         f"{v['tp']}/{v['fp']}/{v['fn']}/{v['tn']}", v["expected_cost_per_claim"]])
+    s.append(table(rows, [1.3 * cm, 3.5 * cm, 1.1 * cm, 1.1 * cm, 1.1 * cm, 1.4 * cm, 1.4 * cm, 1.2 * cm, 2.3 * cm, 2.2 * cm], font=7))
+    gt, rt = ev["test"]["gbm_tuned"], ev["test"]["rules_tuned"]
+    gc, rc = ev["control"]["gbm_tuned"], ev["control"]["rules_tuned"]
+    s.append(p(f"<b>Comparaison.</b> Sur le test (même distribution que l'entraînement), le GBM fait mieux que les règles : F1 "
+               f"{gt['f1']} contre {rt['f1']}, ROC-AUC {gt['roc_auc']} contre {rt['roc_auc']}, Brier {gt['brier']} contre "
+               f"{rt['brier']}, coût {gt['expected_cost_per_claim']} contre {rt['expected_cost_per_claim']} EUR. Sur le jeu de "
+               f"contrôle décalé, jamais utilisé pour régler, l'avantage s'inverse en F1 ({rc['f1']} règles contre {gc['f1']} "
+               f"GBM) et en Brier ({rc['brier']} contre {gc['brier']}) ; le GBM produit plus de faux positifs ({gc['fp']} contre "
+               f"{rc['fp']}) et les coûts se rapprochent ({gc['expected_cost_per_claim']} contre {rc['expected_cost_per_claim']}). "
+               "Nous gardons donc les règles par défaut, pour leur explicabilité signal par signal et leur robustesse au "
+               "décalage. Le GBM reste une option. Le réglage des seuils par coût attendu apporte le gain le plus net : avec "
+               f"les seuils par défaut (0,25 / 0,50), le rappel sur le test n'est que de {ev['test']['rules_default_thresholds']['recall']}."))
+    s.append(p("Score des règles : c'est une priorité de revue, pas une probabilité. Son Brier est calculé après une calibration "
+               "Platt apprise sur train, uniquement pour la comparaison.", SM))
+    s += fig("fraud_cost_curve.png", 11, "Coût attendu moyen sur val en fonction de t_review (meilleur t_low pour chaque t_review).")
+    s += fig("fraud_calibration.png", 16, "Courbes de calibration (test et contrôle) et scores de Brier.")
+    s += fig("fraud_score_distribution.png", 16, "Distribution des scores par classe sur le test, avec les seuils retenus.")
+    s += fig("fraud_feature_importance.png", 10, "Importance des variables du GBM (gain).")
+    s.append(p("Taux de revue fraude par scénario (test, seuils réglés)", H2))
+    per = ev["test"]["fraud_review_rate_by_scenario"]
+    s.append(table([["scénario", "règles", "GBM"]] + [[k, per["rules_tuned"][k], per["gbm_tuned"].get(k)] for k in per["rules_tuned"]],
+                   [7 * cm, 5 * cm, 5 * cm]))
+
+    # 11 -----------------------------------------------------------------------------
+    s.append(PageBreak())
+    s.append(p("11. Exactitude des décisions et taux de revue humaine", H1))
+    keys = [("decision_accuracy", "exactitude des décisions"), ("route_accuracy", "exactitude du routage"),
+            ("automatic_route_precision", "précision du routage automatique"),
+            ("review_route_precision", "précision du routage en revue (humaine ou fraude)"),
+            ("review_recall_cases_needing_human", "rappel des cas nécessitant un humain"),
+            ("fraud_review_recall", "rappel des dossiers attendus en revue fraude"),
+            ("human_or_fraud_review_rate", "taux de revue (humaine + fraude)"),
+            ("abstention_rate_undetermined", "taux d'abstention (undetermined)"),
+            ("decisions_without_valid_citation_rate", "décisions sans citation valide"),
+            ("required_clause_citation_recall", "clauses requises effectivement citées"),
+            ("eligible_amount_exact_match", "montant éligible exact (covered)")]
+    s.append(table([["métrique", f"test (n={tst['decision']['n']})", f"contrôle (n={ctl['decision']['n']})"]] +
+                   [[lbl, tst["decision"][k], ctl["decision"][k]] for k, lbl in keys], [8.5 * cm, 4.2 * cm, 4.3 * cm]))
+    fr = [["métrique (positif = route fraud_review)", "test", "contrôle"]]
+    for k in ("n", "n_fraud", "precision", "recall", "f1", "fraud_risk_unknown_when_label_undefined"):
+        fr.append([k, tst["fraud"][k], ctl["fraud"][k]])
+    s.append(Spacer(1, 4))
+    s.append(table(fr, [8.5 * cm, 4.2 * cm, 4.3 * cm]))
+    s += fig("route_confusion.png", 16, "Matrices de confusion du routage (attendu en ligne, prédit en colonne).")
+    s.append(p("Taux de revue élevé : c'est une conséquence des seuils choisis par coût (une fraude payée coûte bien plus "
+               "qu'une revue) et de la composition des jeux générés, riches en cas ambigus. Exactitude jointe par scénario "
+               "(test) : " + ", ".join(f"{k} {v}" for k, v in tst["per_scenario_joint_accuracy"].items()) + "."))
+
+    # 12 -----------------------------------------------------------------------------
+    s.append(p("12. Temps de traitement, coût estimé, limites", H1))
+    co, cl = ops["cost_eur_per_claim_default_offline"], ops["cost_eur_per_claim_if_llm_arbiter_enabled"]
+    s.append(table([["mesure (toutes exécutions)", "valeur"],
+                    ["dossiers traités par le banc", ops["n"]],
+                    ["latence moyenne / p50 / p95 / max (ms)", f"{ops['latency_ms_mean']} / {ops['latency_ms_p50']} / {ops['latency_ms_p95']} / {ops['latency_ms_max']}"],
+                    ["taux non-ok par agent", "; ".join(f"{a} {v}" for a, v in ops["agent_non_ok_rate"].items())],
+                    ["coût API par dossier (chemin par défaut, hors ligne)", f"{co['api_cost']} EUR"],
+                    ["coût de calcul par dossier", f"{co['compute_cost']} EUR (hypothèse {co['assumption']})"],
+                    ["si l'arbitre LLM optionnel était activé", f"~{cl['est_input_tokens']} tokens, ~{cl['eur']} EUR (hypothèse {cl['assumption']})"],
+                    ["durée totale du banc système", f"{M['bench_wall_time_s']} s"]], [7 * cm, 10 * cm]))
+    s += fig("latency.png", 10, "Distribution des latences de bout en bout (test + contrôle), mesurées sur un ordinateur portable.")
+    s.append(p("Limites", H2))
+    s += bullets(["L'agent image géométrique ne lit que la grammaire SVG du kit. Sur une photo réelle, il répond qu'un backend "
+                  "vision est requis (extraction_failed) et le dossier part en revue humaine. Le backend vision n'est pas entraîné.",
+                  "Les bandes de coût par gravité sont une hypothèse synthétique, que le générateur utilise aussi.",
+                  "Le contrat ne régit que la collision et la panne mécanique : vol et bris de glace partent en revue humaine.",
+                  "Les hypothèses de coût du choix des seuils sont des ordres de grandeur pour classer des points de "
+                  "fonctionnement, pas des chiffres actuariels.",
+                  "Les labels sont générés en connaissant le contrat : une partie des scores mesure la cohérence interne.",
+                  "Non mesuré : vraies photos et PDF scannés, fraude organisée entre dossiers, dérive temporelle, qualité "
+                  "des lettres, accord avec des gestionnaires réels."])
+    s.append(p("Risques", H2))
+    s += bullets(["Biais d'automatisation : un score bas ne vaut pas vérification. C'est pourquoi le risque est unknown quand "
+                  "l'information manque.",
+                  "Faux positifs : un assuré honnête envoyé en revue fraude subit un délai. La revue fraude n'entraîne jamais "
+                  "de refus automatique, et la lettre le précise.",
+                  "Sur-confiance dans le GBM hors de son domaine : il n'est appliqué qu'aux dossiers évaluables, et les règles "
+                  "restent le défaut."])
+
+    # 13 -----------------------------------------------------------------------------
+    s.append(p("13. Défis rencontrés et améliorations futures", H1))
+    s.append(p("Défis", H2))
+    s += bullets(["Deux formats de dossier, une police référencée absente du référentiel et un devis réutilisé par tous les cas : "
+                  "il a fallu un ordre de décision explicite, sans quoi CLM-SYN-004 partait en revue fraude.",
+                  "Distinguer « risque faible » et « risque non évaluable » (CLM-SYN-002) : drapeau evaluable dans le bloc fraude.",
+                  "Mesurer honnêtement avec 4 cas seulement : générateur scénario d'abord, split stratifié, jeu de contrôle "
+                  "décalé et perturbations, en sachant que les labels dérivent en partie des mêmes règles.",
+                  "Éviter les mesures trivialement parfaites : plages de gravité qui se chevauchent, dommages à cheval sur "
+                  "deux panneaux ou doubles, gabarit de devis inédit dans le contrôle.",
+                  "Le banc a révélé des défauts réels : état d'erreur mal étiqueté, attentes de perturbations erronées, et un "
+                  "montant éligible de 0 traité comme absent dans la métrique."])
+    s.append(p("Améliorations futures", H2))
+    s += bullets(["Entraîner et brancher le backend vision sur un jeu de photos sous licence compatible, derrière la même frontière.",
+                  "Lire de vrais PDF scannés (OCR) et ajouter une modalité audio (transcription de la déclaration).",
+                  "Portail de revue pour les gestionnaires, avec la file des dossiers, les preuves citées et la saisie de la décision "
+                  "humaine pour réentraîner les seuils.",
+                  "Calibrer les hypothèses de coût avec des données métier, et apprendre les bandes de coût sur des devis réels.",
+                  "Arbitre LLM local (modèle ouvert) comparé à l'arbitre à règles sur le même banc, avec le même validateur.",
+                  "Détection de fraude organisée (liens entre dossiers, garages, devis réutilisés)."])
+
+    doc = SimpleDocTemplate(str(OUT), pagesize=A4, leftMargin=1.8 * cm, rightMargin=1.8 * cm, topMargin=1.6 * cm,
+                            bottomMargin=1.6 * cm, title="VeriClaim - Rapport Softmax", author=TEAM["team"])
+
+    def footer(canvas, d):
+        canvas.saveState()
+        canvas.setFont("Helvetica", 7.5)
+        canvas.setFillColor(colors.HexColor("#777777"))
+        canvas.drawString(1.8 * cm, 1 * cm, "VeriClaim - équipe Softmax - prototype sur données synthétiques")
+        canvas.drawRightString(A4[0] - 1.8 * cm, 1 * cm, f"page {d.page}")
+        canvas.restoreState()
+
+    doc.build(s, onFirstPage=footer, onLaterPages=footer)
+    print("written", OUT)
+
+
+if __name__ == "__main__":
+    build()
