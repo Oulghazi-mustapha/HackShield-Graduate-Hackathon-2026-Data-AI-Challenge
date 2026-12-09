@@ -26,11 +26,19 @@ python -m venv .venv
 .venv\Scripts\activate            # Linux/macOS : source .venv/bin/activate
 pip install -r requirements.txt
 
-python -m pytest                  # 42 tests : 4 cas, arbitre aveugle, citation inventée, 18 perturbations, schéma
+python -m pytest                  # 43 tests : 4 cas, arbitre aveugle, citation inventée, 18 perturbations, schéma
 python demo.py                    # démonstration en 5 étapes (cas normal, cas suspect, cas dégradés)
 python -m vericlaim dataset       # 4 cas fournis -> results/runs/<claim_id>/{decision,evidence_store,trace,letter}
 python -m vericlaim sample        # dossier de démo data/sample-claim
+python -m vericlaim.portal        # portail de revue statique -> results/portal/index.html (ouvrir dans un navigateur)
 ```
+
+**Portail de revue** (`results/portal/index.html`, un seul fichier, hors ligne) : file des dossiers filtrable par
+route ; pour chaque dossier, décision et explication avec **citations cliquables** qui surlignent la preuve ou la
+clause citée ; **cascade du score de fraude** (prior, puis chaque signal avec son incrément noisy-OR, et les seuils
+t_low/t_review), où chaque barre surligne ses preuves ; incohérences, étapes de l'arbitre, trace et lettre. Il montre
+les 4 cas fournis, le dossier de démo, une panne injectée (citation inventée rejetée) et le split test généré si
+`data/generated` existe.
 
 Reproduire **toutes** les mesures (≈ 2 min, déterministe, graines fixées) :
 
