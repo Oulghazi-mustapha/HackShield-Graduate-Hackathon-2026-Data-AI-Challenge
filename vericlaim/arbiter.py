@@ -142,7 +142,9 @@ def decide(store: EvidenceStore, thresholds: dict) -> Decision:
             why.append("aucun devis lisible : le montant n'est pas chiffrable")
         if not usable_imgs:
             why.append("aucune photo exploitable du dommage")
-        extra = [ErrorState.LOW_QUALITY] if store.by_kind("image_quality") else []
+        iq = [e.attributes.get("quality") for e in store.by_kind("image_quality")]
+        extra = ([ErrorState.LOW_QUALITY] if "low_quality" in iq else []) +                 ([ErrorState.EXTRACTION_FAILED] if {"extraction_failed", "unavailable"} & set(iq)
+                 or store.by_kind("document_quality") else [])
         observed = [i["message"] for i in material]
         txt = ("Preuves insuffisantes (" + " ; ".join(why) + "). Conformement a C-03, une piece manquante ne "
                "prouve pas une fraude mais impose une revue humaine ; le risque de fraude est 'unknown' (non evalue), "

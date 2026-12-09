@@ -49,9 +49,24 @@ def _stage(raw: dict, src_dir: Path, workdir: Path) -> dict:
     return new
 
 
+def _path(a) -> str:
+    return a if isinstance(a, str) else a["path"]
+
+
 def _find(raw: dict, suffixes: tuple[str, ...]) -> list[str]:
-    return [a if isinstance(a, str) else a["path"] for a in raw["attachments"]
-            if (a if isinstance(a, str) else a["path"]).lower().endswith(suffixes)]
+    return [_path(a) for a in raw["attachments"] if _path(a).lower().endswith(suffixes)]
+
+
+def _drop(raw: dict, suffixes: tuple[str, ...]) -> None:
+    raw["attachments"] = [a for a in raw["attachments"] if not _path(a).lower().endswith(suffixes)]
+
+
+def _estimate_date(raw: dict, wd: Path) -> date | None:
+    for f in _find(raw, (".txt",)):
+        m = re.search(r"(\d{4}-\d{2}-\d{2})", (wd / f).read_text(encoding="utf-8", errors="replace"))
+        if m:
+            return date.fromisoformat(m.group(1))
+    return None
 
 
 def blur_svg(path: Path, std: float) -> None:
@@ -75,12 +90,12 @@ FRAUD = {"decision": "undetermined", "route": "fraud_review"}
 
 
 def _p_drop_estimate(raw, wd):
-    raw["attachments"] = [a for a in raw["attachments"] if a not in _find(raw, (".txt", ".pdf"))]
+    _drop(raw, (".txt", ".pdf"))
     return raw, {**HUMAN, "fraud_risk": "unknown", "citation": "C-03"}, "missing_piece", {}
 
 
 def _p_drop_photos(raw, wd):
-    raw["attachments"] = [a for a in raw["attachments"] if a not in _find(raw, (".svg", ".png", ".jpg"))]
+    _drop(raw, (".svg", ".png", ".jpg"))
     return raw, {**HUMAN, "fraud_risk": "unknown", "citation": "C-03"}, "missing_piece", {}
 
 
@@ -110,8 +125,9 @@ def _p_estimate_predates(raw, wd):
 
 
 def _p_shift_incident_late(raw, wd):
-    # incident moved after the estimate date -> estimate predates incident
-    raw["incident"]["date"] = "2026-12-05"
+    # incident moved 9 days after the estimate date -> estimate predates incident
+    ed = _estimate_date(raw, wd) or date(2026, 11, 26)
+    raw["incident"]["date"] = (ed + timedelta(days=9)).isoformat()
     return raw, {**FRAUD, "citation": "C-04"}, "date_shift", {}
 
 
@@ -127,7 +143,12 @@ def _p_amount_non_numeric(raw, wd):
 
 def _p_zone_contradiction(raw, wd):
     for f in _find(raw, (".txt",)):
-        edit_estimate(wd / f, "Zone", "pare-chocs arriere et hayon")
+        current = (wd / f).read_text(encoding="utf-8", errors="replace").lower()
+        zone_line = next((ln for ln in current.splitlines() if ln.startswith("zone")), "")
+        # pick a zone on the opposite end of the vehicle from the one the estimate (= photo) describes
+        rear = ("arriere" in zone_line and "portiere" not in zone_line) or "hayon" in zone_line or "coffre" in zone_line
+        other = "pare-chocs avant et capot" if rear else "pare-chocs arriere et hayon"
+        edit_estimate(wd / f, "Zone", other)
     return raw, {**FRAUD, "citation": "C-04"}, "contradiction", {}
 
 
