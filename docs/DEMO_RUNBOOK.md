@@ -9,7 +9,7 @@ décision, citations et score de fraude → cas dégradé**. Les trois moments f
 ```powershell
 cd HackShield-Graduate-Hackathon-2026-Data-AI-Challenge
 .venv\Scripts\activate
-python -m pytest                    # doit afficher "51 passed" ; garder le terminal ouvert
+python -m pytest                    # doit afficher "54 passed" ; garder le terminal ouvert
 python -m vericlaim.portal          # régénère results/portal/index.html
 start results\portal\index.html     # ouvrir le portail dans le navigateur, onglet prêt sur CLM-SYN-001
 start report\VeriClaim_Softmax_Rapport.pdf

@@ -34,6 +34,13 @@ python -m vericlaim dataset --history   # idem avec détection de doublons entre
 python -m vericlaim.portal        # portail de revue statique -> results/portal/index.html (ouvrir dans un navigateur)
 ```
 
+**API HTTP optionnelle** (`vericlaim/api.py`) : `pip install fastapi uvicorn` puis `uvicorn vericlaim.api:app`, et
+documentation interactive sur `http://127.0.0.1:8000/docs`. Routes : `GET /health`, `GET /cases`, `POST /cases/{claim_id}`,
+`POST /claims` (dossier au format claims.json ; chemins de pièces confinés au dossier `data/`). C'est la même chaîne
+déterministe que la CLI.
+
+**Déroulé de soutenance** : [docs/DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md) (7 minutes chronométrées, commandes, plan B).
+
 **Portail de revue** (`results/portal/index.html`, un seul fichier, hors ligne) : file des dossiers filtrable par
 route ; pour chaque dossier, décision et explication avec **citations cliquables** qui surlignent la preuve ou la
 clause citée ; **cascade du score de fraude** (prior, puis chaque signal avec son incrément noisy-OR, et les seuils
