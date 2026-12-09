@@ -1,0 +1,15 @@
+
+====================================================================================================
+ MOMENT FORT 3 - doublons detectes sur les donnees fournies par l'organisateur
+====================================================================================================
+   CLM-SYN-001  pieces=['damage-left-side.svg', 'repair-estimate.txt']
+      -> covered/automatic risque=low score=0.05
+   CLM-SYN-002  pieces=['damage-front-bumper.svg']
+      -> undetermined/human_review risque=unknown score=0.05
+   CLM-SYN-003  pieces=['damage-left-side.svg', 'repair-estimate.txt']
+      DOUBLON damage-left-side.svg sha256=03aa8c99f0cd... deja vu dans ['CLM-SYN-001']
+      DOUBLON repair-estimate.txt sha256=490d89f63885... deja vu dans ['CLM-SYN-001']
+      -> undetermined/fraud_review risque=high score=0.9012
+   CLM-SYN-004  pieces=['repair-estimate.txt']
+      DOUBLON repair-estimate.txt sha256=490d89f63885... deja vu dans ['CLM-SYN-001', 'CLM-SYN-003']
+      -> not_covered/automatic risque=low score=0.7492

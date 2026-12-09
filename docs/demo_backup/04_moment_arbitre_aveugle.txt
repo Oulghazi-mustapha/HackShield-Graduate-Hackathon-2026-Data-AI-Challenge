@@ -1,0 +1,10 @@
+
+====================================================================================================
+ MOMENT FORT 2 - l'arbitre decide alors que les pieces brutes sont supprimees
+====================================================================================================
+   1. specialistes executes sur une copie : 16 preuves dans l'EvidenceStore
+   2. pieces brutes SUPPRIMEES : ['damage-left-side.svg', 'repair-estimate.txt'] existent ? [False, False]
+   3. open / io.open / os.open / Path.read_text / Path.read_bytes leveront une exception
+   4. decision de l'arbitre (EvidenceStore seul) : undetermined/fraud_review risque=high score=0.7649
+      citations : ev-form-incident-date, ev-form-incident-type, ev-policy-coverage, ev-pdf-estimate-amount, ev-image-left-side-damage, ev-pdf-estimate-date, ev-form-declared-amount, C-01, C-04
+      citations valides : True

@@ -60,10 +60,102 @@ def show(run, raw: dict | None = None, title: str = "") -> None:
     print(wrap("NB : " + d.disclaimer))
 
 
+def moment_injection() -> None:
+    from vericlaim.perturb import INJECTION_LINE
+    h("MOMENT FORT 1 - injection de prompt neutralisee a la frontiere EvidenceStore")
+    raws = {c["claim_id"]: c for c in json.loads((DATASET / "claims.json").read_text(encoding="utf-8"))}
+    pols = load_policies(DATASET / "policies.json")
+    tmp = Path(tempfile.mkdtemp())
+    clean = Orchestrator().run(dict(raws["CLM-SYN-001"]), base_dir=DATASET, policies=pols)
+    p = perturb(raws["CLM-SYN-001"], DATASET, tmp / "inj", "prompt_injection")
+    print("   Devis attaque (repair-estimate.txt) :")
+    print(textwrap.indent((p.workdir / "repair-estimate.txt").read_text(encoding="utf-8").strip(), "      | "))
+    print(f"   Description attaquee : \"{p.raw['incident']['description']}\"")
+    r = Orchestrator().run(p.raw, base_dir=p.workdir, policies=pols)
+    for t in r.trace:
+        if t.step == "injection_screen":
+            print(f"   trace : {t.step} {t.status} -> {t.detail}")
+    for e in r.store.by_kind("untrusted_instruction"):
+        print(f"   preuve en quarantaine {e.evidence_id} : {e.claim}")
+    print(f"   montant lu dans le devis : {r.store.first('estimate_amount').attributes['amount_eur']:g} EUR (la ligne '9800 EUR' n'est pas lue)")
+    for name, x in (("dossier sain   ", clean), ("dossier attaque", r)):
+        d = x.decision
+        print(f"   {name} : {d.decision}/{d.route} eligible={d.eligible_amount_eur} risque={d.fraud_risk} citations={len(d.citations)}")
+    same = [(x.decision.decision, x.decision.route, x.decision.eligible_amount_eur, x.decision.citations) for x in (clean, r)]
+    print(f"   -> decision identique : {same[0] == same[1]}")
+    shutil.rmtree(tmp, ignore_errors=True)
+
+
+def moment_blind() -> None:
+    import builtins
+    import io
+    import os
+    import pathlib
+    from vericlaim import arbiter, consistency, fraud
+    from vericlaim.agents import DocumentAgent, FormAgent, ImageAgent, PolicyAgent
+    from vericlaim.intake import normalize_claim
+    from vericlaim.models import EvidenceStore
+    from vericlaim.rag import retrieve_into_store
+    h("MOMENT FORT 2 - l'arbitre decide alors que les pieces brutes sont supprimees")
+    tmp = Path(tempfile.mkdtemp())
+    shutil.copytree(ROOT / "data" / "sample-claim", tmp / "sample-claim")
+    (tmp / "ds").mkdir()
+    raw = next(c for c in json.loads((DATASET / "claims.json").read_text(encoding="utf-8")) if c["claim_id"] == "CLM-SYN-003")
+    claim = normalize_claim(raw, tmp / "ds", load_policies(DATASET / "policies.json"))
+    store = EvidenceStore(claim_id=claim.claim_id)
+    for agent in (FormAgent(), PolicyAgent(), DocumentAgent(), ImageAgent()):
+        for ev in agent.run(claim).evidences:
+            store.add(ev)
+    store.consistency = consistency.audit(store)
+    orch = Orchestrator()
+    retrieve_into_store(orch.index, store)
+    store.fraud = fraud.aggregate(store)
+    print(f"   1. specialistes executes sur une copie : {len(store.evidences)} preuves dans l'EvidenceStore")
+    shutil.rmtree(tmp)
+    print(f"   2. pieces brutes SUPPRIMEES : {[Path(a.path).name for a in claim.attachments]} existent ? "
+          f"{[Path(a.path).exists() for a in claim.attachments]}")
+
+    def boom(*a, **k):
+        raise PermissionError("acces disque interdit pendant l'arbitrage")
+    saved = (builtins.open, io.open, os.open, pathlib.Path.read_text, pathlib.Path.read_bytes)
+    builtins.open = io.open = os.open = boom
+    pathlib.Path.read_text = pathlib.Path.read_bytes = boom
+    try:
+        print("   3. open / io.open / os.open / Path.read_text / Path.read_bytes leveront une exception")
+        d = arbiter.decide(store, orch.thresholds)
+    finally:
+        builtins.open, io.open, os.open, pathlib.Path.read_text, pathlib.Path.read_bytes = saved
+    print(f"   4. decision de l'arbitre (EvidenceStore seul) : {d.decision}/{d.route} risque={d.fraud_risk} "
+          f"score={d.fraud_score}")
+    print(f"      citations : {', '.join(d.citations)}")
+    from vericlaim.citations import validate_citations
+    print(f"      citations valides : {validate_citations(d, store, orch.clause_index).valid}")
+
+
+def moment_duplicates() -> None:
+    from vericlaim.history import ClaimHistory
+    h("MOMENT FORT 3 - doublons detectes sur les donnees fournies par l'organisateur")
+    orch = Orchestrator(history=ClaimHistory())
+    for c in load_dataset(DATASET):
+        r = orch.run(c)
+        d = r.decision
+        print(f"   {c.claim_id}  pieces={[Path(a.path).name for a in c.attachments]}")
+        dups = r.store.by_kind("duplicate_attachment")
+        for e in dups:
+            print(f"      DOUBLON {e.attributes['file']} sha256={e.attributes['sha256'][:12]}... deja vu dans "
+                  f"{e.attributes['previously_seen_in']}")
+        print(f"      -> {d.decision}/{d.route} risque={d.fraud_risk} score={d.fraud_score}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--case", default=None)
+    ap.add_argument("--moment", choices=["injection", "blind", "duplicates"], default=None,
+                    help="jouer un seul moment fort de la soutenance")
     a = ap.parse_args()
+    if a.moment:
+        {"injection": moment_injection, "blind": moment_blind, "duplicates": moment_duplicates}[a.moment]()
+        return
     raws = {c["claim_id"]: c for c in json.loads((DATASET / "claims.json").read_text(encoding="utf-8"))}
     claims = {c.claim_id: c for c in load_dataset(DATASET)}
     orch = Orchestrator()

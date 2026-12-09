@@ -1,0 +1,59 @@
+
+====================================================================================================
+ [1/5] DOSSIER ENTRANT - CLM-SYN-001 (normal)
+====================================================================================================
+   {
+     "claim_id": "CLM-SYN-001",
+     "policy_id": "POL-SYN-AUTO-001",
+     "incident": {
+       "date": "2026-11-17",
+       "type": "collision",
+       "description": "Lateral impact while parking."
+     },
+     "estimated_amount_eur": 1850,
+     "attachments": [
+       "../sample-claim/damage-left-side.svg",
+       "../sample-claim/repair-estimate.txt"
+     ],
+     "reported_by": "policyholder"
+   }
+
+====================================================================================================
+ [2/5] SORTIES DES SPECIALISTES (agents deterministes, executes en parallele)
+====================================================================================================
+   form_agent      ok       attempt=1 ok
+   policy_agent    ok       attempt=1 ok
+   document_agent  ok       attempt=1 ok
+   image_agent     ok       attempt=1 ok
+
+====================================================================================================
+ [3/5] EVIDENCESTORE (seule entree de l'arbitre) - identifiants de preuves
+====================================================================================================
+   ev-form-incident-date              [form     conf=1.00] La date du sinistre declaree est le 2026-11-17.
+   ev-form-incident-type              [form     conf=1.00] Le sinistre est classe comme 'collision' (methode : 
+   ev-form-declared-amount            [form     conf=1.00] Le montant declare par l'assure est de 1850 EUR.
+   ev-form-description                [form     conf=1.00] Description declaree : "Lateral impact while parking
+   ev-policy-coverage                 [contract conf=0.99] La police POL-SYN-AUTO-001 (auto-premium) couvre : c
+   ev-policy-deductible               [contract conf=0.99] La franchise de la police est de 300 EUR.
+   ev-policy-window                   [contract conf=0.99] La police est valide du 2026-01-01 au 2026-12-31.
+   ev-pdf-estimate-amount             [pdf      conf=0.99] Le devis de reparation indique un montant de 1850 EU
+   ev-pdf-estimate-date               [pdf      conf=0.98] Le devis est date du 2026-11-18.
+   ev-pdf-estimate-zone               [pdf      conf=0.95] Le devis porte sur : aile avant gauche et portiere a
+   ev-pdf-estimate-ref                [pdf      conf=0.99] Reference du devis : DEV-001.
+   ev-image-left-side-damage          [image    conf=0.90] L'image montre un dommage moderate sur la zone porti
+   ev-clause-c-01                     [contract conf=0.93] C-01 (Collision damage) : Collision damage is covere
+   ev-clause-c-02                     [contract conf=0.77] C-02 (Mechanical failure) : Mechanical failure witho
+   ev-clause-c-05                     [contract conf=0.99] C-05 (Deductible) : When a covered claim is accepted
+
+   coherence : consistent
+
+====================================================================================================
+ [4/5] DECISION, CITATIONS, SCORE DE FRAUDE
+====================================================================================================
+   decision=covered  route=automatic  risque_fraude=low  score=0.05  eligible=1550.0  confiance=0.9
+   citations : ev-form-incident-date, ev-form-incident-type, ev-pdf-estimate-amount, ev-policy-coverage, ev-policy-deductible, ev-policy-window, ev-image-left-side-damage, C-01, C-05
+   explication : Collision couverte (C-01). Le montant eligible est le devis de 1850 EUR moins la
+   franchise de 300 EUR, soit 1550 EUR (C-05).
+   etapes de l'arbitre : input_sufficiency=ok > coverage_eligibility=eligible > evidence_completeness=complete > fraud_review=not_triggered > coverage_amount=automatic
+   NB : Prototype de recherche sur donnees synthetiques : ceci n'est pas une decision d'assurance
+   reelle. Un signal de fraude n'est pas une preuve de fraude (C-04).
