@@ -205,8 +205,8 @@ model-viewer{width:100%;height:100%;background:transparent;--poster-color:transp
 .ctl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:10px 0}
 .ctl .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;min-width:84px}
 .pill .n{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:6px}.pill.on .n{color:var(--bg)}
-select,#sort{max-width:100%;min-width:0;text-overflow:ellipsis}
-#q{background:var(--s1);border:1px solid var(--line2);border-radius:99px;padding:8px 14px;color:var(--ink);font:inherit;font-size:13px}
+#sort{max-width:100%;min-width:0;text-overflow:ellipsis}
+select,#q{background:var(--s1);border:1px solid var(--line2);border-radius:99px;padding:8px 14px;color:var(--ink);font:inherit;font-size:13px}
 .tl{position:relative;margin:14px 6px 6px}
 .tl .ctx{position:relative;height:30px;margin:22px 0 34px}
 .tl .bar{position:absolute;top:13px;height:4px;border-radius:2px;background:rgba(198,244,50,.35)}
