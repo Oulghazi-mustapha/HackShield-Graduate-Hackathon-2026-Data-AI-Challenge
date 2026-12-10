@@ -5,6 +5,8 @@ réception et validation, analyse multimodale (formulaire, devis, photos, contra
 RAG contractuel avec citations vérifiées, score de fraude explicable, arbitre aveugle aux pièces brutes,
 décision `covered` / `not_covered` / orientation en revue humaine ou fraude, projet de lettre.
 
+**Livrables :** [vidéo de démonstration](https://youtu.be/g06u6zlRZlQ) · [rapport PDF](report/rapport_softmax_VeriClaim.pdf) · [présentation PDF](slides/presentation_softmax_VeriClaim.pdf)
+
 > **Avertissement.** Prototype de recherche sur données **100 % synthétiques** (celles du dépôt et celles
 > que nous générons). Aucune sortie n'est une décision d'assurance réelle. Un signal de fraude n'est pas une
 > preuve de fraude (clause C-04).
@@ -40,6 +42,8 @@ python -m vericlaim.portal        # portail de revue statique -> results/portal/
 documentation interactive sur `http://127.0.0.1:8000/docs`. Routes : `GET /health`, `GET /cases`, `GET /files`, `GET /policies`, `POST /cases/{claim_id}`,
 `POST /claims` (dossier au format claims.json ; chemins de pièces confinés au dossier `data/`). C'est la même chaîne
 déterministe que la CLI.
+
+**Vidéo de démonstration** : https://youtu.be/g06u6zlRZlQ
 
 **Déroulé de soutenance** : [docs/DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md) (7 minutes chronométrées, commandes, plan B).
 
