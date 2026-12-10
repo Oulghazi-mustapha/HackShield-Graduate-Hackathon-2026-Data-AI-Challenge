@@ -97,6 +97,7 @@ font-family:var(--mono);font-size:12px;background:var(--bg);border:1.5px solid v
 .claimbar{position:sticky;top:var(--hdr,64px);z-index:5;display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:-8px 0 18px;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line)}
 .claimbar .subtabs{margin:0}.claimbar .crumb{font-size:12px}.claimbar .crumb [aria-current]{color:var(--ink)}
 .noclaim{max-width:820px;margin:40px auto;padding:32px}
+.qtiles{margin:10px 0 6px}.qtiles .v{font-size:26px}
 .queue-note{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:8px 0 2px;font-size:13px;color:var(--ink2)}
 .todo ol{margin:0;padding-left:22px}.todo li{margin:0 0 12px;font-size:14px}.todo li::marker{color:var(--violet);font-family:var(--mono)}
 .todo .cites{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px}
@@ -374,6 +375,16 @@ function matches(r, skip){ return (skip==='route'||S.route==='all'||r.decision.r
 function filtered(){ return RUNS.map((r,i)=>[r,i]).filter(([r])=>matches(r)).sort(SORTS[S.sort][1]); }
 function pills(key, opts, val){ return opts.map(([k,l])=>{ const n=RUNS.filter(r=>matches(r,key) && (k==='all' || val(r)===k)).length;
   return `<button class="pill ${S[key]===k?'on':''}" data-f="${key}" data-v="${esc(k)}" aria-pressed="${S[key]===k}">${esc(l)}<span class="n">${n}</span></button>`; }).join(''); }
+/* indicators of the DISPLAYED queue (current filters); amounts are declared by policyholders, nothing is settled */
+function queueTiles(){
+  const L=filtered().map(([r])=>r), withAmt=L.filter(r=>r.facts.declared_eur!=null);
+  const tot=withAmt.reduce((a,r)=>a+r.facts.declared_eur,0), rev=L.filter(r=>r.decision.route!=='automatic');
+  const revAmt=rev.filter(r=>r.facts.declared_eur!=null).reduce((a,r)=>a+r.facts.declared_eur,0);
+  return `<div class="tiles qtiles" aria-live="polite">
+    <div class="tile"><div class="l">Dossiers affichés</div><div class="v">${L.length}</div><div class="s">selon les filtres ci-dessus</div></div>
+    <div class="tile"><div class="l">En revue</div><div class="v">${rev.length}</div><div class="s">${L.filter(r=>r.decision.route==='fraud_review').length} fraude · ${L.filter(r=>r.decision.route==='human_review').length} humaine</div></div>
+    <div class="tile"><div class="l">Montant total en jeu</div><div class="v">${eur(tot)}</div><div class="s">somme des montants <b>déclarés</b> des dossiers affichés${withAmt.length<L.length?` (${L.length-withAmt.length} sans montant)`:''}, dont ${eur(revAmt)} en revue. Ce ne sont pas des indemnisations accordées.</div></div></div>`;
+}
 function viewHome(){
   const n=RUNS.length, bad=RUNS.filter(r=>r.citations_valid===false).length;
   const cnt=k=>RUNS.filter(r=>r.decision.route===k).length;
@@ -407,6 +418,7 @@ function viewHome(){
    <div class="ctl"><span class="lbl">Origine</span>${pills('group',[['all','Toutes'],...groups.map(g=>[g,g])], r=>r.group)}</div></div>
   ${S.group!=='all'?`<div class="queue-note"><span>Origine : <b>${esc(S.group)}</b>. Également disponibles via le filtre Origine : ${[...new Set(RUNS.map(r=>r.group))].filter(g=>g!==S.group).map(g=>`${esc(g)} (${RUNS.filter(r=>r.group===g).length})`).join(', ')}.</span>
     <button class="pill" data-f="group" data-v="all">Afficher les ${RUNS.length} dossiers</button></div>`:''}
+  ${queueTiles()}
   <p class="muted" style="font-size:12.5px;margin:4px 0 14px" aria-live="polite">${filtered().length} dossier(s) affiché(s). États réellement produits par le prototype : décision, route, risque de fraude. Aucun état « en attente » ni « clôturé » : le prototype n'a pas de persistance.</p>
   <div class="cards">${filtered().map(([r,i])=>{ const d=r.decision, f=r.facts, [st,col]=stampFor(d);
      const sub = d.route==='automatic' && d.decision==='covered' ? `<span class="lime">${eur(d.eligible_amount_eur)} éligibles</span>`
