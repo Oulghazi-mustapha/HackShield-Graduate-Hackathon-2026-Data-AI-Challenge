@@ -48,7 +48,8 @@ curl -s -X POST http://127.0.0.1:8000/claims -H "Content-Type: application/json"
 
 À dire : « Le système de gestion des sinistres envoie le dossier, il reçoit la décision, l'EvidenceStore et la trace.
 Un dossier invalide revient en 200 avec l'état `invalid_input` et une revue humaine, jamais une exception. » Variante
-PowerShell et codes d'erreur : `docs/INTEGRATION.md`. Alternative visuelle : onglet **Dépôt** du portail, « Vérifier
+PowerShell et codes d'erreur : `docs/INTEGRATION.md`. Alternative visuelle : onglet **Analyser un dossier** du portail (dossier composé à partir des pièces disponibles sur le
+serveur, sans téléversement de fichiers), « Vérifier
 l'API », « Charger un cas de test » CLM-SYN-003, « Lancer l'analyse » (réponse réelle de l'API, rien n'est enregistré).
 Plan B : montrer `http://127.0.0.1:8000/docs`, le fichier `docs/openapi.json` ou `docs/demo_backup/portail_depot.png`.
 

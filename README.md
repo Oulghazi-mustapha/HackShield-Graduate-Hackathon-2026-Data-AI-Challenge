@@ -61,9 +61,10 @@ et JetBrains Mono vendorisées sous licence OFL dans `results/portal/vendor/font
   (`vericlaim/portal.py:damage_parts`) : endommagée (affirmé par l'agent image), citée au devis seulement, contradiction de
   l'auditeur, **intacte uniquement si l'agent image l'affirme explicitement**, sinon non observée. L'absence de détection
   n'est jamais une preuve d'intégrité : c'est la même règle que « unknown n'est pas low » ;
-* **Dépôt** : formulaire connecté à l'API locale (`POST /claims`), avec chargement d'un cas de test, contrôles avant envoi
-  et réponse réelle affichée (décision, citations cliquables, preuves, empreinte d'audit, trace). L'API n'est appelée que
-  sur clic, il n'y a ni persistance ni téléversement de fichiers (les pièces se choisissent parmi celles du serveur) ;
+* **Analyser un dossier** : on compose un dossier à partir des pièces disponibles sur le serveur (aucun téléversement de
+  fichiers), avec chargement d'un cas de test et contrôles avant envoi ; l'onglet appelle l'API locale (`POST /claims`) et
+  affiche sa réponse réelle (décision, citations cliquables, preuves, empreinte d'audit, trace). L'API n'est appelée que
+  sur clic et rien n'est enregistré ;
 * **Évaluation** : chiffres lus dans `results/metrics.json`. Il montre
 les 4 cas fournis, le dossier de démo, une panne injectée (citation inventée rejetée) et le split test généré si
 `data/generated` existe.

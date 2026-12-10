@@ -214,6 +214,8 @@ select,#q{background:var(--s1);border:1px solid var(--line2);border-radius:99px;
 @media (max-width:700px){.form{grid-template-columns:1fr}}
 .grid>*,.dmg>*,.chips>*,.graph>*,.tiles>*,.cards>*{min-width:0}
 .cite{overflow-wrap:anywhere}.paper,.attrs,.evtext,td{overflow-wrap:anywhere}
+@media (max-width:1240px){.live{display:none}}
+@media (max-width:960px){.top{flex-wrap:wrap}.nav{order:3;width:100%;overflow:auto}}
 @media (max-width:1100px){.dmg{grid-template-columns:1fr}.graph{grid-template-columns:1fr 1fr}.g-hero,.g2,.detail{grid-template-columns:1fr}
 .chain{grid-template-columns:repeat(4,1fr)}.chain:before{display:none}.chips{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:700px){.chips{grid-template-columns:1fr 1fr}.chip b{font-size:20px}.part{flex-wrap:wrap}.h-hero{font-size:36px}
@@ -750,8 +752,9 @@ function viewDeposit(){
     : D.status==='down' ? `<span class="badge b-red">API non joignable</span> <span class="muted" style="font-size:12px">${esc(D.err)} — démarrez-la : <code class="mono">uvicorn vericlaim.api:app --host 127.0.0.1 --port 8000</code></span>`
     : `<span class="badge">API non vérifiée</span> <span class="muted" style="font-size:12px">aucun appel tant que vous ne cliquez pas</span>`;
   const checks=preflight(f);
-  return `<div class="kicker">Dépôt · connecté à l'API locale · aucune persistance</div>
-  <div class="h-xl" style="font-size:clamp(28px,3.6vw,46px)">Déposer un dossier</div>
+  return `<div class="kicker">Analyse · connectée à l'API locale · aucune persistance</div>
+  <div class="h-xl" style="font-size:clamp(28px,3.6vw,46px)">Analyser un dossier</div>
+  <p class="lead" style="max-width:820px;color:var(--ink2);margin:6px 0 18px">Composez un dossier à partir des pièces déjà disponibles sur le serveur : <b>aucun fichier n'est téléversé</b>. L'API locale n'est appelée qu'au clic, et le résultat n'est pas enregistré.</p>
   <div class="card" style="margin-bottom:18px"><div class="row"><label class="sr" for="f-api">Adresse de l'API</label><input id="f-api" value="${esc(D.api)}" style="min-width:240px">
     <button class="btn" id="dep-check">Vérifier l'API</button><span class="sp"></span>${stat}</div></div>
   <div class="grid g2" style="align-items:start"><div class="card"><h3>Dossier</h3>
@@ -765,7 +768,7 @@ function viewDeposit(){
       <label>Montant déclaré (EUR)<input id="f-amount" type="number" min="0" step="10" value="${esc(f.amount)}"></label>
       <label>Date de déclaration<input id="f-declared" type="date" value="${esc(f.declared_at)}"></label>
       <label class="wide">Description<textarea id="f-desc" rows="2">${esc(f.description)}</textarea></label>
-      <fieldset class="wide"><legend>Pièces (fichiers disponibles côté serveur)</legend>${DEP.files.map(x=>`<label class="chk"><input type="checkbox" data-att="${esc(x.path)}" ${f.attachments.includes(x.path)?'checked':''}> ${esc(x.name)} <span class="badge">${esc(x.kind)}</span></label>`).join('')}</fieldset>
+      <fieldset class="wide"><legend>Pièces disponibles sur le serveur (pas de téléversement)</legend>${DEP.files.map(x=>`<label class="chk"><input type="checkbox" data-att="${esc(x.path)}" ${f.attachments.includes(x.path)?'checked':''}> ${esc(x.name)} <span class="badge">${esc(x.kind)}</span></label>`).join('')}</fieldset>
     </div>
     <h3 style="margin-top:16px">Contrôles avant envoi</h3>
     <ul class="checks">${checks.map(([ok,l,why])=>`<li><span class="badge ${ok?'b-lime':'b-violet'}">${ok?'OK':'!!'}</span> ${esc(l)}${ok?'':` <span class="muted">— ${esc(why)}</span>`}</li>`).join('')}</ul>
@@ -873,7 +876,7 @@ def page(data_json: str) -> str:
 {CSS}</style></head><body>
 <header class="top"><a class="brand" data-view="home" href="#home">{LOGO}<b>VERICLAIM</b><span>/ softmax</span></a>
 <nav class="nav" aria-label="vues"><button data-view="home">Centre de commande</button><button data-view="claim">Dossier</button>
-<button data-view="damage">Dommages</button><button data-view="deposit">Dépôt</button><button data-view="eval">Évaluation</button></nav>
+<button data-view="damage">Dommages</button><button data-view="deposit">Analyser un dossier</button><button data-view="eval">Évaluation</button></nav>
 <span class="live">HORS LIGNE · DÉTERMINISTE · <span id="nrev"></span>&nbsp;EN REVUE</span></header>
 <main id="view"></main>
 <template id="side-tpl">{SIDE_SVG}</template><template id="top-tpl">{TOP_SVG}</template>

@@ -57,10 +57,11 @@ uvicorn vericlaim.api:app --host 127.0.0.1 --port 8000
 * `GET /policies` : polices du référentiel synthétique.
 * `GET /health` : état et seuils actifs.
 
-### Écran de dépôt du portail et CORS
+### Onglet « Analyser un dossier » du portail et CORS
 
-L'onglet **Dépôt** du portail (`results/portal/index.html`, ouvert par double-clic) est un client de cette API : formulaire,
-chargement d'un cas de test, contrôles avant envoi, puis `POST /claims` et affichage de la réponse (décision, citations
+L'onglet **Analyser un dossier** du portail (`results/portal/index.html`, ouvert par double-clic) est un client de cette
+API. On y compose un dossier à partir des pièces disponibles sur le serveur (`GET /files`), sans téléversement de
+fichiers : formulaire, chargement d'un cas de test, contrôles avant envoi, puis `POST /claims` et affichage de la réponse (décision, citations
 cliquables, preuves, empreinte, trace). Le portail n'appelle l'API **que sur clic** (« Vérifier l'API », « Lancer
 l'analyse ») ; si elle ne répond pas, il affiche la commande de démarrage. CORS n'autorise que l'origine `null` (page
 ouverte en `file://`) et `http://127.0.0.1:8000` / `http://localhost:8000` ; l'API est prévue pour écouter sur
