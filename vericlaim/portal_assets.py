@@ -97,9 +97,7 @@ font-family:var(--mono);font-size:12px;background:var(--bg);border:1.5px solid v
 .claimbar{position:sticky;top:var(--hdr,64px);z-index:5;display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:-8px 0 18px;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line)}
 .claimbar .subtabs{margin:0}.claimbar .crumb{font-size:12px}.claimbar .crumb [aria-current]{color:var(--ink)}
 .noclaim{max-width:820px;margin:40px auto;padding:32px}
-.qtiles{margin:10px 0 6px}.qtiles .v{font-size:26px}.qtiles .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.morefilters>summary{list-style:none;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;color:var(--ink2);padding:6px 0;margin:2px 0}
-.morefilters>summary::-webkit-details-marker{display:none}.morefilters>summary::before{content:"▸";color:var(--muted);font-size:11px}.morefilters[open]>summary::before{content:"▾"}
+.qtiles{margin:10px 0 6px}.qtiles .v{font-size:26px}
 .queue-note{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:8px 0 2px;font-size:13px;color:var(--ink2)}
 .decide{display:flex;flex-direction:column;align-items:flex-end;gap:10px;margin-top:22px;max-width:360px;text-align:right}
 .decide .exp{justify-content:flex-end}
@@ -114,23 +112,6 @@ font-family:var(--mono);font-size:12px;background:var(--bg);border:1.5px solid v
   #print-sheet th{background:#eef2f6;width:22%;font-weight:600;text-transform:none;letter-spacing:0;font-family:Arial,sans-serif;font-size:9pt;color:#111}#print-sheet .cit th{width:auto}#print-sheet .m{font-family:'Courier New',monospace;font-size:8pt;word-break:break-all}
   @page{size:A4;margin:12mm}
 }
-.info{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--line2);
-  font:600 10.5px/1 var(--mono);color:var(--muted);cursor:help;position:relative;vertical-align:middle;margin-left:4px;text-transform:none;letter-spacing:0}
-.info:hover,.info:focus{color:var(--lime);border-color:var(--lime);outline:none}
-.info:hover::after,.info:focus::after{content:attr(data-tip);position:absolute;z-index:30;top:calc(100% + 8px);left:50%;transform:translateX(-50%);
-  width:max-content;max-width:min(340px,80vw);white-space:normal;background:var(--s2);color:var(--ink);border:1px solid var(--line2);border-radius:10px;
-  padding:10px 12px;font:400 12.5px/1.45 var(--body);text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-.folds{display:flex;flex-direction:column;gap:12px;margin-top:20px}
-.fold{padding:0}.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:16px 22px}
-.fold>summary::-webkit-details-marker{display:none}
-.fold>summary::before{content:"▸";color:var(--muted);font-size:12px;transition:transform .15s}.fold[open]>summary::before{transform:rotate(90deg)}
-.fold .ft{font-family:var(--display);font-weight:700;font-size:16px}.fold .fs{font-size:12.5px;color:var(--muted)}
-.fold>summary:hover .ft,.fold>summary:focus-visible .ft{color:var(--lime)}.fold .fb{padding:0 22px 20px}
-.core{margin-top:4px;margin-bottom:20px}.frisk{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.frisk .gwrap{flex:none}.frisk .gwrap svg{width:180px;height:auto}
-.frisk .sigs{flex:1 1 220px;min-width:0}.frisk .sig{grid-template-columns:minmax(0,1fr) minmax(40px,90px) 44px}.frisk .sig>span:first-child{overflow-wrap:anywhere}
-.fold>summary{color:var(--ink);font-size:inherit}.fold .ft{color:var(--ink)}
-.mini{font-size:11.5px;color:var(--muted)}
-.appfoot div+div{margin-top:4px}
 .todo ol{margin:0;padding-left:22px}.todo li{margin:0 0 12px;font-size:14px}.todo li::marker{color:var(--violet);font-family:var(--mono)}
 .todo .cites{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px}
 .dupban{border:1px solid var(--orange);background:rgba(255,106,43,.07);border-radius:14px;padding:14px 18px;margin:0 0 20px}
@@ -224,8 +205,8 @@ model-viewer{width:100%;height:100%;background:transparent;--poster-color:transp
 .ctl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:10px 0}
 .ctl .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;min-width:84px}
 .pill .n{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:6px}.pill.on .n{color:var(--bg)}
-#sort{max-width:100%;min-width:0;text-overflow:ellipsis}
-select,#q{background:var(--s1);border:1px solid var(--line2);border-radius:99px;padding:8px 14px;color:var(--ink);font:inherit;font-size:13px}
+select,#sort{max-width:100%;min-width:0;text-overflow:ellipsis}
+#q{background:var(--s1);border:1px solid var(--line2);border-radius:99px;padding:8px 14px;color:var(--ink);font:inherit;font-size:13px}
 .tl{position:relative;margin:14px 6px 6px}
 .tl .ctx{position:relative;height:30px;margin:22px 0 34px}
 .tl .bar{position:absolute;top:13px;height:4px;border-radius:2px;background:rgba(198,244,50,.35)}
@@ -349,8 +330,7 @@ function highlight(ids, btn){
   let first=null;
   ids.forEach(id=>{ const k=evIdFor(id);
     document.querySelectorAll(`[data-ev="${CSS.escape(k)}"]`).forEach(n=>{ n.classList.add('hl'); if(!first && n.tagName==='TR') first=n; }); });
-  if(first){ const dt=first.closest('details[data-fold]'); if(dt && !dt.open){ dt.open=true; S.open[dt.dataset.fold]=true; }
-    first.scrollIntoView({behavior:'smooth', block:'center'}); }
+  if(first) first.scrollIntoView({behavior:'smooth', block:'center'});
 }
 function bind(root){
   root.querySelectorAll('.cite').forEach(b=>b.onclick=e=>{ e.stopPropagation(); highlight(b.dataset.ids.split(' '), b); });
@@ -420,8 +400,6 @@ function composition(){
     .map(([g,n])=>{ const l=ORIGIN_L[g]||[g,g]; return n+' '+(n>1?l[1]:l[0]); });
   return parts.length>1? ', dont '+parts.slice(0,-1).join(', ')+' et '+parts[parts.length-1] : ' : '+parts[0];
 }
-function moreActive(){ const a=[]; if(S.risk!=='all') a.push('Risque : '+(RISK_L[S.risk]||S.risk)); if(S.group!=='all') a.push('Origine : '+S.group);
-  return a.length? ` <span class="badge b-lime" title="${esc(a.join(' · '))}">${a.length} actif${a.length>1?'s':''} · ${esc(a.join(' · '))}</span>` : ''; }
 function queueTiles(){
   const L=filtered().map(([r])=>r), withAmt=L.filter(r=>r.facts.declared_eur!=null);
   const tot=withAmt.reduce((a,r)=>a+r.facts.declared_eur,0), rev=L.filter(r=>r.decision.route!=='automatic');
@@ -429,7 +407,7 @@ function queueTiles(){
   return `<div class="tiles qtiles" aria-live="polite">
     <div class="tile"><div class="l">Dossiers affichés</div><div class="v">${L.length}</div><div class="s">selon les filtres ci-dessus</div></div>
     <div class="tile"><div class="l">En revue</div><div class="v">${rev.length}</div><div class="s">${L.filter(r=>r.decision.route==='fraud_review').length} fraude · ${L.filter(r=>r.decision.route==='human_review').length} humaine</div></div>
-    <div class="tile"><div class="l">Montant total en jeu ${info(`Somme des montants déclarés par les assurés pour les dossiers affichés${withAmt.length<L.length?` (${L.length-withAmt.length} sans montant)`:''}, dont ${eur(revAmt)} pour les dossiers en revue. Ce ne sont pas des indemnisations accordées : le prototype ne règle aucune somme.`)}</div><div class="v">${eur(tot)}</div><div class="s">montants déclarés, dont ${eur(revAmt)} en revue</div></div></div>`;
+    <div class="tile"><div class="l">Montant total en jeu</div><div class="v">${eur(tot)}</div><div class="s">somme des montants <b>déclarés</b> des dossiers affichés${withAmt.length<L.length?` (${L.length-withAmt.length} sans montant)`:''}, dont ${eur(revAmt)} en revue. Ce ne sont pas des indemnisations accordées.</div></div></div>`;
 }
 function viewHome(){
   const n=RUNS.length, bad=RUNS.filter(r=>r.citations_valid===false).length;
@@ -460,13 +438,12 @@ function viewHome(){
   <div role="group" aria-label="Filtres">
    <div class="ctl"><span class="lbl">Route</span>${pills('route',[['all','Toutes'],['automatic','Automatique'],['human_review','Revue humaine'],['fraud_review','Revue fraude']], r=>r.decision.route)}</div>
    <div class="ctl"><span class="lbl">Décision</span>${pills('dec',[['all','Toutes'],['covered','Couvert'],['not_covered','Non couvert'],['undetermined','Indéterminé']], r=>r.decision.decision)}</div>
-   <details class="morefilters" data-fold="morefilters" ${S.open.morefilters?'open':''}><summary>Plus de filtres${moreActive()}</summary>
    <div class="ctl"><span class="lbl">Risque</span>${pills('risk',[['all','Tous'],['low','Faible'],['medium','Moyen'],['high','Élevé'],['unknown','Inconnu']], r=>r.decision.fraud_risk)}</div>
-   <div class="ctl"><span class="lbl">Origine</span>${pills('group',[['all','Toutes'],...groups.map(g=>[g,g])], r=>r.group)}</div></details></div>
+   <div class="ctl"><span class="lbl">Origine</span>${pills('group',[['all','Toutes'],...groups.map(g=>[g,g])], r=>r.group)}</div></div>
   ${S.group!=='all'?`<div class="queue-note"><span>Origine : <b>${esc(S.group)}</b>. Également disponibles via le filtre Origine : ${[...new Set(RUNS.map(r=>r.group))].filter(g=>g!==S.group).map(g=>`${esc(g)} (${RUNS.filter(r=>r.group===g).length})`).join(', ')}.</span>
     <button class="pill" data-f="group" data-v="all">Afficher les ${RUNS.length} dossiers</button></div>`:''}
   ${queueTiles()}
-  <p class="muted" style="font-size:12.5px;margin:4px 0 14px" aria-live="polite">${filtered().length} dossier(s) affiché(s)${composition()} ${info("États réellement produits par le prototype : décision, route, risque de fraude. Aucun état « en attente » ni « clôturé » : le prototype n'a pas de persistance.")}</p>
+  <p class="muted" style="font-size:12.5px;margin:4px 0 14px" aria-live="polite">${filtered().length} dossier(s) affiché(s)${composition()}. États réellement produits par le prototype : décision, route, risque de fraude. Aucun état « en attente » ni « clôturé » : le prototype n'a pas de persistance.</p>
   <div class="cards">${filtered().map(([r,i])=>{ const d=r.decision, f=r.facts, [st,col]=stampFor(d);
      const sub = d.route==='automatic' && d.decision==='covered' ? `<span class="lime">${eur(d.eligible_amount_eur)} éligibles</span>`
        : d.decision==='not_covered' ? 'Non couvert · '+esc((d.citations.filter(c=>/^C-/.test(c))).join(' '))
@@ -607,7 +584,8 @@ function todoItems(r){
 function todoHTML(r){
   if(r.decision.route==='automatic') return '';
   const it=todoItems(r);
-  return `<div class="card todo" style="margin-bottom:20px"><h3>Ce qu'il reste à vérifier ${info("Dérivé des incohérences, des pièces manquantes et des signaux de fraude de ce dossier. Liste indicative : le prototype n'enregistre aucune action.")}</h3>
+  return `<div class="card todo" style="margin-bottom:20px"><h3>Ce qu'il reste à vérifier</h3>
+    <p class="muted" style="font-size:12.5px;margin:-4px 0 10px">Dérivé des incohérences, des pièces manquantes et des signaux de fraude de ce dossier. Liste indicative : le prototype n'enregistre aucune action.</p>
     ${it.length? `<ol>${it.map(x=>`<li><div>${esc(x.act)}</div>${x.facts.size?`<div class="muted" style="font-size:12.5px">${[...x.facts].map(esc).join(' · ')}</div>`:''}
       <div class="cites">${[...x.ids].map(c=>citeBtn(c,r)).join(' ')}</div></li>`).join('')}</ol>`
       : `<p style="font-size:13.5px">Aucun point ne découle d'une incohérence, d'une pièce manquante ou d'un signal : le motif de la revue est celui de la décision : « ${linkify(r.decision.explanation, r)} »</p>`}</div>`;
@@ -615,68 +593,51 @@ function todoHTML(r){
 function dupBanner(r){
   if(!r.duplicates || !r.duplicates.length) return '';
   const link=id=>{ const i=RUNS.findIndex(x=>x.claim_id===id); return i>=0?`<a data-go="claim|${i}" href="#claim/${encodeURIComponent(id)}">${esc(id)}</a>`:esc(id); };
-  return `<div class="dupban" role="alert"><div class="kicker" style="color:var(--orange)">Pièce${r.duplicates.length>1?'s':''} déjà vue${r.duplicates.length>1?'s':''} dans un autre dossier · ${r.duplicates.length} ${info("Registre : les dossiers fournis, dans l'ordre de dépôt (premier vu). Contrôle fait à la génération du portail : la décision de ce dossier a été prise dossier par dossier, sans registre d'historique (désactivé par défaut). Avec l'historique (python demo.py --moment duplicates), ce partage devient une preuve citée et un signal de fraude.")}</div>
+  return `<div class="dupban" role="alert"><div class="kicker" style="color:var(--orange)">Pièce${r.duplicates.length>1?'s':''} déjà vue${r.duplicates.length>1?'s':''} dans un autre dossier · ${r.duplicates.length}</div>
     <ul>${r.duplicates.map(x=>`<li><b class="mono">${esc(x.file)}</b> <span class="badge">${esc(x.kind==='pdf'?'devis':x.kind==='image'?'photo':x.kind)}</span> déjà présente dans ${x.seen_in.map(link).join(', ')}
       <span class="muted mono" style="font-size:11.5px" title="SHA-256 ${esc(x.sha256)}">· empreinte ${esc(x.sha256.slice(0,16))}…</span></li>`).join('')}</ul>
-  </div>`;
-}
-/* ---------- density helpers: info icon with tooltip, folded sections that remember their state ---------- */
-if(!S.open) S.open={};
-function info(text){ return `<span class="info" tabindex="0" role="note" aria-label="${esc(text)}" data-tip="${esc(text)}">i</span>`; }
-function fold(key, title, summary, body){
-  return `<details class="card fold" data-fold="${key}" ${S.open[key]?'open':''}><summary><span class="ft">${title}</span><span class="fs">${summary}</span></summary><div class="fb">${body}</div></details>`;
+    <p class="muted" style="font-size:12px;margin:6px 0 0">Registre : les dossiers fournis, dans l'ordre de dépôt (premier vu). Contrôle fait à la génération du portail : la décision de ce dossier a été prise dossier par dossier, sans registre d'historique (désactivé par défaut). Avec l'historique (<code class="mono">python demo.py --moment duplicates</code>), ce partage devient une preuve citée et un signal de fraude.</p></div>`;
 }
 function viewClaim(){
   const r=cur(), d=r.decision, f=r.facts, cf=r.counterfactual, [st,col]=stampFor(d), G=graphHTML(r);
-  const routeLab = d.route==='fraud_review' ? ['Revue fraude','clause C-04'] : d.route==='human_review' ? ['Revue humaine','un gestionnaire tranche'] : [d.decision==='covered'?'Couvert':'Non couvert','décision automatique citée'];
+  const routeLab = d.route==='fraud_review' ? ['Revue fraude','signal ≠ accusation · clause C-04'] : d.route==='human_review' ? ['Revue humaine','un gestionnaire tranche'] : [d.decision==='covered'?'Couvert':'Non couvert','décision automatique citée'];
   const sigs=r.fraud.waterfall.filter(s=>s.kind==='signal'); const maxInc=Math.max(0.01,...sigs.map(s=>s.end-s.start));
-  const evRows=r.evidences.filter(e=>e.kind!=='clause'), clauses=r.evidences.filter(e=>e.kind==='clause');
-  window.__G=G; setTimeout(()=>drawEdges(G.edges), 0); window.onresize=()=>drawEdges(G.edges);
-  const nDates=['incident_date','estimate_date','declared_at','policy_window'].filter(k=>r.evidences.some(e=>e.kind===k)).length;
-  const nTemp=r.consistency.issues.filter(x=>['estimate_predates_incident','declared_before_incident','late_declaration'].includes(x.code)).length;
-  const nIss=r.consistency.issues.length, citedEv=d.citations.filter(c=>c.startsWith('ev-')).length;
-  const exp=r.expected? `<span class="badge ${r.expected.decision===d.decision&&r.expected.route===d.route?'b-lime':'b-red'}">attendu : ${esc(r.expected.decision)} / ${esc(r.expected.route)}</span>`:'';
+  const evRows=r.evidences.filter(e=>e.kind!=='clause');
+  setTimeout(()=>drawEdges(G.edges), 0); window.onresize=()=>drawEdges(G.edges);
   return `${claimBar(r,'claim')}
-  <div class="row chead" style="align-items:flex-start"><div><div class="h-xl">${esc(r.claim_id)}</div>
-    <div class="row" style="gap:10px;margin:-4px 0 10px"><span class="muted mono" style="font-size:12px;letter-spacing:.06em">${esc(PERIL[f.peril]||f.peril||'—')} · ${esc(f.policy_id||'police ?')}</span>${exp}</div>
-    <div class="facts"><div><div class="l">Éligible</div><div class="v" style="color:${d.eligible_amount_eur!=null?'var(--lime)':'var(--ink)'}">${d.eligible_amount_eur==null?'—':eur(d.eligible_amount_eur)}</div></div>
-     <div><div class="l">Sinistre</div><div class="v">${esc(f.incident_date||'—')}</div></div><div><div class="l">Déclaré</div><div class="v">${eur(f.declared_eur)}</div></div>
+  <div class="row" style="align-items:flex-start"><div><div class="h-xl">${esc(r.claim_id)}</div>
+    <div class="muted mono" style="font-size:12px;letter-spacing:.06em;margin:-4px 0 10px">${esc(PERIL[f.peril]||f.peril||'—')} · ${esc(f.policy_id||'police ?')}</div>
+    <div class="facts"><div><div class="l">Sinistre</div><div class="v">${esc(f.incident_date||'—')}</div></div><div><div class="l">Déclaré</div><div class="v">${eur(f.declared_eur)}</div></div>
      <div><div class="l">Devis</div><div class="v">${eur(f.estimate_eur)}</div></div><div><div class="l">Franchise</div><div class="v">${eur(f.deductible_eur)}</div></div>
      <div><div class="l">Confiance</div><div class="v" style="color:${d.confidence<0.7?'var(--orange)':'var(--ink)'}">${fx(d.confidence)}${d.confidence<0.7?' · sous le seuil':''}</div></div></div></div>
    <span class="sp"></span><div class="decide"><div class="stamp big" style="color:${ROUTE[d.route][2]}">${routeLab[0]}<small>${routeLab[1]}</small></div>
      <div class="row exp"><button class="btn" id="dl-json" aria-label="Télécharger le dossier de décision complet au format JSON">Exporter JSON</button>
-       <button class="btn" id="dl-pdf" aria-label="Imprimer ou enregistrer en PDF le dossier de décision d'une page">Exporter PDF</button>
-       ${info("PDF : impression du navigateur avec une feuille d'une page ; choisir « Enregistrer au format PDF ». JSON : dossier de décision complet. Les deux fonctionnent hors ligne.")}</div>
-     ${r.export_pdf?`<a class="mini" href="${esc(r.export_pdf)}" target="_blank" rel="noopener">PDF pré-généré</a>`:''}</div></div>
-  <div class="grid g2 core"><div class="card"><h3>Décision et citations ${info('Cliquer une citation surligne la preuve, la clause et le nœud du graphe, et ouvre la section qui la contient.')}</h3>
-     <p style="font-size:14.5px;margin-top:0">${linkify(d.explanation, r)}</p><div>${d.citations.map(c=>citeBtn(c,r)).join(' ')}</div></div>
-   <div class="card"><h3>Risque de fraude ${info(`Agrégation noisy-OR, prior ${fx(r.fraud.waterfall[0].end)} ; méthode : ${r.fraud.method}. Cliquer un signal surligne ses preuves.`)}</h3>
-     <div class="frisk"><div class="gwrap">${gauge(r.fraud.score, r.fraud.evaluable)}</div><div class="sigs">
-     ${sigs.length? sigs.map(s=>`<div class="sig" data-ids="${esc(s.ids.join(' '))}" title="${esc(s.explanation)}"><span style="font-size:13px">${esc(s.label)}</span><span class="bar"><i style="width:${100*(s.end-s.start)/maxInc}%"></i></span><span class="v">+${fx(s.end-s.start)}</span></div>`).join('') : '<p class="muted" style="font-size:13px">Aucun signal déclenché (risque résiduel seulement).</p>'}</div></div></div></div>
-  ${todoHTML(r)}
+       <button class="btn" id="dl-pdf" aria-label="Imprimer ou enregistrer en PDF le dossier de décision d'une page">Exporter PDF</button></div>
+     <div class="muted" style="font-size:11.5px">PDF : impression du navigateur, choisir « Enregistrer au format PDF ».${r.export_pdf?` <a href="${esc(r.export_pdf)}" target="_blank" rel="noopener">PDF pré-généré</a>`:''}</div></div></div>
+  ${r.audit_sha256?`<div class="audit"><span class="kicker">Empreinte d'audit · SHA-256 de l'EvidenceStore canonique</span>
+     <code class="mono" title="${esc(r.audit_sha256)}">${esc(r.audit_sha256)}</code>
+     <span class="muted" style="font-size:12px">Permet de prouver après coup que cette décision a été prise sur cet ensemble de preuves exactement.</span></div>`:''}
+  <div class="subtabs">${r.expected?`<span class="badge ${r.expected.decision===d.decision&&r.expected.route===d.route?'b-lime':'b-red'}">attendu : ${esc(r.expected.decision)} / ${esc(r.expected.route)}</span>`:''}</div>
   ${dupBanner(r)}
-  <div class="folds">
-  ${fold('timeline','Ligne de temps', `${nDates} date${nDates>1?'s':''} de l'EvidenceStore${nTemp?` · <span class="orange">${nTemp} incohérence${nTemp>1?'s':''} temporelle${nTemp>1?'s':''}</span>`:' · aucune incohérence temporelle'}`, timelineHTML(r))}
-  ${fold('cf','Ce qui changerait la décision', cf? `${cf.what_would_change_the_decision.length} élément${cf.what_would_change_the_decision.length>1?'s':''} · citations effectives ${cf.n_cited_effective}/${cf.n_cited}` : 'non calculé',
-     cf? `<p class="notice" style="margin-top:0">Ablation leave-one-out sur l'EvidenceStore : citations effectives <b style="color:var(--ink)">${cf.n_cited_effective}/${cf.n_cited}</b>${cf.redundant_citations.length?' · redondantes : '+cf.redundant_citations.map(c=>citeBtn(c,r)).join(' '):''}</p>
-       <ul class="cf" style="margin:8px 0 0;padding-left:18px">${cf.what_would_change_the_decision.length? cf.what_would_change_the_decision.map(s=>`<li>${linkify(s,r)}</li>`).join('') : '<li class="muted">Aucune preuve ne change seule l\'issue.</li>'}</ul>` : '<p class="muted">Non calculé.</p>')}
-  ${fold('graph','Graphe des preuves', `${citedEv} preuve${citedEv>1?'s':''} citée${citedEv>1?'s':''} sur ${evRows.length}`,
-     `<p class="notice" style="margin:0 0 12px">preuve → contradiction → clause → décision · l'arbitre ne lit que l'EvidenceStore</p>${G.html}`)}
-  ${fold('steps',"Étapes de l'arbitre", `${d.reasoning_steps.length} étapes · cohérence : ${esc(r.consistency.status)}${nIss?` · ${nIss} incohérence${nIss>1?'s':''}`:''}${r.error_states.length?' · états : '+r.error_states.map(esc).join(', '):''}`,
-     `<div class="steps">${d.reasoning_steps.map(s=>`<span class="s"><b>${esc(s.step)}</b> · ${esc(s.result ?? s.route ?? '')}${s.clause?' '+citeBtn(s.clause,r):''}</span>`).join('<span class="muted">→</span>')}</div>
+  ${todoHTML(r)}
+  <div class="card" style="margin-bottom:20px"><h3>Ligne de temps</h3>${timelineHTML(r)}</div>
+  <div class="grid g2"><div class="card"><h3>Décision et citations</h3><p style="font-size:14.5px;margin-top:0">${linkify(d.explanation, r)}</p>
+     <div>${d.citations.map(c=>citeBtn(c,r)).join(' ')}</div><p class="notice">Cliquer une citation surligne la preuve, la clause et le nœud du graphe. ${esc(d.disclaimer)}</p></div>
+   <div class="card"><h3>Ce qui changerait la décision</h3>${cf? `<ul class="cf" style="margin:0;padding-left:18px">${cf.what_would_change_the_decision.length? cf.what_would_change_the_decision.map(s=>`<li>${linkify(s,r)}</li>`).join('') : '<li class="muted">Aucune preuve ne change seule l\'issue.</li>'}</ul>
+     <p class="notice">Ablation leave-one-out sur l'EvidenceStore : citations effectives <b style="color:var(--ink)">${cf.n_cited_effective}/${cf.n_cited}</b>${cf.redundant_citations.length?' · redondantes : '+cf.redundant_citations.map(c=>citeBtn(c,r)).join(' '):''}</p>` : '<p class="muted">Non calculé.</p>'}</div></div>
+  <div class="card corner" style="margin-top:20px"><div class="row" style="margin-bottom:14px"><h3 style="margin:0">Graphe des preuves</h3><span class="sp"></span><span class="mono muted" style="font-size:11.5px">preuve → contradiction → clause → décision · l'arbitre ne lit que l'EvidenceStore</span></div>${G.html}</div>
+  <div class="grid g2" style="margin-top:20px"><div class="card"><h3>Risque de fraude</h3><div style="text-align:center">${gauge(r.fraud.score, r.fraud.evaluable)}</div>
+     <div class="kicker" style="margin:10px 0 6px">Ce qui fait monter le score (cliquer : preuves)</div>
+     ${sigs.length? sigs.map(s=>`<div class="sig" data-ids="${esc(s.ids.join(' '))}" title="${esc(s.explanation)}"><span style="font-size:13px">${esc(s.label)}</span><span class="bar"><i style="width:${100*(s.end-s.start)/maxInc}%"></i></span><span class="v">+${fx(s.end-s.start)}</span></div>`).join('') : '<p class="muted" style="font-size:13px">Aucun signal déclenché (risque résiduel seulement).</p>'}
+     <p class="notice">Agrégation noisy-OR, prior ${fx(r.fraud.waterfall[0].end)} ; méthode : ${esc(r.fraud.method)}. Un score oriente le dossier, il ne prouve rien (C-04).</p></div>
+   <div class="card"><h3>Étapes de l'arbitre</h3><div class="steps">${d.reasoning_steps.map(s=>`<span class="s"><b>${esc(s.step)}</b> · ${esc(s.result ?? s.route ?? '')}${s.clause?' '+citeBtn(s.clause,r):''}</span>`).join('<span class="muted">→</span>')}</div>
      <h3 style="margin-top:22px">Cohérence : ${esc(r.consistency.status)}</h3>${r.consistency.issues.length? r.consistency.issues.map(x=>`<div style="padding:6px 0;border-bottom:1px dashed var(--line2);font-size:13px"><span class="badge ${x.severity==='material'?'b-orange':'b-violet'}">${esc(x.severity)}</span> ${esc(x.message)}<br>${x.evidence_ids.map(e=>citeBtn(e,r)).join(' ')}</div>`).join('') : '<p class="muted">Aucune incohérence détectée.</p>'}
-     <div class="row" style="margin-top:14px">${r.error_states.map(s=>`<span class="badge">${esc(s)}</span>`).join('')}</div>`)}
-  ${fold('audit',"Empreinte d'audit", `SHA-256 <span class="mono">${esc((r.audit_sha256||'—').slice(0,16))}…</span>`,
-     `<code class="mono" style="word-break:break-all">${esc(r.audit_sha256||'—')}</code><p class="notice">SHA-256 de l'EvidenceStore canonique : permet de prouver après coup que cette décision a été prise sur cet ensemble de preuves exactement.</p>`)}
-  ${fold('evstore','EvidenceStore', `${evRows.length} preuves · ${[...new Set(evRows.map(e=>e.source_type))].length} types de source`,
-     `<div style="overflow:auto"><table><thead><tr><th>evidence_id</th><th>source</th><th>affirmation</th><th>conf.</th></tr></thead><tbody>
-     ${evRows.map(e=>`<tr data-ev="${esc(e.id)}"><td class="mono"><span class="lime">${esc(e.id)}</span><br><span class="muted">${esc(e.by)}</span></td><td><span class="badge">${esc(e.source_type)}</span><div class="attrs">${esc(e.source_ref)}</div></td><td>${esc(e.claim)}<div class="attrs">${esc(JSON.stringify(e.attributes))}</div></td><td class="mono">${fx(e.confidence)}</td></tr>`).join('')}</tbody></table></div>`)}
-  ${fold('clauses','Clauses retrouvées', `${clauses.length} clause${clauses.length>1?'s':''} · ${clauses.map(c=>esc(c.attributes.clause_id)).join(', ')}`,
-     `<p class="notice" style="margin:0 0 10px">Texte contractuel reproduit tel que fourni dans le dépôt, en anglais.</p>${clauses.map(c=>`<div class="clause" data-ev="${esc(c.id)}"><b class="mono">${esc(c.attributes.clause_id)}</b> <span class="badge">${esc(c.attributes.polarity)}</span> <span class="muted mono" style="font-size:11px">score ${esc(c.attributes.retrieval_score)}</span><div style="font-size:13px;color:var(--ink2);margin-top:4px">${esc(c.claim)}</div></div>`).join('')}`)}
-  ${fold('letter','Lettre générée', `lettre au gestionnaire · trace d'exécution, ${r.trace.length} événements`,
-     `<div class="letter">${linkify(r.letter, r).replace(/\n/g,'<br>')}</div>
-     <details style="margin-top:14px"><summary>Trace d'exécution · ${r.trace.length} événements</summary><table><tbody>${r.trace.map(t=>`<tr><td class="mono">${esc(t.step)}</td><td>${esc(t.status)}${t.attempt>1?' #'+t.attempt:''}</td><td>${t.state?'<span class="badge b-orange">'+esc(t.state)+'</span>':''}</td><td style="font-size:12px">${esc(t.detail)}</td></tr>`).join('')}</tbody></table></details>`)}
-  </div>`;
+     <div class="row" style="margin-top:14px">${r.error_states.map(s=>`<span class="badge">${esc(s)}</span>`).join('')}</div></div></div>
+  <div class="card" style="margin-top:20px"><h3>EvidenceStore · ${evRows.length} preuves</h3><div style="overflow:auto"><table><thead><tr><th>evidence_id</th><th>source</th><th>affirmation</th><th>conf.</th></tr></thead><tbody>
+   ${evRows.map(e=>`<tr data-ev="${esc(e.id)}"><td class="mono"><span class="lime">${esc(e.id)}</span><br><span class="muted">${esc(e.by)}</span></td><td><span class="badge">${esc(e.source_type)}</span><div class="attrs">${esc(e.source_ref)}</div></td><td>${esc(e.claim)}<div class="attrs">${esc(JSON.stringify(e.attributes))}</div></td><td class="mono">${fx(e.confidence)}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="grid g2" style="margin-top:20px"><div class="card"><h3>Clauses retrouvées</h3><p class="muted" style="font-size:12px;margin:-4px 0 10px">Texte contractuel reproduit tel que fourni dans le dépôt, en anglais.</p>${r.evidences.filter(e=>e.kind==='clause').map(c=>`<div class="clause" data-ev="${esc(c.id)}"><b class="mono">${esc(c.attributes.clause_id)}</b> <span class="badge">${esc(c.attributes.polarity)}</span> <span class="muted mono" style="font-size:11px">score ${esc(c.attributes.retrieval_score)}</span><div style="font-size:13px;color:var(--ink2);margin-top:4px">${esc(c.claim)}</div></div>`).join('')}</div>
+   <div class="card"><h3>Lettre générée</h3><div class="letter">${linkify(r.letter, r).replace(/\n/g,'<br>')}</div>
+     <details style="margin-top:14px"><summary>Trace d'exécution · ${r.trace.length} événements</summary><table><tbody>${r.trace.map(t=>`<tr><td class="mono">${esc(t.step)}</td><td>${esc(t.status)}${t.attempt>1?' #'+t.attempt:''}</td><td>${t.state?'<span class="badge b-orange">'+esc(t.state)+'</span>':''}</td><td style="font-size:12px">${esc(t.detail)}</td></tr>`).join('')}</tbody></table></details></div></div>`;
 }
 /* ---------- damage view: 3D (model-viewer, local) with automatic 2D fallback ---------- */
 const HOT = { front_bumper:[0,0.38,2.40,0,0,1], front_hood:[0,0.86,1.75,0,1,0],
@@ -796,7 +757,7 @@ function compareHTML(r){
     facts = `vue ${esc(view)}${A.side?' · flanc '+esc(A.side==='left'?'gauche':'droit'):''} · zone ${esc(A.zone_label||A.zone||'—')} · ${dmg?'gravité '+esc(sevFr(A.severity))+' · surface '+pct(A.damage_area_ratio):'aucun dommage affirmé sur la vue'} · confiance ${fx(e.confidence)}`; }
   return `${tabs}<div class="cmp"><figure>${orig}<figcaption>Photo originale · ${esc(p.file)}</figcaption></figure>
     <figure>${ann}<figcaption>Lecture de l'agent image · ${facts} ${e?citeBtn(e.id,r):''}</figcaption></figure></div>
-    <p class="notice">Annotation au niveau de la pièce ${info("L'agent image renvoie une pièce, une gravité et une surface, pas de boîte englobante : l'annotation est donc tracée au niveau de la pièce, sur le schéma de la même vue. Les pièces sur lesquelles l'agent n'affirme rien restent grisées.")}</p>`;
+    <p class="notice">L'agent image renvoie une pièce, une gravité et une surface, pas de boîte englobante : l'annotation est donc tracée au niveau de la pièce, sur le schéma de la même vue. Les pièces sur lesquelles l'agent n'affirme rien restent grisées.</p>`;
 }
 function partList(list, sel){ const groups=[...new Set(list.map(p=>p.group))];
   return groups.map(g=>`<div class="grp">${esc(g)}</div>${list.filter(p=>p.group===g).map(p=>`<div class="part ${p.code===sel.code?'sel':''}" data-part="${esc(p.code)}" tabindex="0" role="button"><span class="dot d-${p.state}"></span>${esc(p.label)}<span class="st st-${p.state}">${STATE[p.state]}</span></div>`).join('')}`).join(''); }
@@ -828,11 +789,12 @@ function viewDamage(){
       <div id="p3d"><div class="row presets" style="margin-bottom:10px">${PRESETS.map(([l,o])=>`<button class="pill" data-preset="${o}">${l}</button>`).join('')}<span class="sp"></span>
           <button class="pill ${S.auto?'on':''}" id="auto-btn">${S.auto?'● Rotation auto':'○ Rotation auto'}</button></div>
         <div class="stage"><div id="mv-slot"></div></div>${legend}
-        <p class="notice">Véhicule générique, pastilles colorées selon l'EvidenceStore ${info("Pastilles ancrées sur le modèle, colorées selon l'état dérivé de l'EvidenceStore ; cliquer une pastille sélectionne la pièce, cliquer une pièce de la liste oriente la caméra. Le modèle illustre un véhicule générique : il ne représente pas le véhicule du dossier.")} · Modèle 3D : crédits et licence ${info("Modèle 3D : « Car Concept », Khronos Group, glTF-Sample-Assets, licence CC BY 4.0 — modifié (logo Khronos retiré, géométrie simplifiée et quantifiée, textures réduites). Rendu : model-viewer (Google, Apache-2.0). Fichiers locaux, aucun appel réseau. Détail : results/portal/vendor/ATTRIBUTION.md.")}</p></div>
+        <p class="notice">Pastilles ancrées sur le modèle, colorées selon l'état dérivé de l'EvidenceStore ; cliquer une pastille sélectionne la pièce, cliquer une pièce de la liste oriente la caméra. Le modèle illustre un véhicule générique : il ne représente pas le véhicule du dossier.</p>
+        <p class="notice" style="margin-top:4px">Modèle 3D : « Car Concept », Khronos Group, glTF-Sample-Assets, licence CC BY 4.0 — <b>modifié</b> (logo Khronos retiré, géométrie simplifiée et quantifiée, textures réduites). Rendu : model-viewer (Google, Apache-2.0). Fichiers locaux, aucun appel réseau.</p></div>
       <div id="p2d" style="display:none"><div class="row" style="margin-bottom:8px"><span class="kicker">Vue de côté</span><span class="sp"></span>
           <button class="pill ${S.flank==='left'?'on':''}" data-flank="left">Flanc gauche</button><button class="pill ${S.flank==='right'?'on':''}" data-flank="right">Flanc droit</button></div>
         <div id="side-wrap">${sideSvg()}</div><div class="kicker" style="margin:14px 0 6px">Vue de dessus</div>${TOP}${legend}
-        <p class="notice">Schéma 2D · cliquer une pièce ${info("L'état de chaque pièce est dérivé de l'EvidenceStore : zone détectée par l'agent image, zones citées au devis, contradictions de l'auditeur.")}</p></div></div>
+        <p class="notice">Schéma 2D. L'état de chaque pièce est dérivé de l'EvidenceStore : zone détectée par l'agent image, zones citées au devis, contradictions de l'auditeur. Cliquer une pièce.</p></div></div>
      <div class="card detail" id="detail">${detailHTML(r, sel)}</div>
      <div class="card" style="margin-top:20px"><h3>Photo originale et zones annotées par l'agent</h3><div id="cmp-wrap">${compareHTML(r)}</div></div></div>
    <div><div class="card tight" style="margin-bottom:16px"><div class="kicker" style="margin-bottom:10px">Décision de l'arbitre</div>
@@ -937,7 +899,7 @@ function viewDeposit(){
   const checks=preflight(f);
   return `<div class="kicker">Analyse · connectée à l'API locale · aucune persistance</div>
   <div class="h-xl" style="font-size:clamp(28px,3.6vw,46px)">Analyser un dossier</div>
-  <p class="lead" style="max-width:820px;color:var(--ink2);margin:6px 0 18px">Composez un dossier à partir des pièces déjà disponibles sur le serveur : <b>aucun fichier n'est téléversé</b>. ${info("L'API locale n'est appelée qu'au clic, et le résultat n'est pas enregistré.")}</p>
+  <p class="lead" style="max-width:820px;color:var(--ink2);margin:6px 0 18px">Composez un dossier à partir des pièces déjà disponibles sur le serveur : <b>aucun fichier n'est téléversé</b>. L'API locale n'est appelée qu'au clic, et le résultat n'est pas enregistré.</p>
   <div class="card" style="margin-bottom:18px"><div class="row"><label class="sr" for="f-api">Adresse de l'API</label><input id="f-api" value="${esc(D.api)}" style="min-width:240px">
     <button class="btn" id="dep-check">Vérifier l'API</button><span class="sp"></span>${stat}</div></div>
   <div class="grid g2" style="align-items:start"><div class="card"><h3>Dossier</h3>
@@ -953,8 +915,9 @@ function viewDeposit(){
       <label class="wide">Description<textarea id="f-desc" rows="2">${esc(f.description)}</textarea></label>
       <fieldset class="wide"><legend>Pièces disponibles sur le serveur (pas de téléversement)</legend>${DEP.files.map(x=>`<label class="chk"><input type="checkbox" data-att="${esc(x.path)}" ${f.attachments.includes(x.path)?'checked':''}> ${esc(x.name)} <span class="badge">${esc(x.kind)}</span></label>`).join('')}</fieldset>
     </div>
-    <h3 style="margin-top:16px">Contrôles avant envoi ${info("Les contrôles sont indicatifs : un dossier incomplet est quand même envoyé, et le pipeline le traite comme un état (revue humaine), jamais comme une erreur.")}</h3>
+    <h3 style="margin-top:16px">Contrôles avant envoi</h3>
     <ul class="checks">${checks.map(([ok,l,why])=>`<li><span class="badge ${ok?'b-lime':'b-violet'}">${ok?'OK':'!!'}</span> ${esc(l)}${ok?'':` <span class="muted">— ${esc(why)}</span>`}</li>`).join('')}</ul>
+    <p class="notice">Les contrôles sont indicatifs : un dossier incomplet est quand même envoyé, et le pipeline le traite comme un état (revue humaine), jamais comme une erreur.</p>
     <div class="row" style="margin-top:12px"><button class="btn primary" id="dep-send" ${D.busy?'disabled':''}>Lancer l'analyse →</button></div></div>
    <div class="card" aria-live="polite"><h3>Résultat</h3><div id="dep-result">${resultHTML()}</div></div></div>`;
 }
@@ -992,10 +955,9 @@ function viewEval(){
    ${MET.official4.map(c=>{ const pass=c.decision===c.exp_decision&&c.route===c.exp_route&&c.fraud_risk===c.exp_fraud_risk; const i=RUNS.findIndex(r=>r.claim_id===c.claim_id);
      return `<tr><td class="mono">${i>=0?`<a data-go="claim|${i}" style="cursor:pointer;text-decoration:underline">${esc(c.claim_id)}</a>`:esc(c.claim_id)}</td><td>${esc(c.exp_decision)} · ${esc(c.exp_route)} · ${esc(c.exp_fraud_risk)}</td>
      <td>${esc(c.decision)} · ${esc(c.route)} · ${esc(c.fraud_risk)}${c.eligible!=null?' · '+eur(c.eligible):''}</td><td class="mono" style="font-size:11.5px">${c.citations.filter(x=>/^C-/.test(x)).join(' ')}</td><td class="${pass?'pass':'fail'}">${pass?'PASS':'ÉCART'}</td></tr>`; }).join('')}</tbody></table></div>
-  <div class="folds">${fold('perturb','Cas dégradés et perturbations', `${Math.round(PT.pass_rate*PT.n_runs)}/${PT.n_runs} conformes · ${PT.table.length} perturbations, ${new Set(PT.table.map(t=>t.family)).size} familles`,
-  `<table><thead><tr><th>perturbation</th><th>famille</th><th>conformes</th><th>issue typique</th><th>états</th></tr></thead><tbody>
+  <div class="card" style="margin-top:20px"><h3>Cas dégradés et perturbations</h3><table><thead><tr><th>perturbation</th><th>famille</th><th>conformes</th><th>issue typique</th><th>états</th></tr></thead><tbody>
    ${PT.table.map(t=>`<tr><td class="mono">${esc(t.perturbation)}</td><td>${esc(t.family)}</td><td class="${t.pass===t.n?'pass':'fail'}">${t.pass}/${t.n}</td><td>${esc(t.typical_outcome)}</td><td>${t.states.map(s=>`<span class="badge">${esc(s)}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table>
-   <p class="notice">Données synthétiques : les scénarios générés connaissent le contrat, une partie des scores mesure la cohérence interne. Détails et limites : results/metrics.md, docs/CONFORMITE.md.</p>`)}</div>`;
+   <p class="notice">Données synthétiques : les scénarios générés connaissent le contrat, une partie des scores mesure la cohérence interne. Détails et limites : results/metrics.md, docs/CONFORMITE.md.</p></div>`;
 }
 const SIDE = document.getElementById('side-tpl').innerHTML, TOP = document.getElementById('top-tpl').innerHTML;
 function paintParts(){
@@ -1012,8 +974,6 @@ function render(){
   const navView = CLAIM_VIEWS.includes(S.view) ? 'home' : S.view;   /* a claim belongs to the command centre */
   document.querySelectorAll('.nav button').forEach(b=>{ const on=b.dataset.view===navView; b.classList.toggle('on', on); if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   setHdr(); S.n=depth();
-  m.querySelectorAll('details[data-fold]').forEach(dt=>dt.addEventListener('toggle',()=>{ S.open[dt.dataset.fold]=dt.open;
-    if(dt.open && dt.dataset.fold==='graph' && window.__G) drawEdges(window.__G.edges); }));
   bind(m);
   m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ S[b.dataset.f]=b.dataset.v; render(); const n=document.querySelector(`[data-f="${b.dataset.f}"][data-v="${CSS.escape(b.dataset.v)}"]`); if(n) n.focus(); });
   const so=m.querySelector('#sort'); if(so) so.onchange=e=>{ S.sort=e.target.value; render(); document.getElementById('sort').focus(); };
@@ -1078,6 +1038,6 @@ def page(data_json: str) -> str:
 <span class="live">HORS LIGNE · DÉTERMINISTE · <span id="nrev"></span>&nbsp;EN REVUE</span></header>
 <main id="view"></main>
 <div id="print-sheet" aria-hidden="true"></div>
-<footer class="appfoot"><div>Prototype sur données synthétiques : ne constitue pas une décision d'assurance réelle · Un signal de fraude n'est pas une preuve de fraude (C-04)</div><div>Prototype HackShield 2026 · équipe Softmax</div></footer>
+<footer class="appfoot">Prototype HackShield 2026 · équipe Softmax</footer>
 <template id="side-tpl">{SIDE_SVG}</template><template id="top-tpl">{TOP_SVG}</template>
 <script id="data" type="application/json">{data_json}</script><script>{JS}</script></body></html>"""

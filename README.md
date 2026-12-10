@@ -56,10 +56,7 @@ renvoie au centre de commande.
   disponibles et un bouton pour afficher tous les dossiers ; tuiles des dossiers affichés, dont **montant total en jeu**
   (somme des montants déclarés, pas des indemnisations) ; cliquer une carte ouvre le dossier sur son onglet « Dossier » ;
   filtres (route, décision, risque, origine) et compteurs, recherche par identifiant, tri ; uniquement les états réellement produits (aucun « en attente » ni « clôturé » : pas de persistance) ;
-* **Dossier** (onglet d'un dossier ouvert) : visibles sans défiler, l'en-tête (verdict, montant éligible, chiffres clés),
-  la décision avec ses citations et le risque de fraude, puis « Ce qu'il reste à vérifier » et le bandeau de doublons ;
-  le reste est replié derrière une ligne de résumé (ouverte, une section le reste pendant la navigation) :
-  **ligne de temps** des dates de l'EvidenceStore (validité de la police, sinistre, devis, déclaration),
+* **Dossier** (onglet d'un dossier ouvert) : **ligne de temps** des dates de l'EvidenceStore (validité de la police, sinistre, devis, déclaration),
   incohérence temporelle surlignée ; décision avec **citations cliquables** qui surlignent la preuve, la clause et le nœud du **graphe des
   preuves** (preuve → contradiction → clause → décision) ; jauge et contributions du score de fraude ; contrefactuels ;
   EvidenceStore, clauses (texte contractuel reproduit tel que fourni, en anglais), lettre, trace ; **bandeau de doublons**
