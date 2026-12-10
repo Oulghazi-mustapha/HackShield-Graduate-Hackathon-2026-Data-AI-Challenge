@@ -252,6 +252,7 @@ select,#q{background:var(--s1);border:1px solid var(--line2);border-radius:99px;
 .form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .form label{min-width:0;display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--muted);font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase}
 .form label input,.form label select,.form label textarea{text-transform:none;letter-spacing:0}
+.form .chk{text-transform:none;letter-spacing:0}  /* attachment file names are data: never re-cased */
 .form input,.form select,.form textarea{width:100%;min-width:0;box-sizing:border-box;background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:9px 11px;color:var(--ink);font:14px var(--body)}
 .form .wide{grid-column:1/-1}.form fieldset{border:1px solid var(--line2);border-radius:12px;padding:8px 12px}
 .form legend{font-size:11px;color:var(--muted);font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase}.form .chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-family:var(--body);font-size:13px;margin:4px 0}
