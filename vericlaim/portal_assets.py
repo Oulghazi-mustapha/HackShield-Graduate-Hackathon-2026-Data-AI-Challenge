@@ -23,7 +23,8 @@ a{color:inherit}button{font:inherit;color:inherit}
 background:rgba(8,9,12,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
 .brand b{font-family:var(--display);font-weight:800;letter-spacing:.02em;font-size:16px}
-.appfoot{text-align:center;padding:18px 16px 26px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ink3);border-top:1px solid var(--line)}
+.appfoot{text-align:center;padding:14px 16px 18px;font-family:var(--mono);font-size:10.5px;letter-spacing:.03em;color:#6E717B}
+.credit{margin:2px 0 0;font-family:var(--mono);font-size:10.5px;color:#6E717B}
 .claimbar .back{padding:6px 12px;font-size:12.5px}
 .nav{margin:0 auto;display:flex;gap:4px;background:var(--s1);border:1px solid var(--line);border-radius:99px;padding:5px}
 .nav button{border:0;background:transparent;padding:8px 16px;border-radius:99px;cursor:pointer;font-size:13px;font-weight:500;color:var(--ink2)}
@@ -809,7 +810,8 @@ function viewDamage(){
       <div id="p3d"><div class="row presets" style="margin-bottom:10px">${PRESETS.map(([l,o])=>`<button class="pill" data-preset="${o}">${l}</button>`).join('')}<span class="sp"></span>
           <button class="pill ${S.auto?'on':''}" id="auto-btn">${S.auto?'● Rotation auto':'○ Rotation auto'}</button></div>
         <div class="stage"><div id="mv-slot"></div></div>${legend}
-        <p class="notice">Cliquer une pièce oriente la caméra. Véhicule générique, illustratif.</p></div>
+        <p class="notice">Cliquer une pièce oriente la caméra. Véhicule générique, illustratif.</p>
+        <p class="credit">Modèle 3D « Car Concept », Khronos Group, CC BY 4.0, modifié · model-viewer, Apache-2.0</p></div>
       <div id="p2d" style="display:none"><div class="row" style="margin-bottom:8px"><span class="kicker">Vue de côté</span><span class="sp"></span>
           <button class="pill ${S.flank==='left'?'on':''}" data-flank="left">Flanc gauche</button><button class="pill ${S.flank==='right'?'on':''}" data-flank="right">Flanc droit</button></div>
         <div id="side-wrap">${sideSvg()}</div><div class="kicker" style="margin:14px 0 6px">Vue de dessus</div>${TOP}${legend}
@@ -1057,8 +1059,6 @@ def page(data_json: str) -> str:
 <span class="live">HORS LIGNE · DÉTERMINISTE · <span id="nrev"></span>&nbsp;EN REVUE</span></header>
 <main id="view"></main>
 <div id="print-sheet" aria-hidden="true"></div>
-<footer class="appfoot"><div>Prototype sur données synthétiques : ne constitue pas une décision d'assurance réelle · Un signal de fraude n'est pas une preuve de fraude (C-04)</div>
-<div>Modèle 3D « Car Concept », Khronos Group, glTF-Sample-Assets, CC BY 4.0, modifié (logo retiré, géométrie simplifiée, textures réduites) · rendu model-viewer (Google, Apache-2.0) · fichiers locaux</div>
-<div>Prototype HackShield 2026 · équipe Softmax</div></footer>
+<footer class="appfoot">Prototype sur données synthétiques — aucune décision d'assurance réelle · C-04 : un signal n'est pas une preuve · HackShield 2026, équipe Softmax</footer>
 <template id="side-tpl">{SIDE_SVG}</template><template id="top-tpl">{TOP_SVG}</template>
 <script id="data" type="application/json">{data_json}</script><script>{JS}</script></body></html>"""

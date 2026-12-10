@@ -66,8 +66,9 @@ def test_3d_assets_are_local_attributed_and_within_budget():
     html = page("{}")
     assert not re.search(r'(?:src|href)\s*=\s*["\']https?://', html)  # no remote script, style, font or image
     assert "loadScript('vendor/model-viewer-umd.min.js')" in JS and "loadScript('vendor/carconcept-glb.js')" in JS
-    foot = re.search(r'<footer class="appfoot">(.*?)</footer>', html, re.S).group(1)
-    assert "CC BY 4.0" in foot and "modifié" in foot and "Car Concept" in foot  # attribution visible on every page (footer)
+    start = JS.index("function viewDamage(")
+    damage_view = JS[start:JS.index("\nfunction ", start + 1)]
+    assert "Car Concept" in damage_view and "CC BY 4.0" in damage_view and "modifié" in damage_view  # attribution in the 3D view
     assert "fallback2D" in JS and "webglOK" in JS                      # automatic 2D fallback
 
 
