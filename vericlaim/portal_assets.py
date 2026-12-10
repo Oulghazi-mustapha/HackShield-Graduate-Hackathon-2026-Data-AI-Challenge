@@ -93,6 +93,9 @@ font-family:var(--mono);font-size:12px;background:var(--bg);border:1.5px solid v
 .facts .l{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
 .facts .v{font-weight:600;font-size:15px}
 .subtabs{display:flex;gap:6px;margin:22px 0}
+.claimbar{position:sticky;top:var(--hdr,64px);z-index:5;display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:-8px 0 18px;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+.claimbar .subtabs{margin:0}.claimbar .crumb{font-size:12px}.claimbar .crumb [aria-current]{color:var(--ink)}
+.noclaim{max-width:820px;margin:40px auto;padding:32px}
 .graph{position:relative;display:grid;grid-template-columns:1.15fr 1fr 1fr .8fr;gap:28px;align-items:start}
 .graph svg.edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .gcol h4{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--muted);font-weight:500;margin:0 0 10px;text-transform:uppercase}
@@ -268,7 +271,7 @@ JS = r"""
 window.onerror = (m, src, line) => { document.body.setAttribute('data-err', m + ' @' + line); };
 const DATA = JSON.parse(document.getElementById('data').textContent);
 const RUNS = DATA.runs, TH = DATA.meta.thresholds, MET = DATA.meta.metrics;
-const S = {view:'home', i:0, route:'all', group:'all', dec:'all', risk:'all', sort:'origin', q:'', part:null, flank:'left', photo:null};
+const S = {view:'home', i:null, route:'all', group:'all', dec:'all', risk:'all', sort:'origin', q:'', part:null, flank:'left', photo:null};
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const eur = v => v==null ? '—' : new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(v)+' €';
 const fx = (v,d=2) => v==null ? '—' : Number(v).toFixed(d);
@@ -280,7 +283,21 @@ function stampFor(d){ if(d.decision==='covered' && d.route==='automatic') return
   if(d.decision==='not_covered') return ['Non couvert','var(--ink3)']; if(d.route==='fraud_review') return ['Fraude ?','var(--orange)'];
   if(d.decision==='covered') return ['Couvert · à valider','var(--violet)']; return ['Humain','var(--violet)']; }
 function evIdFor(c){ return /^C-\d\d$/.test(c) ? 'ev-clause-'+c.toLowerCase() : c; }
-function cur(){ return RUNS[S.i]; }
+function cur(){ return S.i==null ? undefined : RUNS[S.i]; }
+const CLAIM_VIEWS=['claim','damage'];
+/* bar shown inside an open claim: breadcrumb + the claim's own tabs (Dossier | Dommages); sticky under the header */
+function claimBar(r, which){
+  return `<div class="claimbar"><nav class="crumb" aria-label="fil d'Ariane"><a data-go="home" href="#home">Dossiers</a> / <a data-go="claim|${S.i}" href="#claim/${encodeURIComponent(r.claim_id)}">${esc(r.claim_id)}</a> / <span aria-current="page">${which==='claim'?'Dossier':'Dommages'}</span></nav>
+    <span class="sp"></span><div class="subtabs" role="tablist" aria-label="vues du dossier ${esc(r.claim_id)}">
+      <button class="pill ${which==='claim'?'on':''}" role="tab" aria-selected="${which==='claim'}" ${which==='claim'?'':`data-go="claim|${S.i}"`}>Dossier</button>
+      <button class="pill ${which==='damage'?'on':''}" role="tab" aria-selected="${which==='damage'}" ${which==='damage'?'':`data-go="damage|${S.i}"`}>Dommages</button></div></div>`;
+}
+function viewNoClaim(){
+  return `<div class="card noclaim" role="status"><div class="kicker">Aucun dossier sélectionné</div>
+    <div class="h-xl" style="font-size:clamp(24px,3vw,38px);margin:8px 0">Choisissez un dossier dans le centre de commande</div>
+    <p class="muted" style="max-width:640px">Les vues « Dossier » et « Dommages » portent sur un dossier précis. Aucun dossier n'est affiché par défaut${S.missing?` : l'identifiant <code class="mono">${esc(S.missing)}</code> ne correspond à aucun dossier du portail`:''}.</p>
+    <div class="row" style="margin-top:14px"><button class="btn primary" data-go="home">Aller au centre de commande →</button><button class="btn" data-go="deposit">Analyser un nouveau dossier</button></div></div>`;
+}
 function citeBtn(c, run){ const ok = run.evidences.some(e=>e.id===evIdFor(c));
   return `<button class="cite ${ok?'':'bad'}" data-ids="${esc(c)}" title="${ok?'surligner la preuve':'absente de l\'EvidenceStore'}">${esc(c)}</button>`; }
 function linkify(t, run){ return esc(t).replace(/\b(C-\d\d|ev-[a-z0-9-]+)\b/g, m=>citeBtn(m, run)); }
@@ -300,7 +317,7 @@ function bind(root){
       b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(...b.dataset.go.split('|')); } }; } });
 }
 function go(view, i){ S.view=view; if(i!==undefined && i!=='' && +i!==S.i){ S.i=+i; S.part=null; } render();
-  const r=cur(); try{ history.replaceState(null,'', '#'+view+(view==='claim'||view==='damage' ? '/'+encodeURIComponent(r.claim_id):'')); }catch(e){}
+  const r=cur(); try{ history.replaceState(null,'', '#'+view+(CLAIM_VIEWS.includes(view) && r ? '/'+encodeURIComponent(r.claim_id):'')); }catch(e){}
   window.scrollTo(0,0); }
 /* ---------- small SVG helpers ---------- */
 function ring(score, evaluable, color, size=40){
@@ -467,8 +484,9 @@ function viewClaim(){
   const sigs=r.fraud.waterfall.filter(s=>s.kind==='signal'); const maxInc=Math.max(0.01,...sigs.map(s=>s.end-s.start));
   const evRows=r.evidences.filter(e=>e.kind!=='clause');
   setTimeout(()=>drawEdges(G.edges), 0); window.onresize=()=>drawEdges(G.edges);
-  return `<div class="crumb"><a data-go="home">← Dossiers</a> / ${esc(PERIL[f.peril]||f.peril||'—')} / ${esc(f.policy_id||'police ?')}</div>
+  return `${claimBar(r,'claim')}
   <div class="row" style="align-items:flex-start"><div><div class="h-xl">${esc(r.claim_id)}</div>
+    <div class="muted mono" style="font-size:12px;letter-spacing:.06em;margin:-4px 0 10px">${esc(PERIL[f.peril]||f.peril||'—')} · ${esc(f.policy_id||'police ?')}</div>
     <div class="facts"><div><div class="l">Sinistre</div><div class="v">${esc(f.incident_date||'—')}</div></div><div><div class="l">Déclaré</div><div class="v">${eur(f.declared_eur)}</div></div>
      <div><div class="l">Devis</div><div class="v">${eur(f.estimate_eur)}</div></div><div><div class="l">Franchise</div><div class="v">${eur(f.deductible_eur)}</div></div>
      <div><div class="l">Confiance</div><div class="v" style="color:${d.confidence<0.7?'var(--orange)':'var(--ink)'}">${fx(d.confidence)}${d.confidence<0.7?' · sous le seuil':''}</div></div></div></div>
@@ -478,7 +496,7 @@ function viewClaim(){
      <span class="muted" style="font-size:12px">Permet de prouver après coup que cette décision a été prise sur cet ensemble de preuves exactement.</span></div>`:''}
   <div class="row" style="margin-top:12px"><button class="btn" id="dl-json" aria-label="Télécharger le dossier de décision au format JSON">Exporter le dossier (JSON)</button>
     ${r.export_pdf?`<a class="btn" href="${esc(r.export_pdf)}" target="_blank" rel="noopener" aria-label="Ouvrir le dossier de décision d'une page en PDF">Dossier d'une page (PDF)</a>`:`<span class="muted" style="font-size:12px">PDF d'une page : généré pour les dossiers archivés (python -m vericlaim.export).</span>`}</div>
-  <div class="subtabs"><button class="pill on">Dossier</button><button class="pill" data-go="damage|${S.i}">Dommages</button>${r.expected?`<span class="badge ${r.expected.decision===d.decision&&r.expected.route===d.route?'b-lime':'b-red'}" style="margin-left:8px">attendu : ${esc(r.expected.decision)} / ${esc(r.expected.route)}</span>`:''}</div>
+  <div class="subtabs">${r.expected?`<span class="badge ${r.expected.decision===d.decision&&r.expected.route===d.route?'b-lime':'b-red'}">attendu : ${esc(r.expected.decision)} / ${esc(r.expected.route)}</span>`:''}</div>
   <div class="card" style="margin-bottom:20px"><h3>Ligne de temps</h3>${timelineHTML(r)}</div>
   <div class="grid g2"><div class="card"><h3>Décision et citations</h3><p style="font-size:14.5px;margin-top:0">${linkify(d.explanation, r)}</p>
      <div>${d.citations.map(c=>citeBtn(c,r)).join(' ')}</div><p class="notice">Cliquer une citation surligne la preuve, la clause et le nœud du graphe. ${esc(d.disclaimer)}</p></div>
@@ -629,9 +647,8 @@ function viewDamage(){
   const missing=r.evidences.find(e=>e.kind==='missing_evidence' && e.attributes.missing==='repair_estimate');
   const issueIds=new Set(r.consistency.issues.flatMap(x=>x.evidence_ids));
   const legend=`<div class="legend">${Object.entries(STATE).map(([k,v])=>`<span><i class="d-${k}"></i>${v.toLowerCase()}</span>`).join('')}</div>`;
-  return `<div id="dmg-view"><div class="crumb"><a data-go="home">← Dossiers</a> / <a data-go="claim|${S.i}">${esc(r.claim_id)}</a> / dommages</div>
-  <div class="row"><div class="h-xl" style="font-size:clamp(28px,3.6vw,46px)">Évaluation des dommages</div><span class="sp"></span>
-   <div class="subtabs" style="margin:0"><button class="pill" data-go="claim|${S.i}">Dossier</button><button class="pill on">Dommages</button></div></div>
+  return `<div id="dmg-view">${claimBar(r,'damage')}
+  <div class="row"><div class="h-xl" style="font-size:clamp(28px,3.6vw,46px)">Évaluation des dommages</div></div>
   <div class="chips"><div class="chip lime"><b>${eur(f.estimate_eur)}</b><span>${f.estimate_ref?'devis '+esc(f.estimate_ref):'aucun devis lisible'}</span></div>
    <div class="chip orange"><b>${nd} pièce${nd>1?'s':''}</b><span>endommagée${nd>1?'s':''} selon les photos</span></div>
    <div class="chip"><b>${f.n_photos} photo${f.n_photos>1?'s':''}</b><span>analysée${f.n_photos>1?'s':''} par l'agent image</span></div>
@@ -824,8 +841,11 @@ function paintParts(){
 }
 function render(){
   const m=document.getElementById('view');
-  m.innerHTML = S.view==='home'? viewHome() : S.view==='claim'? viewClaim() : S.view==='damage'? viewDamage() : S.view==='deposit'? viewDeposit() : viewEval();
-  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on', b.dataset.view===S.view));
+  const noClaim = CLAIM_VIEWS.includes(S.view) && !cur();
+  m.innerHTML = noClaim? viewNoClaim() : S.view==='home'? viewHome() : S.view==='claim'? viewClaim() : S.view==='damage'? viewDamage() : S.view==='deposit'? viewDeposit() : viewEval();
+  const navView = CLAIM_VIEWS.includes(S.view) ? 'home' : S.view;   /* a claim belongs to the command centre */
+  document.querySelectorAll('.nav button').forEach(b=>{ const on=b.dataset.view===navView; b.classList.toggle('on', on); if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  setHdr();
   bind(m);
   m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ S[b.dataset.f]=b.dataset.v; render(); const n=document.querySelector(`[data-f="${b.dataset.f}"][data-v="${CSS.escape(b.dataset.v)}"]`); if(n) n.focus(); });
   const so=m.querySelector('#sort'); if(so) so.onchange=e=>{ S.sort=e.target.value; render(); document.getElementById('sort').focus(); };
@@ -834,15 +854,22 @@ function render(){
   m.querySelectorAll('.gnode[data-ids], .sig[data-ids], .tl [data-ids]').forEach(n=>{ n.onclick=()=>highlight(n.dataset.ids.split(' ').filter(Boolean));
     if(n.tagName!=='BUTTON'){ n.setAttribute('tabindex','0'); n.setAttribute('role','button');
       n.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); n.onclick(); } }; } });
-  if(S.view==='damage') wireDamage(m);
+  if(S.view==='damage' && !noClaim) wireDamage(m);
   if(S.view==='deposit') wireDeposit(m);
   const dl=m.querySelector('#dl-json'); if(dl) dl.onclick=()=>downloadDossier(cur());
 }
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.view));
 document.querySelector('.brand').onclick=e=>{ e.preventDefault(); go('home'); };
-(function init(){ const [v,id]=decodeURIComponent(location.hash.slice(1)).split('/'); const i=RUNS.findIndex(r=>r.claim_id===id);
-  if(i>=0) S.i=i; S.view=['home','claim','damage','eval','deposit'].includes(v)? v : 'home';
-  document.getElementById('nrev').textContent = RUNS.filter(r=>r.decision.route!=='automatic').length; render(); })();
+function setHdr(){ const h=document.querySelector('.top'); if(h) document.documentElement.style.setProperty('--hdr', h.offsetHeight+'px'); }
+window.addEventListener('resize', setHdr);
+function fromHash(){ const [v,...rest]=decodeURIComponent(location.hash.slice(1)).split('/'); const id=rest.join('/');
+  const view=['home','claim','damage','eval','deposit'].includes(v)? v : 'home';
+  S.missing=null;
+  if(CLAIM_VIEWS.includes(view)){ const i=id? RUNS.findIndex(r=>r.claim_id===id) : -1;
+    if(i>=0){ if(i!==S.i){ S.i=i; S.part=null; } } else { S.i=null; S.part=null; S.missing=id||null; } }
+  S.view=view; render(); }
+window.addEventListener('hashchange', ()=>{ fromHash(); window.scrollTo(0,0); });
+(function init(){ document.getElementById('nrev').textContent = RUNS.filter(r=>r.decision.route!=='automatic').length; fromHash(); })();
 """
 
 LOGO = """<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="7" fill="#C6F432"/>
@@ -875,8 +902,7 @@ def page(data_json: str) -> str:
 <title>VeriClaim - portail de revue</title><style>{font_faces()}
 {CSS}</style></head><body>
 <header class="top"><a class="brand" data-view="home" href="#home">{LOGO}<b>VERICLAIM</b><span>/ softmax</span></a>
-<nav class="nav" aria-label="vues"><button data-view="home">Centre de commande</button><button data-view="claim">Dossier</button>
-<button data-view="damage">Dommages</button><button data-view="deposit">Analyser un dossier</button><button data-view="eval">Évaluation</button></nav>
+<nav class="nav" aria-label="navigation principale"><button data-view="home">Centre de commande</button><button data-view="deposit">Analyser un dossier</button><button data-view="eval">Évaluation</button></nav>
 <span class="live">HORS LIGNE · DÉTERMINISTE · <span id="nrev"></span>&nbsp;EN REVUE</span></header>
 <main id="view"></main>
 <template id="side-tpl">{SIDE_SVG}</template><template id="top-tpl">{TOP_SVG}</template>

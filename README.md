@@ -44,14 +44,19 @@ déterministe que la CLI.
 **Déroulé de soutenance** : [docs/DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md) (7 minutes chronométrées, commandes, plan B).
 
 **Portail de revue** (`results/portal/index.html`, hors ligne par double-clic, aucun appel réseau ; polices Unbounded, Inter
-et JetBrains Mono vendorisées sous licence OFL dans `results/portal/vendor/fonts/` ; navigation au clavier, contrastes AA) :
-* **Centre de commande** : file des dossiers avec filtres (route, décision, risque, origine) et compteurs, recherche par
+et JetBrains Mono vendorisées sous licence OFL dans `results/portal/vendor/fonts/` ; navigation au clavier, contrastes AA).
+La barre du haut a trois entrées : **Centre de commande**, **Analyser un dossier**, **Évaluation**. « Dossier » et
+« Dommages » sont deux onglets *à l'intérieur* d'un dossier ouvert, sous un fil d'Ariane `Dossiers / <id> / Dossier`
+qui reste visible au défilement. Liens directs : `index.html#claim/CLM-SYN-001` et `index.html#damage/CLM-SYN-001`.
+Sans dossier choisi (ou avec un identifiant inconnu), ces vues n'affichent **aucun dossier par défaut** : un état vide
+renvoie au centre de commande.
+* **Centre de commande** : file des dossiers ; cliquer une carte ouvre le dossier sur son onglet « Dossier » ; avec filtres (route, décision, risque, origine) et compteurs, recherche par
   identifiant, tri ; uniquement les états réellement produits (aucun « en attente » ni « clôturé » : pas de persistance) ;
-* **Dossier** : **ligne de temps** des dates de l'EvidenceStore (validité de la police, sinistre, devis, déclaration),
+* **Dossier** (onglet d'un dossier ouvert) : **ligne de temps** des dates de l'EvidenceStore (validité de la police, sinistre, devis, déclaration),
   incohérence temporelle surlignée ; décision avec **citations cliquables** qui surlignent la preuve, la clause et le nœud du **graphe des
   preuves** (preuve → contradiction → clause → décision) ; jauge et contributions du score de fraude ; contrefactuels ;
   EvidenceStore, clauses, lettre, trace ;
-* **Dommages** : liste des pièces avec leur état, **véhicule 3D** en rotation automatique (model-viewer, presets d'angle,
+* **Dommages** (onglet d'un dossier ouvert, à un clic de « Dossier ») : liste des pièces avec leur état, **véhicule 3D** en rotation automatique (model-viewer, presets d'angle,
   pastilles ancrées sur le modèle et colorées selon l'état ; cliquer une pièce oriente la caméra), bascule vers un
   **schéma 2D cliquable** (SVG, vue de côté et de dessus), carte de détail (gravité, confiance, preuves citées),
   **photo originale à côté de la lecture de l'agent image** (zone, gravité, surface, au niveau de la pièce).
