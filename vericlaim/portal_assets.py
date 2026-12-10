@@ -373,7 +373,8 @@ function gauge(score, evaluable){
     <div class="legend" style="justify-content:center;margin-top:0"><span><i style="background:#B9A6FF;border-radius:0;width:12px;height:3px"></i>t_low ${TH.t_low} : revue humaine</span><span><i style="background:#FF6A2B;border-radius:0;width:12px;height:3px"></i>t_review ${TH.t_review} : revue fraude</span></div>`;
 }
 /* ---------- views ---------- */
-const SEV_FR={none:'aucun', minor:'léger', moderate:'modéré', severe:'important'};
+/* agreed with « gravité » (feminine): gravité modérée, légère, importante, aucune */
+const SEV_FR={none:'aucune', minor:'légère', moderate:'modérée', severe:'importante'};
 const sevFr=v=>v==null?'—':(SEV_FR[v]||v);
 const DEC_L={covered:'Couvert', not_covered:'Non couvert', undetermined:'Indéterminé'};
 const RISK_L={low:'Faible', medium:'Moyen', high:'Élevé', unknown:'Inconnu'};
@@ -795,7 +796,7 @@ function viewDamage(){
       ${imgs.length? imgs.map(e=>{ const q=e.kind==='image_quality'; const z=e.attributes.zone; const sev=e.attributes.severity;
         return `<div class="photo" data-ev="${esc(e.id)}" data-file="${esc(e.source_ref.split('#')[0])}" ${z?`data-photo="${esc(z)}"`:''} aria-label="Photo ${esc(e.source_ref.split('#')[0])}"><span class="th" style="background:${q?'repeating-linear-gradient(45deg,#1C1F27,#1C1F27 4px,#2A2F3A 4px,#2A2F3A 8px)':sev&&sev!=='none'?'rgba(255,106,43,.35)':'#1C1F27'}"></span>
           <div style="min-width:0"><div class="mono" style="font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.source_ref.split('#')[0])}</div>
-          <div style="font-size:12px" class="muted">${q? '<span class="badge b-red">'+esc(e.attributes.quality)+'</span>' : esc(e.attributes.view||'')+' · '+(sev==='none'?'aucun dommage':'<span class="orange">'+esc(sevFr(sev))+'</span>')}</div></div></div>`; }).join('')
+          <div style="font-size:12px" class="muted">${q? '<span class="badge b-red">'+esc(e.attributes.quality)+'</span>' : esc(e.attributes.view||'')+' · '+(sev==='none'?'aucun dommage':'<span class="orange">gravité '+esc(sevFr(sev))+'</span>')}</div></div></div>`; }).join('')
         : '<p class="muted" style="font-size:12.5px">Aucune photo jointe.</p>'}</div>
     <div class="card tight"><div class="kicker" style="margin-bottom:10px">Devis</div>
       ${est? `<div class="paper">DEVIS ${esc(f.estimate_ref||'')}${estDate?' · '+esc(f.estimate_date):''}<br>Zone : ${esc(f.estimate_zone||'—')}<br>Total TTC : ${issueIds.has(est.id)?'<mark>'+eur(f.estimate_eur)+'</mark>':eur(f.estimate_eur)}<br>Date : ${estDate&&issueIds.has(estDate.id)?'<mark>'+esc(f.estimate_date)+'</mark>':esc(f.estimate_date||'—')}</div>

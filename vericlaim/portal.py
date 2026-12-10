@@ -72,7 +72,7 @@ COARSE_ZONES = {
 }
 
 
-SEV_FR = {"none": "aucun", "minor": "léger", "moderate": "modéré", "severe": "important"}  # display only
+SEV_FR = {"none": "aucun", "minor": "léger", "moderate": "modéré", "severe": "important"}  # display only, agreed with "Dommage"
 
 
 def _affirms(ev, code: str) -> bool:
