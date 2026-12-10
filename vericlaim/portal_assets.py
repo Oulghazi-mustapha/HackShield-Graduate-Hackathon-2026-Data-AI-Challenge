@@ -97,6 +97,8 @@ font-family:var(--mono);font-size:12px;background:var(--bg);border:1.5px solid v
 .claimbar{position:sticky;top:var(--hdr,64px);z-index:5;display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:-8px 0 18px;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line)}
 .claimbar .subtabs{margin:0}.claimbar .crumb{font-size:12px}.claimbar .crumb [aria-current]{color:var(--ink)}
 .noclaim{max-width:820px;margin:40px auto;padding:32px}
+.dupban{border:1px solid var(--orange);background:rgba(255,106,43,.07);border-radius:14px;padding:14px 18px;margin:0 0 20px}
+.dupban ul{margin:8px 0 0;padding-left:18px}.dupban li{margin:4px 0;font-size:13.5px}.dupban a{color:var(--lime)}
 .graph{position:relative;display:grid;grid-template-columns:1.15fr 1fr 1fr .8fr;gap:28px;align-items:start}
 .graph svg.edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .gcol h4{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--muted);font-weight:500;margin:0 0 10px;text-transform:uppercase}
@@ -487,6 +489,14 @@ function downloadDossier(r){
   a.download='dossier_decision_'+r.claim_id.replace(/[^A-Za-z0-9_-]+/g,'_')+'.json'; document.body.appendChild(a); a.click();
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 0);
 }
+function dupBanner(r){
+  if(!r.duplicates || !r.duplicates.length) return '';
+  const link=id=>{ const i=RUNS.findIndex(x=>x.claim_id===id); return i>=0?`<a data-go="claim|${i}" href="#claim/${encodeURIComponent(id)}">${esc(id)}</a>`:esc(id); };
+  return `<div class="dupban" role="alert"><div class="kicker" style="color:var(--orange)">Pièce${r.duplicates.length>1?'s':''} déjà vue${r.duplicates.length>1?'s':''} dans un autre dossier · ${r.duplicates.length}</div>
+    <ul>${r.duplicates.map(x=>`<li><b class="mono">${esc(x.file)}</b> <span class="badge">${esc(x.kind==='pdf'?'devis':x.kind==='image'?'photo':x.kind)}</span> déjà présente dans ${x.seen_in.map(link).join(', ')}
+      <span class="muted mono" style="font-size:11.5px" title="SHA-256 ${esc(x.sha256)}">· empreinte ${esc(x.sha256.slice(0,16))}…</span></li>`).join('')}</ul>
+    <p class="muted" style="font-size:12px;margin:6px 0 0">Registre : les dossiers fournis, dans l'ordre de dépôt (premier vu). Contrôle fait à la génération du portail : la décision de ce dossier a été prise dossier par dossier, sans registre d'historique (désactivé par défaut). Avec l'historique (<code class="mono">python demo.py --moment duplicates</code>), ce partage devient une preuve citée et un signal de fraude.</p></div>`;
+}
 function viewClaim(){
   const r=cur(), d=r.decision, f=r.facts, cf=r.counterfactual, [st,col]=stampFor(d), G=graphHTML(r);
   const routeLab = d.route==='fraud_review' ? ['Revue fraude','signal ≠ accusation · clause C-04'] : d.route==='human_review' ? ['Revue humaine','un gestionnaire tranche'] : [d.decision==='covered'?'Couvert':'Non couvert','décision automatique citée'];
@@ -506,6 +516,7 @@ function viewClaim(){
   <div class="row" style="margin-top:12px"><button class="btn" id="dl-json" aria-label="Télécharger le dossier de décision au format JSON">Exporter le dossier (JSON)</button>
     ${r.export_pdf?`<a class="btn" href="${esc(r.export_pdf)}" target="_blank" rel="noopener" aria-label="Ouvrir le dossier de décision d'une page en PDF">Dossier d'une page (PDF)</a>`:`<span class="muted" style="font-size:12px">PDF d'une page : généré pour les dossiers archivés (python -m vericlaim.export).</span>`}</div>
   <div class="subtabs">${r.expected?`<span class="badge ${r.expected.decision===d.decision&&r.expected.route===d.route?'b-lime':'b-red'}">attendu : ${esc(r.expected.decision)} / ${esc(r.expected.route)}</span>`:''}</div>
+  ${dupBanner(r)}
   <div class="card" style="margin-bottom:20px"><h3>Ligne de temps</h3>${timelineHTML(r)}</div>
   <div class="grid g2"><div class="card"><h3>Décision et citations</h3><p style="font-size:14.5px;margin-top:0">${linkify(d.explanation, r)}</p>
      <div>${d.citations.map(c=>citeBtn(c,r)).join(' ')}</div><p class="notice">Cliquer une citation surligne la preuve, la clause et le nœud du graphe. ${esc(d.disclaimer)}</p></div>

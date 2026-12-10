@@ -223,6 +223,30 @@ def _deposit_data(ds: Path) -> dict:
             "policies": json.loads((ds / "policies.json").read_text(encoding="utf-8")), "files": files}
 
 
+def _attachment_fingerprints(claim) -> list[dict]:
+    """SHA-256 of each readable attachment (display only: the archived decisions are not recomputed)."""
+    from .history import sha256_file
+    out = []
+    for att in getattr(claim, "attachments", []) or []:
+        p = Path(att.path)
+        if p.exists() and p.is_file():
+            out.append({"file": p.name, "kind": att.kind, "sha256": sha256_file(p)})
+    return out
+
+
+def duplicate_register(ordered: list[tuple[str, list[dict]]]) -> dict[str, list[dict]]:
+    """First-seen register over the provided claims, in deposit order (same rule as demo.py --moment duplicates)."""
+    seen: dict[str, list[str]] = {}
+    out: dict[str, list[dict]] = {}
+    for claim_id, fps in ordered:
+        out[claim_id] = [{**fp, "seen_in": list(seen[fp["sha256"]])} for fp in fps if seen.get(fp["sha256"])]
+        for fp in fps:
+            ids = seen.setdefault(fp["sha256"], [])
+            if claim_id not in ids:
+                ids.append(claim_id)
+    return out
+
+
 def _fingerprint(store) -> str:
     from .audit import fingerprint
     return fingerprint(store)
@@ -265,7 +289,9 @@ def collect(include_generated: bool = True) -> tuple[list[dict], dict]:
     ds = ROOT / "data" / "synthetic-dataset"
     expected = {r["claim_id"]: r for r in json.loads((ds / "expected-results.json").read_text(encoding="utf-8"))}
     runs = []
+    register = []  # provided claims in deposit order, for the duplicate banner
     for c in load_dataset(ds):
+        register.append((c.claim_id, _attachment_fingerprints(c)))
         e = expected[c.claim_id]
         rr = orch.run(c)
         orch.explain(rr)
@@ -273,6 +299,7 @@ def collect(include_generated: bool = True) -> tuple[list[dict], dict]:
                                      "fraud_risk": e["fraud_risk"], "citations": e["required_citations"]},
                                 "Cas fournis", ci, claim=c))
     demo_claim = load_sample_claim(ROOT / "data" / "sample-claim", ds / "policies.json")
+    register.append((demo_claim.claim_id, _attachment_fingerprints(demo_claim)))
     demo = orch.run(demo_claim)
     orch.explain(demo)
     runs.append(run_payload(demo, None, "Cas fournis", ci, claim=demo_claim))
@@ -295,6 +322,10 @@ def collect(include_generated: bool = True) -> tuple[list[dict], dict]:
             runs.append(run_payload(r, {"decision": lab["decision"], "route": lab["route"], "scenario": lab["scenario"],
                                         "fraud": lab["fraud"], "citations": lab["required_citations"]}, "Test généré", ci,
                                     claim=gclaim))
+    dups = duplicate_register(register)
+    for r in runs:
+        if r["group"] == "Cas fournis":
+            r["duplicates"] = dups.get(r["claim_id"], [])
     meta = {"thresholds": orch.thresholds, "n": len(runs), "metrics": _metrics_summary(), "deposit": _deposit_data(ds)}
     return runs, meta
 
