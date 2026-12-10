@@ -97,6 +97,7 @@ font-family:var(--mono);font-size:12px;background:var(--bg);border:1.5px solid v
 .claimbar{position:sticky;top:var(--hdr,64px);z-index:5;display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:-8px 0 18px;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line)}
 .claimbar .subtabs{margin:0}.claimbar .crumb{font-size:12px}.claimbar .crumb [aria-current]{color:var(--ink)}
 .noclaim{max-width:820px;margin:40px auto;padding:32px}
+.queue-note{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:8px 0 2px;font-size:13px;color:var(--ink2)}
 .todo ol{margin:0;padding-left:22px}.todo li{margin:0 0 12px;font-size:14px}.todo li::marker{color:var(--violet);font-family:var(--mono)}
 .todo .cites{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px}
 .dupban{border:1px solid var(--orange);background:rgba(255,106,43,.07);border-radius:14px;padding:14px 18px;margin:0 0 20px}
@@ -276,7 +277,7 @@ JS = r"""
 window.onerror = (m, src, line) => { document.body.setAttribute('data-err', m + ' @' + line); };
 const DATA = JSON.parse(document.getElementById('data').textContent);
 const RUNS = DATA.runs, TH = DATA.meta.thresholds, MET = DATA.meta.metrics;
-const S = {view:'home', i:null, route:'all', group:'all', dec:'all', risk:'all', sort:'origin', q:'', part:null, flank:'left', photo:null};
+const S = {view:'home', i:null, route:'all', group:'Cas fournis', dec:'all', risk:'all', sort:'priority', q:'', part:null, flank:'left', photo:null};
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const eur = v => v==null ? '—' : new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(v)+' €';
 const fx = (v,d=2) => v==null ? '—' : Number(v).toFixed(d);
@@ -360,7 +361,9 @@ const SEV_FR={none:'aucun', minor:'léger', moderate:'modéré', severe:'importa
 const sevFr=v=>v==null?'—':(SEV_FR[v]||v);
 const DEC_L={covered:'Couvert', not_covered:'Non couvert', undetermined:'Indéterminé'};
 const RISK_L={low:'Faible', medium:'Moyen', high:'Élevé', unknown:'Inconnu'};
-const SORTS={origin:['Origine puis identifiant',(a,b)=>a[1]-b[1]], id:['Identifiant',(a,b)=>a[0].claim_id.localeCompare(b[0].claim_id)],
+const PRIO={fraud_review:0, human_review:1, automatic:2};
+const SORTS={priority:['Priorité de traitement (fraude, humaine, automatique), puis montant',(a,b)=>(PRIO[a[0].decision.route]-PRIO[b[0].decision.route])||((b[0].facts.declared_eur??-1)-(a[0].facts.declared_eur??-1))||(a[1]-b[1])],
+  origin:['Origine puis identifiant',(a,b)=>a[1]-b[1]], id:['Identifiant',(a,b)=>a[0].claim_id.localeCompare(b[0].claim_id)],
   amount:['Montant déclaré, décroissant',(a,b)=>(b[0].facts.declared_eur??-1)-(a[0].facts.declared_eur??-1)],
   score:['Score de fraude, décroissant',(a,b)=>(b[0].fraud.evaluable?b[0].fraud.score:-1)-(a[0].fraud.evaluable?a[0].fraud.score:-1)],
   conf:['Confiance, croissante',(a,b)=>a[0].decision.confidence-b[0].decision.confidence]};
@@ -401,6 +404,8 @@ function viewHome(){
    <div class="ctl"><span class="lbl">Décision</span>${pills('dec',[['all','Toutes'],['covered','Couvert'],['not_covered','Non couvert'],['undetermined','Indéterminé']], r=>r.decision.decision)}</div>
    <div class="ctl"><span class="lbl">Risque</span>${pills('risk',[['all','Tous'],['low','Faible'],['medium','Moyen'],['high','Élevé'],['unknown','Inconnu']], r=>r.decision.fraud_risk)}</div>
    <div class="ctl"><span class="lbl">Origine</span>${pills('group',[['all','Toutes'],...groups.map(g=>[g,g])], r=>r.group)}</div></div>
+  ${S.group!=='all'?`<div class="queue-note"><span>Origine : <b>${esc(S.group)}</b>. Également disponibles via le filtre Origine : ${[...new Set(RUNS.map(r=>r.group))].filter(g=>g!==S.group).map(g=>`${esc(g)} (${RUNS.filter(r=>r.group===g).length})`).join(', ')}.</span>
+    <button class="pill" data-f="group" data-v="all">Afficher les ${RUNS.length} dossiers</button></div>`:''}
   <p class="muted" style="font-size:12.5px;margin:4px 0 14px" aria-live="polite">${filtered().length} dossier(s) affiché(s). États réellement produits par le prototype : décision, route, risque de fraude. Aucun état « en attente » ni « clôturé » : le prototype n'a pas de persistance.</p>
   <div class="cards">${filtered().map(([r,i])=>{ const d=r.decision, f=r.facts, [st,col]=stampFor(d);
      const sub = d.route==='automatic' && d.decision==='covered' ? `<span class="lime">${eur(d.eligible_amount_eur)} éligibles</span>`
