@@ -83,8 +83,7 @@ MODIF_ADDITIONS: list[str] = [
     "POST /claims affichée dans le portail ; l'API n'est appelée que sur clic ; pas de persistance ni de téléversement "
     "(pièces choisies parmi celles du serveur, GET /files) ; CORS limité à la page locale ; vérifié de bout en bout depuis "
     "file:// contre l'API démarrée sur 127.0.0.1.",
-    "Navigation : « Dossier » et « Dommages » sont des onglets d'un dossier ouvert (fil d'Ariane, retour d'un cran, historique "
-    "du navigateur) ; sans dossier, un état vide.",
+    "Portail : onglets d'un dossier ouvert, retour d'un cran, doublons, « Ce qu'il reste à vérifier », exports JSON et PDF.",
 ]
 
 

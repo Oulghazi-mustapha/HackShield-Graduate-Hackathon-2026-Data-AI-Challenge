@@ -51,13 +51,22 @@ qui reste visible au défilement. Le bouton « ← Retour » revient d'un cran d
 navigateur (chaque changement de vue crée une entrée) ; le fil d'Ariane saute directement à un niveau. Liens directs : `index.html#claim/CLM-SYN-001` et `index.html#damage/CLM-SYN-001`.
 Sans dossier choisi (ou avec un identifiant inconnu), ces vues n'affichent **aucun dossier par défaut** : un état vide
 renvoie au centre de commande.
-* **Centre de commande** : file des dossiers ; cliquer une carte ouvre le dossier sur son onglet « Dossier » ; avec filtres (route, décision, risque, origine) et compteurs, recherche par
-  identifiant, tri ; uniquement les états réellement produits (aucun « en attente » ni « clôturé » : pas de persistance) ;
+* **Centre de commande** : file des dossiers, ouverte sur les **cas fournis** et triée par **priorité de traitement** (revue
+  fraude, puis revue humaine, puis automatique ; montant déclaré décroissant), une mention indiquant les autres origines
+  disponibles et un bouton pour afficher tous les dossiers ; tuiles des dossiers affichés, dont **montant total en jeu**
+  (somme des montants déclarés, pas des indemnisations) ; cliquer une carte ouvre le dossier sur son onglet « Dossier » ;
+  filtres (route, décision, risque, origine) et compteurs, recherche par identifiant, tri ; uniquement les états réellement produits (aucun « en attente » ni « clôturé » : pas de persistance) ;
 * **Dossier** (onglet d'un dossier ouvert) : **ligne de temps** des dates de l'EvidenceStore (validité de la police, sinistre, devis, déclaration),
   incohérence temporelle surlignée ; décision avec **citations cliquables** qui surlignent la preuve, la clause et le nœud du **graphe des
   preuves** (preuve → contradiction → clause → décision) ; jauge et contributions du score de fraude ; contrefactuels ;
-  EvidenceStore, clauses, lettre, trace ;
-* **Dommages** (onglet d'un dossier ouvert, à un clic de « Dossier ») : liste des pièces avec leur état, **véhicule 3D** en rotation automatique (model-viewer, presets d'angle,
+  EvidenceStore, clauses (texte contractuel reproduit tel que fourni, en anglais), lettre, trace ; **bandeau de doublons**
+  quand une pièce d'un dossier fourni a déjà été vue dans un autre (fichier, dossier lié, empreinte SHA-256 ; calculé à la
+  génération du portail, sans modifier les décisions) ; sur les dossiers en revue, liste **« Ce qu'il reste à vérifier »**
+  dérivée des incohérences, pièces manquantes et signaux, chaque ligne citant ses preuves (indicative, aucune action
+  enregistrée) ; **Exporter JSON** (dossier de décision complet, hors ligne) et **Exporter PDF** (impression du
+  navigateur avec une feuille d'une page, hors ligne, pour tous les dossiers) à côté du tampon de décision ;
+* **Dommages** (onglet d'un dossier ouvert, à un clic de « Dossier ») : liste des pièces avec leur état (pièces non
+  observées repliées derrière une ligne dépliable), **véhicule 3D** en rotation automatique (model-viewer, presets d'angle,
   pastilles ancrées sur le modèle et colorées selon l'état ; cliquer une pièce oriente la caméra), bascule vers un
   **schéma 2D cliquable** (SVG, vue de côté et de dessus), carte de détail (gravité, confiance, preuves citées),
   **photo originale à côté de la lecture de l'agent image** (zone, gravité, surface, au niveau de la pièce).
