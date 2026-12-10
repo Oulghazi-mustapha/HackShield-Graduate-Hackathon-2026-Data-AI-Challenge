@@ -523,9 +523,8 @@ function todoHTML(r){
     <p class="muted" style="font-size:12.5px;margin:-4px 0 10px">Dérivé des incohérences, des pièces manquantes et des signaux de fraude de ce dossier. Liste indicative : le prototype n'enregistre aucune action.</p>
     ${it.length? `<ol>${it.map(x=>`<li><div>${esc(x.act)}</div>${x.facts.size?`<div class="muted" style="font-size:12.5px">${[...x.facts].map(esc).join(' · ')}</div>`:''}
       <div class="cites">${[...x.ids].map(c=>citeBtn(c,r)).join(' ')}</div></li>`).join('')}</ol>`
-      : `<p style="font-size:13.5px">Aucun point ne découle d'une incohérence, d'une pièce manquante ou d'un signal : le motif de la revue est donné par la décision (${d2(r)}).</p>`}</div>`;
+      : `<p style="font-size:13.5px">Aucun point ne découle d'une incohérence, d'une pièce manquante ou d'un signal : le motif de la revue est celui de la décision : « ${linkify(r.decision.explanation, r)} »</p>`}</div>`;
 }
-function d2(r){ return r.decision.citations.filter(c=>/^C-/.test(c)).map(esc).join(', ')||'voir l\'explication'; }
 function dupBanner(r){
   if(!r.duplicates || !r.duplicates.length) return '';
   const link=id=>{ const i=RUNS.findIndex(x=>x.claim_id===id); return i>=0?`<a data-go="claim|${i}" href="#claim/${encodeURIComponent(id)}">${esc(id)}</a>`:esc(id); };
