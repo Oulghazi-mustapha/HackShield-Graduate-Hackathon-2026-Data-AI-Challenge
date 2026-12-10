@@ -135,6 +135,7 @@ pre{white-space:pre-wrap;font-family:var(--mono);font-size:12px;margin:10px 0 0;
 .chip b{font-family:var(--display);font-weight:800;font-size:24px;display:block}.chip span{font-size:12.5px;color:var(--muted)}
 .chip.lime{background:var(--lime);color:var(--on-lime);border-color:var(--lime)}.chip.lime span{color:#2d3a00}
 .chip.orange b{color:var(--orange)}
+.unobs{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.unobs summary{cursor:pointer;font-size:12.5px;color:var(--ink2);padding:6px 4px}
 .parts .grp{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--muted);margin:12px 0 6px;text-transform:uppercase}
 .part{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px}
 .part:hover{background:var(--s2)}.part.sel{background:var(--s3);box-shadow:inset 3px 0 0 var(--lime)}
@@ -668,6 +669,7 @@ function selectPart(code, orient){
   if(fl!==S.flank){ S.flank=fl; const w=document.getElementById('side-wrap'); if(w){ w.innerHTML=sideSvg(); wireSvg(w); }
     document.querySelectorAll('[data-flank]').forEach(b=>b.classList.toggle('on', b.dataset.flank===S.flank)); }
   document.querySelectorAll('.part').forEach(n=>n.classList.toggle('sel', n.dataset.part===code));
+  const un=document.querySelector('details.unobs'); if(un && un.querySelector(`.part.sel`)) un.open=true;
   document.querySelectorAll('[data-hs]').forEach(n=>n.classList.toggle('sel', n.dataset.hs===code));
   paintParts();
   const det=document.getElementById('detail'); if(det){ det.innerHTML=detailHTML(r, sel); bind(det); }
@@ -697,6 +699,8 @@ function compareHTML(r){
     <figure>${ann}<figcaption>Lecture de l'agent image · ${facts} ${e?citeBtn(e.id,r):''}</figcaption></figure></div>
     <p class="notice">L'agent image renvoie une pièce, une gravité et une surface, pas de boîte englobante : l'annotation est donc tracée au niveau de la pièce, sur le schéma de la même vue. Les pièces sur lesquelles l'agent n'affirme rien restent grisées.</p>`;
 }
+function partList(list, sel){ const groups=[...new Set(list.map(p=>p.group))];
+  return groups.map(g=>`<div class="grp">${esc(g)}</div>${list.filter(p=>p.group===g).map(p=>`<div class="part ${p.code===sel.code?'sel':''}" data-part="${esc(p.code)}" tabindex="0" role="button"><span class="dot d-${p.state}"></span>${esc(p.label)}<span class="st st-${p.state}">${STATE[p.state]}</span></div>`).join('')}`).join(''); }
 function viewDamage(){
   const r=cur(), d=r.decision, f=r.facts, P=r.parts;
   if(!S.part || !P.some(p=>p.code===S.part)){ const pick=P.find(p=>p.state==='endommage')||P.find(p=>p.state==='contradiction')||P.find(p=>p.state==='devis_seul')||P[0]; S.part=pick.code;
@@ -716,7 +720,9 @@ function viewDamage(){
    <div class="chip"><b>${f.n_photos} photo${f.n_photos>1?'s':''}</b><span>analysée${f.n_photos>1?'s':''} par l'agent image</span></div>
    <div class="chip"><b>${eur(f.deductible_eur)}</b><span>franchise (C-05)</span></div></div>
   <div class="dmg">
-   <div class="card tight parts"><div class="kicker">Pièces · ${P.length}</div>${groups.map(g=>`<div class="grp">${esc(g)}</div>${P.filter(p=>p.group===g).map(p=>`<div class="part ${p.code===sel.code?'sel':''}" data-part="${esc(p.code)}" tabindex="0" role="button"><span class="dot d-${p.state}"></span>${esc(p.label)}<span class="st st-${p.state}">${STATE[p.state]}</span></div>`).join('')}`).join('')}</div>
+   <div class="card tight parts"><div class="kicker">Pièces · ${P.length}</div>${partList(P.filter(p=>p.state!=='non_observe'), sel)}
+    ${P.some(p=>p.state==='non_observe')?`<details class="unobs" ${sel.state==='non_observe'?'open':''}><summary>${P.filter(p=>p.state==='non_observe').length} pièce${P.filter(p=>p.state==='non_observe').length>1?'s':''} non observée${P.filter(p=>p.state==='non_observe').length>1?'s':''}</summary>
+      <p class="muted" style="font-size:11.5px;margin:4px 0 0">Aucune preuve ne porte sur ces pièces : ni dommage ni intégrité n'est affirmé.</p>${partList(P.filter(p=>p.state==='non_observe'), sel)}</details>`:''}</div>
    <div><div class="schema">
       <div class="row" style="margin-bottom:10px"><button class="pill" data-mode="3d">Vue 3D</button><button class="pill" data-mode="2d">Schéma 2D</button><span class="sp"></span>
         <span id="fb-note" class="badge b-violet" style="display:none"></span></div>
