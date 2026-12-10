@@ -99,6 +99,19 @@ font-family:var(--mono);font-size:12px;background:var(--bg);border:1.5px solid v
 .noclaim{max-width:820px;margin:40px auto;padding:32px}
 .qtiles{margin:10px 0 6px}.qtiles .v{font-size:26px}
 .queue-note{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:8px 0 2px;font-size:13px;color:var(--ink2)}
+.decide{display:flex;flex-direction:column;align-items:flex-end;gap:10px;margin-top:22px;max-width:360px;text-align:right}
+.decide .exp{justify-content:flex-end}
+#print-sheet{display:none}
+@media print{
+  html.ps body{background:#fff!important;color:#111}
+  html.ps body>*:not(#print-sheet){display:none!important}
+  html.ps #print-sheet{display:block;font:9pt/1.35 Arial,Helvetica,sans-serif;color:#111}
+  #print-sheet h1{font:700 15pt Arial,sans-serif;margin:0 0 2px}#print-sheet h2{font:700 10pt Arial,sans-serif;color:#1d3557;margin:8px 0 3px}
+  #print-sheet .sub{color:#444;margin:0 0 4px}#print-sheet .warn{font-weight:700;margin:0 0 4px}
+  #print-sheet table{width:100%;border-collapse:collapse}#print-sheet th,#print-sheet td{border:.5pt solid #b8c4d0;padding:2px 4px;text-align:left;vertical-align:top}
+  #print-sheet th{background:#eef2f6;width:22%;font-weight:600;text-transform:none;letter-spacing:0;font-family:Arial,sans-serif;font-size:9pt;color:#111}#print-sheet .cit th{width:auto}#print-sheet .m{font-family:'Courier New',monospace;font-size:8pt;word-break:break-all}
+  @page{size:A4;margin:12mm}
+}
 .todo ol{margin:0;padding-left:22px}.todo li{margin:0 0 12px;font-size:14px}.todo li::marker{color:var(--violet);font-family:var(--mono)}
 .todo .cites{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px}
 .dupban{border:1px solid var(--orange);background:rgba(255,106,43,.07);border-radius:14px;padding:14px 18px;margin:0 0 20px}
@@ -504,11 +517,34 @@ function downloadDossier(r){
     mention:"Prototype sur données synthétiques : ne constitue pas une décision d'assurance réelle.",
     source:"portail VeriClaim (résultats déjà calculés, aucun recalcul)", decision:r.decision, facts:r.facts,
     evidences:r.evidences, consistency:r.consistency, fraud:r.fraud, parts:r.parts, counterfactual:r.counterfactual,
-    audit:{evidence_store_sha256:r.audit_sha256}, trace:r.trace, letter:r.letter};
+    audit:{evidence_store_sha256:r.audit_sha256}, trace:r.trace, letter:r.letter, ...(r.duplicates?{duplicates:r.duplicates}:{})};
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(dossier,null,2)],{type:'application/json'}));
   a.download='dossier_decision_'+r.claim_id.replace(/[^A-Za-z0-9_-]+/g,'_')+'.json'; document.body.appendChild(a); a.click();
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 0);
 }
+/* one-page print sheet (Exporter PDF = browser print, no server, works offline for every claim) */
+const MENTION_PDF="Prototype sur données synthétiques : ne constitue pas une décision d'assurance réelle.";
+function printSheet(r){
+  const d=r.decision, f=r.facts, ev=k=>r.evidences.find(e=>e.kind===k), A=(k,a)=>((ev(k)||{}).attributes||{})[a];
+  const byId=Object.fromEntries(r.evidences.map(e=>[e.id,e])), sig=r.fraud.waterfall.filter(s=>s.kind==='signal');
+  const cut=t=>{ t=String(t||'—'); return t.length>150? t.slice(0,147)+'…' : t; };
+  const rows=d.citations.map(c=>{ const e=byId[evIdFor(c)]; return `<tr><td class="m">${esc(c)}</td><td>${esc(e?e.source_type:'—')}</td><td>${esc(cut(e?e.claim:'absente de l\'EvidenceStore'))}</td></tr>`; }).join('');
+  return `<h1>Dossier de décision ${esc(r.claim_id)}</h1>
+   <p class="sub">VeriClaim · export du portail le ${esc(new Date().toISOString().slice(0,19).replace('T',' '))} (UTC) · résultats déjà calculés, aucun recalcul · document distinct du rapport officiel</p>
+   <p class="warn">${esc(MENTION_PDF)} Un signal de fraude n'est pas une preuve de fraude (C-04).</p>
+   <h2>Décision</h2><table><tr><th>décision</th><td>${esc(d.decision)}</td><th>routage</th><td>${esc(d.route)}</td></tr>
+     <tr><th>montant éligible</th><td>${d.eligible_amount_eur==null?'—':esc(eur(d.eligible_amount_eur))}</td><th>confiance</th><td>${fx(d.confidence)}</td></tr>
+     <tr><th>explication</th><td colspan="3">${esc(d.explanation)}</td></tr></table>
+   <h2>Police et dates (EvidenceStore)</h2><table><tr><th>police</th><td>${esc(f.policy_id||'—')} (${esc(A('policy_coverage','product')||'produit inconnu')}) · garanties : ${esc((A('policy_coverage','coverage')||[]).join(', ')||'—')}</td></tr>
+     <tr><th>validité</th><td>${esc(A('policy_window','effective_from')||'—')} → ${esc(A('policy_window','effective_to')||'—')}</td></tr>
+     <tr><th>sinistre / devis / déclaration</th><td>${esc(f.incident_date||'—')} / ${esc(f.estimate_date||'—')} / ${esc(A('declared_at','declared_at')||'—')}</td></tr></table>
+   <h2>Risque de fraude</h2><table><tr><th>score</th><td>${r.fraud.evaluable?fx(r.fraud.score):'non évaluable'} (risque ${esc(d.fraud_risk)})</td></tr>
+     <tr><th>signaux</th><td>${sig.length? sig.map(s=>`${esc(s.label)} (+${fx(s.weight)}) : ${esc(s.explanation)} [${s.ids.map(esc).join(', ')}]`).join('<br>') : 'aucun'}</td></tr></table>
+   <h2>Preuves et clauses citées</h2><table class="cit"><tr><th>citation</th><th>source</th><th>affirmation</th></tr>${rows}</table>
+   <h2>Empreinte d'audit</h2><p class="m">SHA-256 de l'EvidenceStore canonique : ${esc(r.audit_sha256||'—')}</p>`;
+}
+function setPrintSheet(r){ const ps=document.getElementById('print-sheet'); if(!ps) return;
+  if(r){ ps.innerHTML=printSheet(r); document.documentElement.classList.add('ps'); } else { ps.innerHTML=''; document.documentElement.classList.remove('ps'); } }
 /* "what remains to check": derived only from issues, missing evidence, fraud signals and parts cited by the estimate
    only. Indicative: no action is recorded by the prototype, so no button pretends to act. */
 const TODO_ACT={
@@ -563,12 +599,13 @@ function viewClaim(){
     <div class="facts"><div><div class="l">Sinistre</div><div class="v">${esc(f.incident_date||'—')}</div></div><div><div class="l">Déclaré</div><div class="v">${eur(f.declared_eur)}</div></div>
      <div><div class="l">Devis</div><div class="v">${eur(f.estimate_eur)}</div></div><div><div class="l">Franchise</div><div class="v">${eur(f.deductible_eur)}</div></div>
      <div><div class="l">Confiance</div><div class="v" style="color:${d.confidence<0.7?'var(--orange)':'var(--ink)'}">${fx(d.confidence)}${d.confidence<0.7?' · sous le seuil':''}</div></div></div></div>
-   <span class="sp"></span><div class="stamp big" style="color:${ROUTE[d.route][2]};margin-top:30px">${routeLab[0]}<small>${routeLab[1]}</small></div></div>
+   <span class="sp"></span><div class="decide"><div class="stamp big" style="color:${ROUTE[d.route][2]}">${routeLab[0]}<small>${routeLab[1]}</small></div>
+     <div class="row exp"><button class="btn" id="dl-json" aria-label="Télécharger le dossier de décision complet au format JSON">Exporter JSON</button>
+       <button class="btn" id="dl-pdf" aria-label="Imprimer ou enregistrer en PDF le dossier de décision d'une page">Exporter PDF</button></div>
+     <div class="muted" style="font-size:11.5px">PDF : impression du navigateur, choisir « Enregistrer au format PDF ».${r.export_pdf?` <a href="${esc(r.export_pdf)}" target="_blank" rel="noopener">PDF pré-généré</a>`:''}</div></div></div>
   ${r.audit_sha256?`<div class="audit"><span class="kicker">Empreinte d'audit · SHA-256 de l'EvidenceStore canonique</span>
      <code class="mono" title="${esc(r.audit_sha256)}">${esc(r.audit_sha256)}</code>
      <span class="muted" style="font-size:12px">Permet de prouver après coup que cette décision a été prise sur cet ensemble de preuves exactement.</span></div>`:''}
-  <div class="row" style="margin-top:12px"><button class="btn" id="dl-json" aria-label="Télécharger le dossier de décision au format JSON">Exporter le dossier (JSON)</button>
-    ${r.export_pdf?`<a class="btn" href="${esc(r.export_pdf)}" target="_blank" rel="noopener" aria-label="Ouvrir le dossier de décision d'une page en PDF">Dossier d'une page (PDF)</a>`:`<span class="muted" style="font-size:12px">PDF d'une page : généré pour les dossiers archivés (python -m vericlaim.export).</span>`}</div>
   <div class="subtabs">${r.expected?`<span class="badge ${r.expected.decision===d.decision&&r.expected.route===d.route?'b-lime':'b-red'}">attendu : ${esc(r.expected.decision)} / ${esc(r.expected.route)}</span>`:''}</div>
   ${dupBanner(r)}
   ${todoHTML(r)}
@@ -937,6 +974,8 @@ function render(){
   if(S.view==='damage' && !noClaim) wireDamage(m);
   if(S.view==='deposit') wireDeposit(m);
   const dl=m.querySelector('#dl-json'); if(dl) dl.onclick=()=>downloadDossier(cur());
+  setPrintSheet(S.view==='claim' && !noClaim ? cur() : null);
+  const pp=m.querySelector('#dl-pdf'); if(pp) pp.onclick=()=>{ setPrintSheet(cur()); window.print(); };
 }
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.view));
 document.querySelector('.brand').onclick=e=>{ e.preventDefault(); go('home'); };
@@ -987,6 +1026,7 @@ def page(data_json: str) -> str:
 <nav class="nav" aria-label="navigation principale"><button data-view="home">Centre de commande</button><button data-view="deposit">Analyser un dossier</button><button data-view="eval">Évaluation</button></nav>
 <span class="live">HORS LIGNE · DÉTERMINISTE · <span id="nrev"></span>&nbsp;EN REVUE</span></header>
 <main id="view"></main>
+<div id="print-sheet" aria-hidden="true"></div>
 <footer class="appfoot">Prototype HackShield 2026 · équipe Softmax</footer>
 <template id="side-tpl">{SIDE_SVG}</template><template id="top-tpl">{TOP_SVG}</template>
 <script id="data" type="application/json">{data_json}</script><script>{JS}</script></body></html>"""
