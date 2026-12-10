@@ -97,6 +97,8 @@ font-family:var(--mono);font-size:12px;background:var(--bg);border:1.5px solid v
 .claimbar{position:sticky;top:var(--hdr,64px);z-index:5;display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:-8px 0 18px;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line)}
 .claimbar .subtabs{margin:0}.claimbar .crumb{font-size:12px}.claimbar .crumb [aria-current]{color:var(--ink)}
 .noclaim{max-width:820px;margin:40px auto;padding:32px}
+.todo ol{margin:0;padding-left:22px}.todo li{margin:0 0 12px;font-size:14px}.todo li::marker{color:var(--violet);font-family:var(--mono)}
+.todo .cites{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px}
 .dupban{border:1px solid var(--orange);background:rgba(255,106,43,.07);border-radius:14px;padding:14px 18px;margin:0 0 20px}
 .dupban ul{margin:8px 0 0;padding-left:18px}.dupban li{margin:4px 0;font-size:13.5px}.dupban a{color:var(--lime)}
 .graph{position:relative;display:grid;grid-template-columns:1.15fr 1fr 1fr .8fr;gap:28px;align-items:start}
@@ -489,6 +491,41 @@ function downloadDossier(r){
   a.download='dossier_decision_'+r.claim_id.replace(/[^A-Za-z0-9_-]+/g,'_')+'.json'; document.body.appendChild(a); a.click();
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 0);
 }
+/* "what remains to check": derived only from issues, missing evidence, fraud signals and parts cited by the estimate
+   only. Indicative: no action is recorded by the prototype, so no button pretends to act. */
+const TODO_ACT={
+  estimate_predates_incident:"Demander un devis établi après la date du sinistre : le devis joint est daté d'avant.",
+  amount_gap:"Faire justifier l'écart entre le montant déclaré et le devis (facture ou devis complémentaire).",
+  amount_implausible_for_damage:"Faire expertiser le véhicule : le montant déclaré dépasse la fourchette attendue pour la gravité observée.",
+  zone_mismatch:"Faire confirmer la zone endommagée : le devis et les photos ne désignent pas la même partie du véhicule.",
+  no_visible_damage:"Obtenir une photo où le dommage déclaré est visible.",
+  unusable_attachment:"Redemander une photo nette : la photo jointe est inexploitable.",
+  early_policy_claim:"Vérifier les circonstances : le sinistre est survenu peu après la prise d'effet de la police.",
+  late_declaration:"Demander à l'assuré la raison du délai de déclaration.",
+  intake_issue:"Compléter ou corriger les données du formulaire de déclaration.",
+  missing_repair_estimate:"Demander un devis de réparation : sans lui, le montant n'est pas chiffrable.",
+  missing_photos:"Obtenir au moins une photo du dommage."};
+const TODO_KEY={amount_mismatch:'amount_gap', amount_inflation_strong:'amount_gap', amount_inflation_moderate:'amount_gap'};
+function todoItems(r){
+  const items=new Map();
+  const add=(key, act, ids, fact)=>{ const it=items.get(key)||{act, ids:new Set(), facts:new Set()};
+    (ids||[]).forEach(i=>it.ids.add(i)); if(fact) it.facts.add(fact); items.set(key, it); };
+  r.consistency.issues.forEach(x=>{ const k=TODO_KEY[x.code]||x.code; add(k+(k==='unusable_attachment'||k==='intake_issue'?':'+x.evidence_ids.join():''), TODO_ACT[k]||('Examiner : '+x.message), x.evidence_ids, x.message); });
+  r.fraud.waterfall.filter(s=>s.kind==='signal').forEach(s=>{ const k=TODO_KEY[s.label]||s.label; add(k, TODO_ACT[k]||('Examiner le signal '+s.label), s.ids, s.explanation); });
+  r.evidences.filter(e=>e.kind==='missing_evidence').forEach(e=>{ const k='missing_'+e.attributes.missing; add(k, TODO_ACT[k]||('Obtenir la pièce manquante : '+e.attributes.missing), [e.id], e.claim); });
+  r.parts.filter(p=>p.state==='devis_seul').forEach(p=>add('part:'+p.code, `Obtenir une photo de la pièce « ${p.label} », facturée au devis mais non visible sur les photos.`, p.evidence_ids, null));
+  return [...items.values()];
+}
+function todoHTML(r){
+  if(r.decision.route==='automatic') return '';
+  const it=todoItems(r);
+  return `<div class="card todo" style="margin-bottom:20px"><h3>Ce qu'il reste à vérifier</h3>
+    <p class="muted" style="font-size:12.5px;margin:-4px 0 10px">Dérivé des incohérences, des pièces manquantes et des signaux de fraude de ce dossier. Liste indicative : le prototype n'enregistre aucune action.</p>
+    ${it.length? `<ol>${it.map(x=>`<li><div>${esc(x.act)}</div>${x.facts.size?`<div class="muted" style="font-size:12.5px">${[...x.facts].map(esc).join(' · ')}</div>`:''}
+      <div class="cites">${[...x.ids].map(c=>citeBtn(c,r)).join(' ')}</div></li>`).join('')}</ol>`
+      : `<p style="font-size:13.5px">Aucun point ne découle d'une incohérence, d'une pièce manquante ou d'un signal : le motif de la revue est donné par la décision (${d2(r)}).</p>`}</div>`;
+}
+function d2(r){ return r.decision.citations.filter(c=>/^C-/.test(c)).map(esc).join(', ')||'voir l\'explication'; }
 function dupBanner(r){
   if(!r.duplicates || !r.duplicates.length) return '';
   const link=id=>{ const i=RUNS.findIndex(x=>x.claim_id===id); return i>=0?`<a data-go="claim|${i}" href="#claim/${encodeURIComponent(id)}">${esc(id)}</a>`:esc(id); };
@@ -517,6 +554,7 @@ function viewClaim(){
     ${r.export_pdf?`<a class="btn" href="${esc(r.export_pdf)}" target="_blank" rel="noopener" aria-label="Ouvrir le dossier de décision d'une page en PDF">Dossier d'une page (PDF)</a>`:`<span class="muted" style="font-size:12px">PDF d'une page : généré pour les dossiers archivés (python -m vericlaim.export).</span>`}</div>
   <div class="subtabs">${r.expected?`<span class="badge ${r.expected.decision===d.decision&&r.expected.route===d.route?'b-lime':'b-red'}">attendu : ${esc(r.expected.decision)} / ${esc(r.expected.route)}</span>`:''}</div>
   ${dupBanner(r)}
+  ${todoHTML(r)}
   <div class="card" style="margin-bottom:20px"><h3>Ligne de temps</h3>${timelineHTML(r)}</div>
   <div class="grid g2"><div class="card"><h3>Décision et citations</h3><p style="font-size:14.5px;margin-top:0">${linkify(d.explanation, r)}</p>
      <div>${d.citations.map(c=>citeBtn(c,r)).join(' ')}</div><p class="notice">Cliquer une citation surligne la preuve, la clause et le nœud du graphe. ${esc(d.disclaimer)}</p></div>
