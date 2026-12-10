@@ -43,7 +43,7 @@ main{max-width:1360px;margin:0 auto;padding:48px 40px 64px}
 /* cards, pills, badges */
 .card{background:var(--s1);border:1px solid var(--line);border-radius:24px;padding:28px}
 .card.tight{padding:16px}.card h3{font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:-.02em;margin:0 0 14px}
-.corner{position:relative}.corner:before,.corner:after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--lime)}
+.corner{position:relative}.card.corner{border-radius:2px}.corner:before,.corner:after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--lime)}
 .corner:before{left:-8px;top:-8px;border-right:0;border-bottom:0}.corner:after{right:-8px;bottom:-8px;border-left:0;border-top:0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:99px;min-height:48px;padding:0 24px;font-weight:600;cursor:pointer;border:1px solid #3A3F4B;background:transparent;color:var(--ink)}
 .btn:hover{border-color:var(--muted)}
@@ -444,7 +444,7 @@ function viewHome(){
   const off=RUNS.filter(r=>r.group==='Cas fournis');
   return `<section class="grid g-hero">
    <div><div class="kicker">Sinistres automobiles · données synthétiques · hors ligne</div>
-    <div class="h-hero">${n} dossiers.<br><span class="lime">${bad}</span> décision sans preuve valide.</div>
+    <div class="h-hero">${n} dossiers.<br><span class="lime">${bad}</span> décision<br>sans preuve valide.</div>
     <p class="lead">Chaque verdict remonte à une preuve extraite et à une clause du contrat. Les cas douteux partent chez un humain, jamais dans une accusation automatique.</p>
     <div class="row" style="margin-top:28px"><button class="btn primary" data-go="claim|${RUNS.findIndex(r=>r.decision.route==='fraud_review')}">Ouvrir un dossier en revue fraude →</button>
       <button class="btn" data-go="eval">Voir l'évaluation</button></div></div>
@@ -625,7 +625,7 @@ function dupBanner(r){
 }
 function viewClaim(){
   const r=cur(), d=r.decision, f=r.facts, cf=r.counterfactual, [st,col]=stampFor(d), G=graphHTML(r);
-  const routeLab = d.route==='fraud_review' ? ['Revue fraude','clause C-04'] : d.route==='human_review' ? ['Revue humaine','un gestionnaire tranche'] : [d.decision==='covered'?'Couvert':'Non couvert','décision automatique citée'];
+  const routeLab = d.route==='fraud_review' ? ['Revue fraude','signal ≠ accusation · clause C-04'] : d.route==='human_review' ? ['Revue humaine','un gestionnaire tranche'] : [d.decision==='covered'?'Couvert':'Non couvert','décision automatique citée'];
   const sigs=r.fraud.waterfall.filter(s=>s.kind==='signal'); const maxInc=Math.max(0.01,...sigs.map(s=>s.end-s.start));
   const evRows=r.evidences.filter(e=>e.kind!=='clause');
   setTimeout(()=>drawEdges(G.edges), 0); window.onresize=()=>drawEdges(G.edges);
@@ -639,9 +639,6 @@ function viewClaim(){
      <div class="row exp"><button class="btn" id="dl-json" aria-label="Télécharger le dossier de décision complet au format JSON">Exporter JSON</button>
        <button class="btn" id="dl-pdf" aria-label="Imprimer ou enregistrer en PDF le dossier de décision d'une page">Exporter PDF</button></div>
      <div class="muted" style="font-size:11.5px">PDF : impression du navigateur, choisir « Enregistrer au format PDF ».${r.export_pdf?` <a href="${esc(r.export_pdf)}" target="_blank" rel="noopener">PDF pré-généré</a>`:''}</div></div></div>
-  ${r.audit_sha256?`<div class="audit"><span class="kicker">Empreinte d'audit · SHA-256 de l'EvidenceStore canonique</span>
-     <code class="mono" title="${esc(r.audit_sha256)}">${esc(r.audit_sha256)}</code>
-     <span class="muted" style="font-size:12px">Permet de prouver après coup que cette décision a été prise sur cet ensemble de preuves exactement.</span></div>`:''}
   <div class="subtabs">${r.expected?`<span class="badge ${r.expected.decision===d.decision&&r.expected.route===d.route?'b-lime':'b-red'}">attendu : ${esc(r.expected.decision)} / ${esc(r.expected.route)}</span>`:''}</div>
   ${dupBanner(r)}
   ${todoHTML(r)}
@@ -659,7 +656,10 @@ function viewClaim(){
      <h3 style="margin-top:22px">Cohérence : ${esc(r.consistency.status)}</h3>${r.consistency.issues.length? r.consistency.issues.map(x=>`<div style="padding:6px 0;border-bottom:1px dashed var(--line2);font-size:13px"><span class="badge ${x.severity==='material'?'b-orange':'b-violet'}">${esc(x.severity)}</span> ${esc(x.message)}<br>${x.evidence_ids.map(e=>citeBtn(e,r)).join(' ')}</div>`).join('') : '<p class="muted">Aucune incohérence détectée.</p>'}
      <div class="row" style="margin-top:14px">${r.error_states.map(s=>`<span class="badge">${esc(s)}</span>`).join('')}</div></div></div>
   <div class="card" style="margin-top:20px"><h3>EvidenceStore · ${evRows.length} preuves</h3><div style="overflow:auto"><table><thead><tr><th>evidence_id</th><th>source</th><th>affirmation</th><th>conf.</th></tr></thead><tbody>
-   ${evRows.map(e=>`<tr data-ev="${esc(e.id)}"><td class="mono"><span class="lime">${esc(e.id)}</span><br><span class="muted">${esc(e.by)}</span></td><td><span class="badge">${esc(e.source_type)}</span><div class="attrs">${esc(e.source_ref)}</div></td><td>${esc(e.claim)}<div class="attrs">${esc(JSON.stringify(e.attributes))}</div></td><td class="mono">${fx(e.confidence)}</td></tr>`).join('')}</tbody></table></div></div>
+   ${evRows.map(e=>`<tr data-ev="${esc(e.id)}"><td class="mono"><span class="lime">${esc(e.id)}</span><br><span class="muted">${esc(e.by)}</span></td><td><span class="badge">${esc(e.source_type)}</span><div class="attrs">${esc(e.source_ref)}</div></td><td>${esc(e.claim)}<div class="attrs">${esc(JSON.stringify(e.attributes))}</div></td><td class="mono">${fx(e.confidence)}</td></tr>`).join('')}</tbody></table></div>
+  ${r.audit_sha256?`<div class="audit"><span class="kicker">Empreinte d'audit · SHA-256 de l'EvidenceStore canonique</span>
+     <code class="mono" title="${esc(r.audit_sha256)}">${esc(r.audit_sha256)}</code>
+     <span class="muted" style="font-size:12px">Permet de prouver après coup que cette décision a été prise sur cet ensemble de preuves exactement.</span></div>`:''}</div>
   <div class="grid g2" style="margin-top:20px"><div class="card"><h3>Clauses retrouvées</h3><p class="muted" style="font-size:12px;margin:-4px 0 10px">Texte contractuel reproduit tel que fourni dans le dépôt, en anglais.</p>${r.evidences.filter(e=>e.kind==='clause').map(c=>`<div class="clause" data-ev="${esc(c.id)}"><b class="mono">${esc(c.attributes.clause_id)}</b> <span class="badge">${esc(c.attributes.polarity)}</span> <span class="muted mono" style="font-size:11px">score ${esc(c.attributes.retrieval_score)}</span><div style="font-size:13px;color:var(--ink2);margin-top:4px">${esc(c.claim)}</div></div>`).join('')}</div>
    <div class="card"><h3>Lettre générée</h3><div class="letter">${linkify(r.letter, r).replace(/\n/g,'<br>')}</div>
      <details style="margin-top:14px"><summary>Trace d'exécution · ${r.trace.length} événements</summary><table><tbody>${r.trace.map(t=>`<tr><td class="mono">${esc(t.step)}</td><td>${esc(t.status)}${t.attempt>1?' #'+t.attempt:''}</td><td>${t.state?'<span class="badge b-orange">'+esc(t.state)+'</span>':''}</td><td style="font-size:12px">${esc(t.detail)}</td></tr>`).join('')}</tbody></table></details></div></div>`;
@@ -982,8 +982,8 @@ function viewEval(){
    ${MET.official4.map(c=>{ const pass=c.decision===c.exp_decision&&c.route===c.exp_route&&c.fraud_risk===c.exp_fraud_risk; const i=RUNS.findIndex(r=>r.claim_id===c.claim_id);
      return `<tr><td class="mono">${i>=0?`<a data-go="claim|${i}" style="cursor:pointer;text-decoration:underline">${esc(c.claim_id)}</a>`:esc(c.claim_id)}</td><td>${esc(c.exp_decision)} · ${esc(c.exp_route)} · ${esc(c.exp_fraud_risk)}</td>
      <td>${esc(c.decision)} · ${esc(c.route)} · ${esc(c.fraud_risk)}${c.eligible!=null?' · '+eur(c.eligible):''}</td><td class="mono" style="font-size:11.5px">${c.citations.filter(x=>/^C-/.test(x)).join(' ')}</td><td class="${pass?'pass':'fail'}">${pass?'PASS':'ÉCART'}</td></tr>`; }).join('')}</tbody></table></div>
-  <div class="card" style="margin-top:20px"><h3>Cas dégradés et perturbations</h3><table><thead><tr><th>perturbation</th><th>famille</th><th>conformes</th><th>issue typique</th><th>états</th></tr></thead><tbody>
-   ${PT.table.map(t=>`<tr><td class="mono">${esc(t.perturbation)}</td><td>${esc(t.family)}</td><td class="${t.pass===t.n?'pass':'fail'}">${t.pass}/${t.n}</td><td>${esc(t.typical_outcome)}</td><td>${t.states.map(s=>`<span class="badge">${esc(s)}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table>
+  <div class="card" style="margin-top:20px"><h3>Cas dégradés et perturbations</h3><div class="scrollx"><table><thead><tr><th>perturbation</th><th>famille</th><th>conformes</th><th>issue typique</th><th>états</th></tr></thead><tbody>
+   ${PT.table.map(t=>`<tr><td class="mono">${esc(t.perturbation)}</td><td>${esc(t.family)}</td><td class="${t.pass===t.n?'pass':'fail'}">${t.pass}/${t.n}</td><td>${esc(t.typical_outcome)}</td><td>${t.states.map(s=>`<span class="badge">${esc(s)}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table></div>
    <p class="notice">Données synthétiques : les scénarios générés connaissent le contrat, une partie des scores mesure la cohérence interne. Détails et limites : results/metrics.md, docs/CONFORMITE.md.</p></div>`;
 }
 const SIDE = document.getElementById('side-tpl').innerHTML, TOP = document.getElementById('top-tpl').innerHTML;
