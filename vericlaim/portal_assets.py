@@ -391,6 +391,15 @@ function filtered(){ return RUNS.map((r,i)=>[r,i]).filter(([r])=>matches(r)).sor
 function pills(key, opts, val){ return opts.map(([k,l])=>{ const n=RUNS.filter(r=>matches(r,key) && (k==='all' || val(r)===k)).length;
   return `<button class="pill ${S[key]===k?'on':''}" data-f="${key}" data-v="${esc(k)}" aria-pressed="${S[key]===k}">${esc(l)}<span class="n">${n}</span></button>`; }).join(''); }
 /* indicators of the DISPLAYED queue (current filters); amounts are declared by policyholders, nothing is settled */
+/* what the reader is looking at: composition of the DISPLAYED list by origin, computed from the data */
+const ORIGIN_L={'Cas fournis':['cas fourni par le dépôt','cas fournis par le dépôt'], 'Panne injectée':['panne injectée','pannes injectées'],
+  'Test généré':["dossier généré pour l'évaluation","dossiers générés pour l'évaluation"]};
+function composition(){
+  const L=filtered().map(([r])=>r.group); if(!L.length) return '';
+  const parts=[...new Set(RUNS.map(r=>r.group))].map(g=>[g, L.filter(x=>x===g).length]).filter(([,n])=>n>0)
+    .map(([g,n])=>{ const l=ORIGIN_L[g]||[g,g]; return n+' '+(n>1?l[1]:l[0]); });
+  return parts.length>1? ', dont '+parts.slice(0,-1).join(', ')+' et '+parts[parts.length-1] : ' : '+parts[0];
+}
 function queueTiles(){
   const L=filtered().map(([r])=>r), withAmt=L.filter(r=>r.facts.declared_eur!=null);
   const tot=withAmt.reduce((a,r)=>a+r.facts.declared_eur,0), rev=L.filter(r=>r.decision.route!=='automatic');
@@ -434,7 +443,7 @@ function viewHome(){
   ${S.group!=='all'?`<div class="queue-note"><span>Origine : <b>${esc(S.group)}</b>. Également disponibles via le filtre Origine : ${[...new Set(RUNS.map(r=>r.group))].filter(g=>g!==S.group).map(g=>`${esc(g)} (${RUNS.filter(r=>r.group===g).length})`).join(', ')}.</span>
     <button class="pill" data-f="group" data-v="all">Afficher les ${RUNS.length} dossiers</button></div>`:''}
   ${queueTiles()}
-  <p class="muted" style="font-size:12.5px;margin:4px 0 14px" aria-live="polite">${filtered().length} dossier(s) affiché(s). États réellement produits par le prototype : décision, route, risque de fraude. Aucun état « en attente » ni « clôturé » : le prototype n'a pas de persistance.</p>
+  <p class="muted" style="font-size:12.5px;margin:4px 0 14px" aria-live="polite">${filtered().length} dossier(s) affiché(s)${composition()}. États réellement produits par le prototype : décision, route, risque de fraude. Aucun état « en attente » ni « clôturé » : le prototype n'a pas de persistance.</p>
   <div class="cards">${filtered().map(([r,i])=>{ const d=r.decision, f=r.facts, [st,col]=stampFor(d);
      const sub = d.route==='automatic' && d.decision==='covered' ? `<span class="lime">${eur(d.eligible_amount_eur)} éligibles</span>`
        : d.decision==='not_covered' ? 'Non couvert · '+esc((d.citations.filter(c=>/^C-/.test(c))).join(' '))
