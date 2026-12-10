@@ -6,7 +6,7 @@ back to system fonts when they are not installed. All shapes are 2D SVG drawn he
 from __future__ import annotations
 
 CSS = r"""
-:root{--bg:#08090C;--s1:#15181F;--s2:#1C1F27;--s3:#262A33;--line:#262B35;--line2:#2F3541;--line3:#3D4350;
+:root{color-scheme:dark;--bg:#08090C;--s1:#15181F;--s2:#1C1F27;--s3:#262A33;--line:#262B35;--line2:#2F3541;--line3:#3D4350;
 --ink:#EDEAE3;--ink2:#D6D2CA;--ink3:#B9B6AE;--muted:#8C8F9A;--faint:#6E717B;
 --lime:#C6F432;--on-lime:#0A0C05;--orange:#FF6A2B;--violet:#B9A6FF;--red:#FF3B3B;--paper:#EDEAE3;
 --display:"Unbounded","Segoe UI Black","Arial Black",system-ui,sans-serif;
@@ -103,6 +103,7 @@ font-family:var(--mono);font-size:12px;background:var(--bg);border:1.5px solid v
 .decide .exp{justify-content:flex-end}
 #print-sheet{display:none}
 @media print{
+  :root{color-scheme:light}
   html.ps body{background:#fff!important;color:#111}
   html.ps body>*:not(#print-sheet){display:none!important}
   html.ps #print-sheet{display:block;font:9pt/1.35 Arial,Helvetica,sans-serif;color:#111}
@@ -152,7 +153,11 @@ pre{white-space:pre-wrap;font-family:var(--mono);font-size:12px;margin:10px 0 0;
 .unobs{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.unobs summary{cursor:pointer;font-size:12.5px;color:var(--ink2);padding:6px 4px}
 .parts .grp{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--muted);margin:12px 0 6px;text-transform:uppercase}
 .part{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px}
-.part:hover{background:var(--s2)}.part.sel{background:var(--s3);box-shadow:inset 3px 0 0 var(--lime)}
+.part:hover{background:var(--s2);color:var(--ink)}.part.sel{background:rgba(198,244,50,.10);box-shadow:inset 3px 0 0 var(--lime);font-weight:600}
+.part::after{content:"›";color:var(--muted);margin-left:2px;transition:transform .15s}.part:hover::after{color:var(--lime);transform:translateX(2px)}.part.sel::after{color:var(--lime)}
+.part:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
+.pz.endommage,.pz.contradiction{filter:drop-shadow(0 0 5px rgba(255,106,43,.55))}.pz.non_observe{opacity:.7}.pz.non_observe:hover,.pz.non_observe.sel{opacity:1}
+.clickhint{margin:0 0 8px;font-size:13px;color:var(--ink2)}
 .part .dot{width:9px;height:9px;border-radius:50%;flex:none}.part .st{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.06em}
 .st-endommage{color:var(--orange)}.st-contradiction{color:var(--red)}.st-devis_seul{color:var(--violet)}.st-intact{color:var(--lime)}.st-non_observe{color:var(--muted)}
 .d-endommage{background:var(--orange)}.d-contradiction{background:var(--red)}.d-devis_seul{background:var(--violet)}.d-intact{background:var(--lime)}.d-non_observe{background:var(--line3)}
@@ -192,10 +197,19 @@ background:radial-gradient(closest-side,rgba(198,244,50,.12),rgba(198,244,50,0))
 #mv-slot{position:absolute;inset:0}
 model-viewer{width:100%;height:100%;background:transparent;--poster-color:transparent;--progress-bar-color:#C6F432}
 .mv-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-family:var(--mono);font-size:12px}
-.hs{width:20px;height:20px;border-radius:50%;border:3px solid #08090C;padding:0;cursor:pointer;box-shadow:0 0 0 2px rgba(237,234,227,.7),0 2px 8px rgba(0,0,0,.6);transition:transform .15s}
-.hs:hover{transform:scale(1.25)}.hs.sel{width:26px;height:26px;box-shadow:0 0 0 4px #fff,0 0 18px rgba(255,255,255,.6)}
-.hs.st3-non_observe{opacity:.7}
+/* hotspot = transparent 40px hit area holding a coloured dot; size and glow follow the information it carries */
+.hs{width:40px;height:40px;border-radius:50%;border:0;padding:0;margin:0;cursor:pointer;background:transparent!important;display:grid;place-items:center;outline:none}
+.hs-dot{display:block;width:18px;height:18px;border-radius:50%;border:3px solid #08090C;box-shadow:0 0 0 2px rgba(237,234,227,.55),0 2px 8px rgba(0,0,0,.6);transition:transform .15s,box-shadow .15s}
+.hs.st3-endommage .hs-dot{background:#FF6A2B;width:24px;height:24px;box-shadow:0 0 0 2px rgba(237,234,227,.8),0 0 16px 3px rgba(255,106,43,.75)}
+.hs.st3-contradiction .hs-dot{background:#FF3B3B;width:24px;height:24px;box-shadow:0 0 0 2px rgba(237,234,227,.8),0 0 16px 3px rgba(255,59,59,.75)}
+.hs.st3-devis_seul .hs-dot{background:#B9A6FF}.hs.st3-intact .hs-dot{background:#C6F432;width:14px;height:14px}
+.hs.st3-non_observe .hs-dot{background:#6E717B;width:10px;height:10px;border-width:2px;box-shadow:0 0 0 1px rgba(237,234,227,.25)}
+.hs.st3-non_observe{opacity:.55}
+.hs:hover .hs-dot,.hs:focus-visible .hs-dot{transform:scale(1.2);box-shadow:0 0 0 3px #08090C,0 0 0 5px var(--lime)}
+.hs.sel .hs-dot{transform:scale(1.25);box-shadow:0 0 0 3px #08090C,0 0 0 6px #fff,0 0 22px rgba(255,255,255,.7)}
+
 .hs:not([data-visible]){opacity:.28}
+.hs.sel,.hs:hover,.hs:focus-visible{opacity:1}
 .st3-endommage{background:#FF6A2B}.st3-contradiction{background:#FF3B3B}.st3-devis_seul{background:#B9A6FF}.st3-intact{background:#C6F432}.st3-non_observe{background:#6E717B}
 .presets .pill{padding:5px 11px;font-size:12px}
 *:focus-visible{outline:3px solid var(--lime);outline-offset:3px;border-radius:6px}
@@ -206,6 +220,11 @@ model-viewer{width:100%;height:100%;background:transparent;--poster-color:transp
 .ctl .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;min-width:84px}
 .pill .n{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:6px}.pill.on .n{color:var(--bg)}
 #sort{max-width:100%;min-width:0;text-overflow:ellipsis}
+select,input,textarea{color-scheme:dark}
+select option,select optgroup{background:#15181F;color:#EDEAE3}
+select:hover,#q:hover,#f-api:hover,.form input:hover,.form select:hover,.form textarea:hover{border-color:var(--line3)}
+select:focus-visible,#q:focus-visible,#f-api:focus-visible,.form input:focus-visible,.form select:focus-visible,.form textarea:focus-visible,select:focus{outline:none;border-color:var(--lime);box-shadow:0 0 0 3px rgba(198,244,50,.18)}
+select{cursor:pointer}input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.85}
 select,#q{background:var(--s1);border:1px solid var(--line2);border-radius:99px;padding:8px 14px;color:var(--ink);font:inherit;font-size:13px}
 .tl{position:relative;margin:14px 6px 6px}
 .tl .ctx{position:relative;height:30px;margin:22px 0 34px}
@@ -342,7 +361,7 @@ function bind(root){
 /* history: every view change is one entry (pushState); Back (button or browser) replays the previous state from the URL */
 function hashFor(view){ const r=cur(); return '#'+view+(CLAIM_VIEWS.includes(view) && r ? '/'+encodeURIComponent(r.claim_id):''); }
 function depth(){ return (history.state && typeof history.state.n==='number') ? history.state.n : 0; }
-function go(view, i){ S.view=view; S.missing=null; if(i!==undefined && i!=='' && +i!==S.i){ S.i=+i; S.part=null; }
+function go(view, i){ if(view==='damage' && S.view!=='damage') S.part=null; S.view=view; S.missing=null; if(i!==undefined && i!=='' && +i!==S.i){ S.i=+i; S.part=null; }
   const h=hashFor(view);
   try{ if(h!==location.hash) history.pushState({n:depth()+1}, '', h); else history.replaceState({n:depth()}, '', h); }catch(e){}
   render(); window.scrollTo(0,0); }
@@ -407,7 +426,7 @@ function queueTiles(){
   return `<div class="tiles qtiles" aria-live="polite">
     <div class="tile"><div class="l">Dossiers affichés</div><div class="v">${L.length}</div><div class="s">selon les filtres ci-dessus</div></div>
     <div class="tile"><div class="l">En revue</div><div class="v">${rev.length}</div><div class="s">${L.filter(r=>r.decision.route==='fraud_review').length} fraude · ${L.filter(r=>r.decision.route==='human_review').length} humaine</div></div>
-    <div class="tile"><div class="l">Montant total en jeu</div><div class="v">${eur(tot)}</div><div class="s">somme des montants <b>déclarés</b> des dossiers affichés${withAmt.length<L.length?` (${L.length-withAmt.length} sans montant)`:''}, dont ${eur(revAmt)} en revue. Ce ne sont pas des indemnisations accordées.</div></div></div>`;
+    <div class="tile"><div class="l">Montant total en jeu</div><div class="v">${eur(tot)}</div><div class="s">montants déclarés · aucune indemnisation accordée</div></div></div>`;
 }
 function viewHome(){
   const n=RUNS.length, bad=RUNS.filter(r=>r.citations_valid===false).length;
@@ -431,7 +450,6 @@ function viewHome(){
       <div><b>${fx(MET.ops.latency_ms_p95,1)} ms</b><span class="muted">latence p95 (banc d'évaluation)</span></div>`
       : `<div><b>${pct(valid/n)}</b><span class="muted">citations valides, dossiers de cette page</span></div><div><b>—</b><span class="muted">latence : banc non exécuté</span></div>`}</div></div>
   </section>
-  <div class="ticker">${off.map(r=>`<span>› <b class="mono">${esc(r.claim_id)}</b> · ${esc(r.decision.decision)} · <span style="color:${ROUTE[r.decision.route][2]}">${esc(r.decision.route)}</span>${r.decision.eligible_amount_eur!=null?' · '+eur(r.decision.eligible_amount_eur)+' éligibles':''}</span>`).join('')}</div>
   <div class="row"><h2 class="h-sec">Dossiers</h2><span class="sp"></span>
     <label class="sr" for="q">Rechercher un identifiant de dossier</label><input id="q" value="${esc(S.q)}" placeholder="rechercher un identifiant" autocomplete="off">
     <label class="sr" for="sort">Trier les dossiers</label><select id="sort">${Object.entries(SORTS).map(([k,[l]])=>`<option value="${k}" ${S.sort===k?'selected':''}>Tri : ${esc(l)}</option>`).join('')}</select></div>
@@ -443,7 +461,7 @@ function viewHome(){
   ${S.group!=='all'?`<div class="queue-note"><span>Origine : <b>${esc(S.group)}</b>. Également disponibles via le filtre Origine : ${[...new Set(RUNS.map(r=>r.group))].filter(g=>g!==S.group).map(g=>`${esc(g)} (${RUNS.filter(r=>r.group===g).length})`).join(', ')}.</span>
     <button class="pill" data-f="group" data-v="all">Afficher les ${RUNS.length} dossiers</button></div>`:''}
   ${queueTiles()}
-  <p class="muted" style="font-size:12.5px;margin:4px 0 14px" aria-live="polite">${filtered().length} dossier(s) affiché(s)${composition()}. États réellement produits par le prototype : décision, route, risque de fraude. Aucun état « en attente » ni « clôturé » : le prototype n'a pas de persistance.</p>
+  <p class="muted" style="font-size:12.5px;margin:4px 0 14px" aria-live="polite">${filtered().length} dossier(s) affiché(s)${composition()}. États produits par le prototype. Pas de persistance : ni « en attente », ni « clôturé ».</p>
   <div class="cards">${filtered().map(([r,i])=>{ const d=r.decision, f=r.facts, [st,col]=stampFor(d);
      const sub = d.route==='automatic' && d.decision==='covered' ? `<span class="lime">${eur(d.eligible_amount_eur)} éligibles</span>`
        : d.decision==='not_covered' ? 'Non couvert · '+esc((d.citations.filter(c=>/^C-/.test(c))).join(' '))
@@ -600,7 +618,7 @@ function dupBanner(r){
 }
 function viewClaim(){
   const r=cur(), d=r.decision, f=r.facts, cf=r.counterfactual, [st,col]=stampFor(d), G=graphHTML(r);
-  const routeLab = d.route==='fraud_review' ? ['Revue fraude','signal ≠ accusation · clause C-04'] : d.route==='human_review' ? ['Revue humaine','un gestionnaire tranche'] : [d.decision==='covered'?'Couvert':'Non couvert','décision automatique citée'];
+  const routeLab = d.route==='fraud_review' ? ['Revue fraude','clause C-04'] : d.route==='human_review' ? ['Revue humaine','un gestionnaire tranche'] : [d.decision==='covered'?'Couvert':'Non couvert','décision automatique citée'];
   const sigs=r.fraud.waterfall.filter(s=>s.kind==='signal'); const maxInc=Math.max(0.01,...sigs.map(s=>s.end-s.start));
   const evRows=r.evidences.filter(e=>e.kind!=='clause');
   setTimeout(()=>drawEdges(G.edges), 0); window.onresize=()=>drawEdges(G.edges);
@@ -622,14 +640,14 @@ function viewClaim(){
   ${todoHTML(r)}
   <div class="card" style="margin-bottom:20px"><h3>Ligne de temps</h3>${timelineHTML(r)}</div>
   <div class="grid g2"><div class="card"><h3>Décision et citations</h3><p style="font-size:14.5px;margin-top:0">${linkify(d.explanation, r)}</p>
-     <div>${d.citations.map(c=>citeBtn(c,r)).join(' ')}</div><p class="notice">Cliquer une citation surligne la preuve, la clause et le nœud du graphe. ${esc(d.disclaimer)}</p></div>
+     <div>${d.citations.map(c=>citeBtn(c,r)).join(' ')}</div><p class="notice">Cliquer une citation surligne la preuve et la clause.</p></div>
    <div class="card"><h3>Ce qui changerait la décision</h3>${cf? `<ul class="cf" style="margin:0;padding-left:18px">${cf.what_would_change_the_decision.length? cf.what_would_change_the_decision.map(s=>`<li>${linkify(s,r)}</li>`).join('') : '<li class="muted">Aucune preuve ne change seule l\'issue.</li>'}</ul>
      <p class="notice">Ablation leave-one-out sur l'EvidenceStore : citations effectives <b style="color:var(--ink)">${cf.n_cited_effective}/${cf.n_cited}</b>${cf.redundant_citations.length?' · redondantes : '+cf.redundant_citations.map(c=>citeBtn(c,r)).join(' '):''}</p>` : '<p class="muted">Non calculé.</p>'}</div></div>
   <div class="card corner" style="margin-top:20px"><div class="row" style="margin-bottom:14px"><h3 style="margin:0">Graphe des preuves</h3><span class="sp"></span><span class="mono muted" style="font-size:11.5px">preuve → contradiction → clause → décision · l'arbitre ne lit que l'EvidenceStore</span></div>${G.html}</div>
   <div class="grid g2" style="margin-top:20px"><div class="card"><h3>Risque de fraude</h3><div style="text-align:center">${gauge(r.fraud.score, r.fraud.evaluable)}</div>
      <div class="kicker" style="margin:10px 0 6px">Ce qui fait monter le score (cliquer : preuves)</div>
      ${sigs.length? sigs.map(s=>`<div class="sig" data-ids="${esc(s.ids.join(' '))}" title="${esc(s.explanation)}"><span style="font-size:13px">${esc(s.label)}</span><span class="bar"><i style="width:${100*(s.end-s.start)/maxInc}%"></i></span><span class="v">+${fx(s.end-s.start)}</span></div>`).join('') : '<p class="muted" style="font-size:13px">Aucun signal déclenché (risque résiduel seulement).</p>'}
-     <p class="notice">Agrégation noisy-OR, prior ${fx(r.fraud.waterfall[0].end)} ; méthode : ${esc(r.fraud.method)}. Un score oriente le dossier, il ne prouve rien (C-04).</p></div>
+     <p class="notice">noisy-OR · prior ${fx(r.fraud.waterfall[0].end).replace('.',',')}</p></div>
    <div class="card"><h3>Étapes de l'arbitre</h3><div class="steps">${d.reasoning_steps.map(s=>`<span class="s"><b>${esc(s.step)}</b> · ${esc(s.result ?? s.route ?? '')}${s.clause?' '+citeBtn(s.clause,r):''}</span>`).join('<span class="muted">→</span>')}</div>
      <h3 style="margin-top:22px">Cohérence : ${esc(r.consistency.status)}</h3>${r.consistency.issues.length? r.consistency.issues.map(x=>`<div style="padding:6px 0;border-bottom:1px dashed var(--line2);font-size:13px"><span class="badge ${x.severity==='material'?'b-orange':'b-violet'}">${esc(x.severity)}</span> ${esc(x.message)}<br>${x.evidence_ids.map(e=>citeBtn(e,r)).join(' ')}</div>`).join('') : '<p class="muted">Aucune incohérence détectée.</p>'}
      <div class="row" style="margin-top:14px">${r.error_states.map(s=>`<span class="badge">${esc(s)}</span>`).join('')}</div></div></div>
@@ -677,7 +695,7 @@ function mount3D(){
     if(!document.getElementById('mv-slot')) return;
     const r=cur();
     const hs=r.parts.filter(p=>HOT[p.code]).map(p=>{ const h=HOT[p.code];
-      return `<button class="hs st3-${p.state}${p.code===S.part?' sel':''}" slot="hotspot-${esc(p.code)}" data-hs="${esc(p.code)}" data-position="${h[0]}m ${h[1]}m ${h[2]}m" data-normal="${h[3]}m ${h[4]}m ${h[5]}m" title="${esc(p.label)} · ${STATE[p.state]}" aria-label="${esc(p.label)} : ${STATE[p.state]}"></button>`; }).join('');
+      return `<button class="hs st3-${p.state}${p.code===S.part?' sel':''}" slot="hotspot-${esc(p.code)}" data-hs="${esc(p.code)}" data-position="${h[0]}m ${h[1]}m ${h[2]}m" data-normal="${h[3]}m ${h[4]}m ${h[5]}m" title="${esc(p.label)} · ${STATE[p.state]}" aria-label="${esc(p.label)} : ${STATE[p.state]}"><span class="hs-dot"></span></button>`; }).join('');
     slot.innerHTML=`<model-viewer id="mv" src="${R3.url}" alt="Véhicule 3D ; pastilles colorées selon l'EvidenceStore" camera-controls ${S.auto?'auto-rotate':''}
       auto-rotate-delay="0" rotation-per-second="18deg" interaction-prompt="none" shadow-intensity="1" shadow-softness="0.9" exposure="1.05"
       camera-orbit="35deg 72deg 105%" min-camera-orbit="auto 20deg auto" max-camera-orbit="auto 88deg auto">${hs}</model-viewer>`;
@@ -687,7 +705,8 @@ function mount3D(){
     mv.addEventListener('progress',()=>{ last=performance.now(); });
     const timer=setInterval(()=>{ if(mv.loaded){ clearInterval(timer); return; }
       if(performance.now()-last>20000 && Date.now()-t0>20000){ clearInterval(timer); fallback2D("le modèle 3D ne s'est pas chargé"); } }, 1000);
-    mv.addEventListener('load',()=>{ clearInterval(timer); document.body.setAttribute('data-3d','loaded'); });
+    mv.addEventListener('load',()=>{ clearInterval(timer); document.body.setAttribute('data-3d','loaded');
+      if(S.part && HOT[S.part]) orientTo(S.part); });   /* open facing the selected (first damaged) part */
     mv.addEventListener('error',ev=>{ clearInterval(timer); const se=ev.detail&&ev.detail.sourceError;
       const tgt=se&&se.target; document.body.setAttribute('data-3d-error', [ev.detail&&ev.detail.type, se&&se.type, se&&se.message,
         tgt&&(tgt.src||tgt.currentSrc||tgt.constructor&&tgt.constructor.name)].filter(Boolean).join(' | ').slice(0,300));
@@ -757,13 +776,13 @@ function compareHTML(r){
     facts = `vue ${esc(view)}${A.side?' · flanc '+esc(A.side==='left'?'gauche':'droit'):''} · zone ${esc(A.zone_label||A.zone||'—')} · ${dmg?'gravité '+esc(sevFr(A.severity))+' · surface '+pct(A.damage_area_ratio):'aucun dommage affirmé sur la vue'} · confiance ${fx(e.confidence)}`; }
   return `${tabs}<div class="cmp"><figure>${orig}<figcaption>Photo originale · ${esc(p.file)}</figcaption></figure>
     <figure>${ann}<figcaption>Lecture de l'agent image · ${facts} ${e?citeBtn(e.id,r):''}</figcaption></figure></div>
-    <p class="notice">L'agent image renvoie une pièce, une gravité et une surface, pas de boîte englobante : l'annotation est donc tracée au niveau de la pièce, sur le schéma de la même vue. Les pièces sur lesquelles l'agent n'affirme rien restent grisées.</p>`;
+    <p class="notice">Annotation au niveau de la pièce : l'agent renvoie une zone, pas une boîte englobante.</p>`;
 }
 function partList(list, sel){ const groups=[...new Set(list.map(p=>p.group))];
   return groups.map(g=>`<div class="grp">${esc(g)}</div>${list.filter(p=>p.group===g).map(p=>`<div class="part ${p.code===sel.code?'sel':''}" data-part="${esc(p.code)}" tabindex="0" role="button"><span class="dot d-${p.state}"></span>${esc(p.label)}<span class="st st-${p.state}">${STATE[p.state]}</span></div>`).join('')}`).join(''); }
 function viewDamage(){
   const r=cur(), d=r.decision, f=r.facts, P=r.parts;
-  if(!S.part || !P.some(p=>p.code===S.part)){ const pick=P.find(p=>p.state==='endommage')||P.find(p=>p.state==='contradiction')||P.find(p=>p.state==='devis_seul')||P[0]; S.part=pick.code;
+  if(!S.part || !P.some(p=>p.code===S.part)){ const pick=P.find(p=>p.state==='endommage')||P.find(p=>p.state==='contradiction')||P.find(p=>p.state==='devis_seul')||P.find(p=>p.state==='intact')||P[0]; S.part=pick.code;
     S.flank = (pick.code.startsWith('right')) ? 'right' : 'left'; }
   const sel=P.find(p=>p.code===S.part)||P[0];
   const groups=[...new Set(P.map(p=>p.group))];
@@ -784,13 +803,13 @@ function viewDamage(){
     ${P.some(p=>p.state==='non_observe')?`<details class="unobs" ${sel.state==='non_observe'?'open':''}><summary>${P.filter(p=>p.state==='non_observe').length} pièce${P.filter(p=>p.state==='non_observe').length>1?'s':''} non observée${P.filter(p=>p.state==='non_observe').length>1?'s':''}</summary>
       <p class="muted" style="font-size:11.5px;margin:4px 0 0">Aucune preuve ne porte sur ces pièces : ni dommage ni intégrité n'est affirmé.</p>${partList(P.filter(p=>p.state==='non_observe'), sel)}</details>`:''}</div>
    <div><div class="schema">
+      <p class="clickhint">Cliquez une pièce pour voir les preuves.</p>
       <div class="row" style="margin-bottom:10px"><button class="pill" data-mode="3d">Vue 3D</button><button class="pill" data-mode="2d">Schéma 2D</button><span class="sp"></span>
         <span id="fb-note" class="badge b-violet" style="display:none"></span></div>
       <div id="p3d"><div class="row presets" style="margin-bottom:10px">${PRESETS.map(([l,o])=>`<button class="pill" data-preset="${o}">${l}</button>`).join('')}<span class="sp"></span>
           <button class="pill ${S.auto?'on':''}" id="auto-btn">${S.auto?'● Rotation auto':'○ Rotation auto'}</button></div>
         <div class="stage"><div id="mv-slot"></div></div>${legend}
-        <p class="notice">Pastilles ancrées sur le modèle, colorées selon l'état dérivé de l'EvidenceStore ; cliquer une pastille sélectionne la pièce, cliquer une pièce de la liste oriente la caméra. Le modèle illustre un véhicule générique : il ne représente pas le véhicule du dossier.</p>
-        <p class="notice" style="margin-top:4px">Modèle 3D : « Car Concept », Khronos Group, glTF-Sample-Assets, licence CC BY 4.0 — <b>modifié</b> (logo Khronos retiré, géométrie simplifiée et quantifiée, textures réduites). Rendu : model-viewer (Google, Apache-2.0). Fichiers locaux, aucun appel réseau.</p></div>
+        <p class="notice">Cliquer une pièce oriente la caméra. Véhicule générique, illustratif.</p></div>
       <div id="p2d" style="display:none"><div class="row" style="margin-bottom:8px"><span class="kicker">Vue de côté</span><span class="sp"></span>
           <button class="pill ${S.flank==='left'?'on':''}" data-flank="left">Flanc gauche</button><button class="pill ${S.flank==='right'?'on':''}" data-flank="right">Flanc droit</button></div>
         <div id="side-wrap">${sideSvg()}</div><div class="kicker" style="margin:14px 0 6px">Vue de dessus</div>${TOP}${legend}
@@ -1038,6 +1057,8 @@ def page(data_json: str) -> str:
 <span class="live">HORS LIGNE · DÉTERMINISTE · <span id="nrev"></span>&nbsp;EN REVUE</span></header>
 <main id="view"></main>
 <div id="print-sheet" aria-hidden="true"></div>
-<footer class="appfoot">Prototype HackShield 2026 · équipe Softmax</footer>
+<footer class="appfoot"><div>Prototype sur données synthétiques : ne constitue pas une décision d'assurance réelle · Un signal de fraude n'est pas une preuve de fraude (C-04)</div>
+<div>Modèle 3D « Car Concept », Khronos Group, glTF-Sample-Assets, CC BY 4.0, modifié (logo retiré, géométrie simplifiée, textures réduites) · rendu model-viewer (Google, Apache-2.0) · fichiers locaux</div>
+<div>Prototype HackShield 2026 · équipe Softmax</div></footer>
 <template id="side-tpl">{SIDE_SVG}</template><template id="top-tpl">{TOP_SVG}</template>
 <script id="data" type="application/json">{data_json}</script><script>{JS}</script></body></html>"""
