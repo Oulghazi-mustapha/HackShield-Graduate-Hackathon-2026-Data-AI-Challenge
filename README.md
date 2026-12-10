@@ -47,7 +47,8 @@ déterministe que la CLI.
 et JetBrains Mono vendorisées sous licence OFL dans `results/portal/vendor/fonts/` ; navigation au clavier, contrastes AA).
 La barre du haut a trois entrées : **Centre de commande**, **Analyser un dossier**, **Évaluation**. « Dossier » et
 « Dommages » sont deux onglets *à l'intérieur* d'un dossier ouvert, sous un fil d'Ariane `Dossiers / <id> / Dossier`
-qui reste visible au défilement. Liens directs : `index.html#claim/CLM-SYN-001` et `index.html#damage/CLM-SYN-001`.
+qui reste visible au défilement. Le bouton « ← Retour » revient d'un cran dans l'historique, comme le bouton Précédent du
+navigateur (chaque changement de vue crée une entrée) ; le fil d'Ariane saute directement à un niveau. Liens directs : `index.html#claim/CLM-SYN-001` et `index.html#damage/CLM-SYN-001`.
 Sans dossier choisi (ou avec un identifiant inconnu), ces vues n'affichent **aucun dossier par défaut** : un état vide
 renvoie au centre de commande.
 * **Centre de commande** : file des dossiers ; cliquer une carte ouvre le dossier sur son onglet « Dossier » ; avec filtres (route, décision, risque, origine) et compteurs, recherche par

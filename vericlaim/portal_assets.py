@@ -23,7 +23,8 @@ a{color:inherit}button{font:inherit;color:inherit}
 background:rgba(8,9,12,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
 .brand b{font-family:var(--display);font-weight:800;letter-spacing:.02em;font-size:16px}
-.brand span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.appfoot{text-align:center;padding:18px 16px 26px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ink3);border-top:1px solid var(--line)}
+.claimbar .back{padding:6px 12px;font-size:12.5px}
 .nav{margin:0 auto;display:flex;gap:4px;background:var(--s1);border:1px solid var(--line);border-radius:99px;padding:5px}
 .nav button{border:0;background:transparent;padding:8px 16px;border-radius:99px;cursor:pointer;font-size:13px;font-weight:500;color:var(--ink2)}
 .nav button.on{background:var(--lime);color:var(--on-lime);font-weight:700}
@@ -287,7 +288,7 @@ function cur(){ return S.i==null ? undefined : RUNS[S.i]; }
 const CLAIM_VIEWS=['claim','damage'];
 /* bar shown inside an open claim: breadcrumb + the claim's own tabs (Dossier | Dommages); sticky under the header */
 function claimBar(r, which){
-  return `<div class="claimbar"><nav class="crumb" aria-label="fil d'Ariane"><a data-go="home" href="#home">Dossiers</a> / <a data-go="claim|${S.i}" href="#claim/${encodeURIComponent(r.claim_id)}">${esc(r.claim_id)}</a> / <span aria-current="page">${which==='claim'?'Dossier':'Dommages'}</span></nav>
+  return `<div class="claimbar">${backBtn()}<nav class="crumb" aria-label="fil d'Ariane"><a data-go="home" href="#home">Dossiers</a> / <a data-go="claim|${S.i}" href="#claim/${encodeURIComponent(r.claim_id)}">${esc(r.claim_id)}</a> / <span aria-current="page">${which==='claim'?'Dossier':'Dommages'}</span></nav>
     <span class="sp"></span><div class="subtabs" role="tablist" aria-label="vues du dossier ${esc(r.claim_id)}">
       <button class="pill ${which==='claim'?'on':''}" role="tab" aria-selected="${which==='claim'}" ${which==='claim'?'':`data-go="claim|${S.i}"`}>Dossier</button>
       <button class="pill ${which==='damage'?'on':''}" role="tab" aria-selected="${which==='damage'}" ${which==='damage'?'':`data-go="damage|${S.i}"`}>Dommages</button></div></div>`;
@@ -296,7 +297,7 @@ function viewNoClaim(){
   return `<div class="card noclaim" role="status"><div class="kicker">Aucun dossier sélectionné</div>
     <div class="h-xl" style="font-size:clamp(24px,3vw,38px);margin:8px 0">Choisissez un dossier dans le centre de commande</div>
     <p class="muted" style="max-width:640px">Les vues « Dossier » et « Dommages » portent sur un dossier précis. Aucun dossier n'est affiché par défaut${S.missing?` : l'identifiant <code class="mono">${esc(S.missing)}</code> ne correspond à aucun dossier du portail`:''}.</p>
-    <div class="row" style="margin-top:14px"><button class="btn primary" data-go="home">Aller au centre de commande →</button><button class="btn" data-go="deposit">Analyser un nouveau dossier</button></div></div>`;
+    <div class="row" style="margin-top:14px">${depth()>0?backBtn():''}<button class="btn primary" data-go="home">Aller au centre de commande →</button><button class="btn" data-go="deposit">Analyser un nouveau dossier</button></div></div>`;
 }
 function citeBtn(c, run){ const ok = run.evidences.some(e=>e.id===evIdFor(c));
   return `<button class="cite ${ok?'':'bad'}" data-ids="${esc(c)}" title="${ok?'surligner la preuve':'absente de l\'EvidenceStore'}">${esc(c)}</button>`; }
@@ -312,13 +313,21 @@ function highlight(ids, btn){
 }
 function bind(root){
   root.querySelectorAll('.cite').forEach(b=>b.onclick=e=>{ e.stopPropagation(); highlight(b.dataset.ids.split(' '), b); });
-  root.querySelectorAll('[data-go]').forEach(b=>{ b.onclick=()=>go(...b.dataset.go.split('|'));
+  root.querySelectorAll('[data-back]').forEach(b=>b.onclick=goBack);
+  root.querySelectorAll('[data-go]').forEach(b=>{ b.onclick=e=>{ e.preventDefault(); go(...b.dataset.go.split('|')); };
     if(b.tagName!=='BUTTON'){ b.setAttribute('tabindex','0'); if(!b.getAttribute('role')) b.setAttribute('role','link');
       b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(...b.dataset.go.split('|')); } }; } });
 }
-function go(view, i){ S.view=view; if(i!==undefined && i!=='' && +i!==S.i){ S.i=+i; S.part=null; } render();
-  const r=cur(); try{ history.replaceState(null,'', '#'+view+(CLAIM_VIEWS.includes(view) && r ? '/'+encodeURIComponent(r.claim_id):'')); }catch(e){}
-  window.scrollTo(0,0); }
+/* history: every view change is one entry (pushState); Back (button or browser) replays the previous state from the URL */
+function hashFor(view){ const r=cur(); return '#'+view+(CLAIM_VIEWS.includes(view) && r ? '/'+encodeURIComponent(r.claim_id):''); }
+function depth(){ return (history.state && typeof history.state.n==='number') ? history.state.n : 0; }
+function go(view, i){ S.view=view; S.missing=null; if(i!==undefined && i!=='' && +i!==S.i){ S.i=+i; S.part=null; }
+  const h=hashFor(view);
+  try{ if(h!==location.hash) history.pushState({n:depth()+1}, '', h); else history.replaceState({n:depth()}, '', h); }catch(e){}
+  render(); window.scrollTo(0,0); }
+function goBack(){ if(depth()>0) history.back(); else go('home'); }
+function backBtn(){ const has=depth()>0;
+  return `<button class="btn back" data-back title="${has?'Revenir à la vue précédente':'Aucune vue précédente dans le portail : retour à la liste des dossiers'}">← ${has?'Retour':'Liste des dossiers'}</button>`; }
 /* ---------- small SVG helpers ---------- */
 function ring(score, evaluable, color, size=40){
   const r=size/2-4, c=2*Math.PI*r;
@@ -845,7 +854,7 @@ function render(){
   m.innerHTML = noClaim? viewNoClaim() : S.view==='home'? viewHome() : S.view==='claim'? viewClaim() : S.view==='damage'? viewDamage() : S.view==='deposit'? viewDeposit() : viewEval();
   const navView = CLAIM_VIEWS.includes(S.view) ? 'home' : S.view;   /* a claim belongs to the command centre */
   document.querySelectorAll('.nav button').forEach(b=>{ const on=b.dataset.view===navView; b.classList.toggle('on', on); if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
-  setHdr();
+  setHdr(); S.n=depth();
   bind(m);
   m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ S[b.dataset.f]=b.dataset.v; render(); const n=document.querySelector(`[data-f="${b.dataset.f}"][data-v="${CSS.escape(b.dataset.v)}"]`); if(n) n.focus(); });
   const so=m.querySelector('#sort'); if(so) so.onchange=e=>{ S.sort=e.target.value; render(); document.getElementById('sort').focus(); };
@@ -868,8 +877,10 @@ function fromHash(){ const [v,...rest]=decodeURIComponent(location.hash.slice(1)
   if(CLAIM_VIEWS.includes(view)){ const i=id? RUNS.findIndex(r=>r.claim_id===id) : -1;
     if(i>=0){ if(i!==S.i){ S.i=i; S.part=null; } } else { S.i=null; S.part=null; S.missing=id||null; } }
   S.view=view; render(); }
-window.addEventListener('hashchange', ()=>{ fromHash(); window.scrollTo(0,0); });
-(function init(){ document.getElementById('nrev').textContent = RUNS.filter(r=>r.decision.route!=='automatic').length; fromHash(); })();
+window.addEventListener('popstate', ()=>{ if(!history.state){ try{ history.replaceState({n:(S.n||0)+1}, '', location.hash); }catch(e){} }
+  S.n=depth(); fromHash(); window.scrollTo(0,0); });
+(function init(){ document.getElementById('nrev').textContent = RUNS.filter(r=>r.decision.route!=='automatic').length;
+  try{ if(!history.state) history.replaceState({n:0}, '', location.hash||'#home'); }catch(e){} S.n=depth(); fromHash(); })();
 """
 
 LOGO = """<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="7" fill="#C6F432"/>
@@ -901,9 +912,10 @@ def page(data_json: str) -> str:
     return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VeriClaim - portail de revue</title><style>{font_faces()}
 {CSS}</style></head><body>
-<header class="top"><a class="brand" data-view="home" href="#home">{LOGO}<b>VERICLAIM</b><span>/ softmax</span></a>
+<header class="top"><a class="brand" data-view="home" href="#home">{LOGO}<b>VERICLAIM</b></a>
 <nav class="nav" aria-label="navigation principale"><button data-view="home">Centre de commande</button><button data-view="deposit">Analyser un dossier</button><button data-view="eval">Évaluation</button></nav>
 <span class="live">HORS LIGNE · DÉTERMINISTE · <span id="nrev"></span>&nbsp;EN REVUE</span></header>
 <main id="view"></main>
+<footer class="appfoot">Prototype HackShield 2026 · équipe Softmax</footer>
 <template id="side-tpl">{SIDE_SVG}</template><template id="top-tpl">{TOP_SVG}</template>
 <script id="data" type="application/json">{data_json}</script><script>{JS}</script></body></html>"""
