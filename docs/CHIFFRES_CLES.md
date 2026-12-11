@@ -1,11 +1,9 @@
 # Chiffres clés — source unique des chiffres affichés en soutenance
 
-Les diapositives (`slides/`) n'affichent **que** les valeurs de ce tableau. `slides/build_slides.py` relit chaque
-valeur brute dans sa source et refuse de construire les diapositives si une valeur ne correspond pas, ou si une
-diapositive utilise une clé absente d'ici.
+Tableau de référence des chiffres cités en soutenance, chacun avec sa source dans les résultats.
 
-Format de la colonne source : `fichier#chemin.dans.le.json` (vérifié automatiquement), ou `code:` / `doc:` pour les
-dénombrements tirés du code ou d'une sortie enregistrée (vérifiés par le script quand c'est possible).
+Format de la colonne source : `fichier#chemin.dans.le.json`, ou `code:` / `doc:` pour les
+dénombrements tirés du code ou d'une sortie enregistrée.
 Toutes les valeurs proviennent de l'exécution du banc du 2026-12-09 (`eval/run_eval.py`, `eval/train_fraud.py`).
 
 | clé | valeur affichée | valeur brute | source |

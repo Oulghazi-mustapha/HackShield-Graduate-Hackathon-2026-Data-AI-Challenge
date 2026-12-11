@@ -18,7 +18,6 @@ par empreinte avec registre JSON optionnel.
 
 ## Feuille de route
 
-<!-- roadmap-table: lu par report/build_report.py (section 13) -->
 | Élément | Ce qu'il apporterait | Ce qu'il coûterait | Taille |
 |---|---|---|---|
 | Téléversement des pièces et persistance (base SQLite, stockage local, versions). Déjà livré : onglet « Analyser un dossier » du portail, connecté à l'API, sans persistance, qui compose un dossier à partir des pièces disponibles sur le serveur | Un gestionnaire dépose ses propres fichiers ; historique append-only des analyses ; registre de doublons durable ; réanalyse quand une pièce arrive | Modèle de données (dossier, pièce, preuve, analyse, décision, action de revue) ; contrôles d'upload (taille, types, SVG actifs neutralisés, traversée de chemins) ; tests d'intégration | M |

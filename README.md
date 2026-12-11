@@ -95,7 +95,6 @@ python eval/generate.py      # 600 dossiers dev + 200 dossiers de contrôle + 40
 python eval/train_fraud.py   # GBM vs règles, seuils par coût attendu sur VAL -> models/, results/fraud_model.json
 python eval/image_eval.py    # agent image sur variantes SVG -> results/image_eval.json
 python eval/run_eval.py      # banc système complet -> results/metrics.{json,md}, results/example-decision.json
-python report/build_report.py  # rapport PDF depuis les JSON ci-dessus -> report/VeriClaim_Softmax_Rapport.pdf
 ```
 
 ## 2. Architecture

@@ -26,13 +26,14 @@ Légende : ✅ couvert et prouvé · ⚠️ couvert mais preuve limitée (voir l
 | Livrable | Où | Preuve | État et limite |
 |---|---|---|---|
 | **Code dans le fork** | `Oulghazi-mustapha/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge`, branche `BRANCH_Softmax` | branche locale = `origin/BRANCH_Softmax` après chaque push ; historique de commits par brique | ✅ |
-| **README d'installation et d'exécution** | `README.md` | Clone GitHub frais, environnement virtuel neuf : installation, pytest, démo, pipeline complet et rapport relancés **avec les seules commandes du README**, métriques de fraude identiques à l'octet | ✅ — Les versions des dépendances ne sont pas épinglées (`>=`) : une future version majeure pourrait changer des décimales. |
+| **README d'installation et d'exécution** | `README.md` | Clone GitHub frais, environnement virtuel neuf : installation, pytest, démo, pipeline complet relancés **avec les seules commandes du README**, métriques de fraude identiques à l'octet | ✅ — Les versions des dépendances ne sont pas épinglées (`>=`) : une future version majeure pourrait changer des décimales. |
 | **Résultats de test sur les cas synthétiques fournis** | `results/metrics.md` (§ « 4 cas fournis »), `results/runs/CLM-SYN-00x/`, `results/example-decision.json` | 4/4 conformes (décision, route, risque, clauses requises) ; `tests/test_pipeline.py::test_four_synthetic_cases_match_expected_results` | ✅ |
-| **Rapport PDF** | `report/VeriClaim_Softmax_Rapport.pdf` (15 pages), généré par `report/build_report.py` | Les 13 sections exigées : pages 1 (sections 1 à 3), 2 (4), 3 (5 et 6), 4 (7), 5 (8, avec la baseline naïve), 7 (9), 9 (10), 12 (11, avec le flux propre), 13 (12), 14 et 15 (13, avec l'intégration et la feuille de route) ; tous les chiffres sont lus dans `results/*.json` | ✅ — Le nombre de membres de l'équipe vient de `report/team.json` (2 membres) : à compléter si l'équipe en compte davantage. |
+| **Rapport PDF** | `report/rapport_softmax_VeriClaim.pdf` (27 pages) | Les 13 sections exigées : page 4 (sections 1 à 3), 6 (4), 7 (5), 8 (6), 9 (7 et 8), 13 (9), 14 (10), 16 (11), 17 (12), 18 et 19 (13, avec l'intégration et les améliorations futures) ; page 20 : démonstration vidéo et captures du portail | ✅ |
 
 ## Hors matrice, à signaler
 
-* **Présentation de 5 à 8 minutes** (SUBMISSION.md) : il existe un déroulé détaillé (`docs/DEMO_RUNBOOK.md`) mais
-  **aucun support de slides**. Si le jury attend des diapositives, c'est un manque.
+* **Présentation de 5 à 8 minutes** (SUBMISSION.md) : il existe un déroulé détaillé (`docs/DEMO_RUNBOOK.md`),
+  une présentation de 10 diapositives (`slides/presentation_softmax_VeriClaim.pdf`) et une
+  [vidéo de démonstration](https://youtu.be/g06u6zlRZlQ).
 * **Aucun dataset externe** n'est utilisé : c'est autorisé par DATASETS.md, mais cela plafonne ce que l'on peut affirmer
   sur des photos et des documents réels.

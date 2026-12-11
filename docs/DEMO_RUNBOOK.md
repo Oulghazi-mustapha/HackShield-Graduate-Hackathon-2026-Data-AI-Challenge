@@ -12,7 +12,9 @@ cd HackShield-Graduate-Hackathon-2026-Data-AI-Challenge
 python -m pytest                    # doit afficher "63 passed" ; garder le terminal ouvert
 python -m vericlaim.portal          # régénère results/portal/index.html
 start results\portal\index.html     # ouvrir le portail : il s'ouvre sur le centre de commande (aucun dossier par défaut)
-start report\VeriClaim_Softmax_Rapport.pdf
+start report
+apport_softmax_VeriClaim.pdf
+start slides\presentation_softmax_VeriClaim.pdf
 ```
 
 * Terminal en police 16 pt minimum, fenêtre à gauche ; navigateur avec le portail à droite.
@@ -35,7 +37,7 @@ start report\VeriClaim_Softmax_Rapport.pdf
 | 6:30–7:00 | Limites et conclusion | PDF, page « 12. Limites » | — | Données synthétiques : une partie des scores mesure la cohérence interne. Agent image limité aux SVG du kit. Finir par 2 des 5 phrases ci-dessous. |
 
 Si l'on a pris du retard à 3:45, sauter le moment fort 3 et le citer oralement (« le détecteur de doublons se
-déclenche sur CLM-SYN-003 et 004, c'est dans le rapport, page 7 »).
+déclenche sur CLM-SYN-003 et 004, c'est dans le rapport, page 12 »).
 
 ## Étape facultative — intégration par l'API (si une question porte sur le branchement au SI)
 
