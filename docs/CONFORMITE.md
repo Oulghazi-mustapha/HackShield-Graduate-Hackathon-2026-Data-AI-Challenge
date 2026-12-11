@@ -34,6 +34,6 @@ Légende : ✅ couvert et prouvé · ⚠️ couvert mais preuve limitée (voir l
 
 * **Présentation de 5 à 8 minutes** (SUBMISSION.md) : il existe un déroulé détaillé (`docs/DEMO_RUNBOOK.md`),
   une présentation de 10 diapositives (`slides/presentation_softmax_VeriClaim.pdf`) et une
-  [vidéo de démonstration](https://youtu.be/g06u6zlRZlQ).
+  [vidéo de démonstration](https://youtu.be/w_Zc6-i2PhA).
 * **Aucun dataset externe** n'est utilisé : c'est autorisé par DATASETS.md, mais cela plafonne ce que l'on peut affirmer
   sur des photos et des documents réels.
